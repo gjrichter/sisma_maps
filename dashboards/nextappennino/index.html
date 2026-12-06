@@ -101,13 +101,13 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
   </section>
 
   <div class="c5" style="display:grid;gap:16px;align-content:start">
-    <section class="card">
-      <h2>Stato delle opere pubbliche</h2>
-      <div class="note">Importo per stato (macro-misura A). Clic: mostra solo quella voce; altri clic aggiungono o tolgono stati (ultimo tolto: tutti).</div>
+    <section class="card" id="stCard">
+      <h2 id="stTitle">Stato delle opere pubbliche</h2>
+      <div class="note" id="stNote">Importo per stato (macro-misura A). Clic: mostra solo quella voce; altri clic aggiungono o tolgono stati (ultimo tolto: tutti).</div>
       <div class="stack" id="stackSt"></div>
       <div id="legSt"></div>
     </section>
-    <section class="card alerts">
+    <section class="card alerts" id="alCard">
       <h2>Da monitorare</h2>
       <div class="note" id="alertNote"></div>
       <div id="alerts"></div>
@@ -126,13 +126,13 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     <div class="bars" id="byMis"></div>
   </section>
 
-  <section class="card c7">
+  <section class="card c7" id="tlCard">
     <h2>Ultimo stato di avanzamento (SAL) per mese</h2>
     <div class="note">Opere in corso e ultimate, per mese dell'ultimo SAL registrato. Barre piene: opere ancora in corso.</div>
     <div id="timeline"></div>
   </section>
 
-  <section class="card c5">
+  <section class="card c5" id="cmCard">
     <h2>Primi 12 comuni per risorse</h2>
     <div class="note">Clic per filtrare sul comune.</div>
     <div class="bars" id="byCom"></div>
@@ -183,13 +183,29 @@ var R=[],RM=[];
 function inView(r){var vb=F.vb,c=COM[r[1]];if(!F.view||!vb||F.com!=null)return true;if(c[4]==null)return false;return c[4]>=vb[0]&&c[4]<=vb[2]&&c[5]>=vb[1]&&c[5]<=vb[3]}
 function sum(rows,fn){var s=0;rows.forEach(function(r){s+=fn(r)});return s}
 function refresh(noMap){
-  RM=RW.filter(passRow);R=RM.filter(inView);
+  RM=RW.filter(passRow);R=RM.filter(inView);adaptMode();
   drawKpis();drawStato();drawAlerts();drawBars();drawTimeline();drawActive();page=0;drawTable();
   if(noMap!==true)updateMap();else if(myMap)myMap.then(updatePies);
 }
 
 // ---------- KPIs ----------
+var STNOTE=$("stNote").innerHTML;
+function adaptMode(){
+  var B=F.tipo==="B";
+  $("stTitle").textContent=B?"Principali beneficiari degli incentivi":"Stato delle opere pubbliche";
+  $("stNote").innerHTML=B?"Importo per impresa/ente (macro-misura B). Clic per cercarne i progetti.":STNOTE;
+  $("stackSt").style.display=B?"none":"";
+  $("alCard").style.display=B?"none":"";
+  $("tlCard").style.display=B?"none":"";
+  $("cmCard").className=B?"card c12":"card c5";
+  $("chipsSt").style.opacity=B?".35":"";$("chipsSt").style.pointerEvents=B?"none":"";
+  var mb=$("metric").querySelectorAll("button");
+  mb.forEach(function(b_){var off=B&&b_.dataset.m!=="tot";b_.disabled=off;b_.style.opacity=off?".35":"";b_.style.cursor=off?"default":""});
+  $("pieOn").disabled=B;$("pieOn").parentNode.style.opacity=B?".35":"";
+  if(B&&F.metric!=="tot"){F.metric="tot";mb.forEach(function(x){x.classList.toggle("on",x.dataset.m==="tot")})}
+}
 function drawKpis(){
+  if(F.tipo==="B")return drawKpisB();
   var A=R.filter(function(r){return IT[r[0]][0]==="A"}),B=R.filter(function(r){return IT[r[0]][0]==="B"});
   var sA=sum(A,function(r){return r[2]}),sB=sum(B,function(r){return r[2]});
   var done=sum(A,function(r){return IT[r[0]][5]<=1?r[2]:0});
@@ -210,8 +226,30 @@ function drawKpis(){
   $("kpis").innerHTML=k.map(function(x,i){return "<div class='kpi'><div class='l'>"+x[0]+"</div><div class='v'"+(i===6&&lateIds.size?" style='color:var(--acc)'":"")+">"+x[1]+"</div><div class='d'>"+x[2]+"</div></div>"}).join("");
 }
 
+function drawKpisB(){
+  var B=R.filter(function(r){return IT[r[0]][0]==="B"});
+  var tot=sum(B,function(r){return r[2]}),ids=new Set(B.map(function(r){return r[0]})),ben={},mx=null;
+  var nBlank=new Set;B.forEach(function(r){var it=IT[r[0]];if(it[2].trim())ben[it[2]]=1;else nBlank.add(r[0]);if(!mx||it[4]>mx[4])mx=it});
+  var nB=ids.size,nCom=new Set(B.map(function(r){return r[1]})).size,nBen=Object.keys(ben).length;
+  var k=[["Incentivi totali",fmtM(tot),nCom+" comuni"],
+   ["Progetti finanziati",nB.toLocaleString("it-IT"),"macro-misura B"],
+   ["Beneficiari identificati",nBen.toLocaleString("it-IT"),nBlank.size?nBlank.size+" progetti senza nome nei dati":"tutti indicati"],
+   ["Importo medio",nB?fmt(tot/nB):"—","per progetto"],
+   ["Incentivo massimo",mx?fmt(mx[4]):"—",mx?esc((mx[2]||"(beneficiario non indicato)").slice(0,34)):""],
+   ["Misura principale",(function(){var m={};B.forEach(function(r){var k=IT[r[0]][1];m[k]=(m[k]||0)+r[2]});var best=Object.keys(m).sort(function(a,b){return m[b]-m[a]})[0];return best||"—"})(),"per importo"]];
+  $("kpis").innerHTML=k.map(function(x){return "<div class='kpi'><div class='l'>"+x[0]+"</div><div class='v'>"+x[1]+"</div><div class='d'>"+x[2]+"</div></div>"}).join("");
+}
+function drawBenef(){
+  var m={};
+  R.forEach(function(r){var it=IT[r[0]];if(it[0]!=="B")return;var nm=it[2].trim()?it[2]:"(beneficiario non indicato)";var g=m[nm]||(m[nm]={key:nm,label:nm,tot:0,ids:new Set});g.tot+=r[2];g.ids.add(r[0])});
+  var L=Object.keys(m).map(function(k){var g=m[k];g.parts=[["#8c6bb1",g.tot]];g.txt=fmtM(g.tot)+" · "+g.ids.size;return g}).sort(function(a,b){return b.tot-a.tot}).slice(0,10);
+  barRows($("legSt"),L,F.q?F.q:null,function(k){if(k.charAt(0)==="(")return;F.q=k.toLowerCase();$("q").value=k;refresh()});
+  $("legSt").classList.add("bars");
+}
 // ---------- stato ----------
 function drawStato(){
+  if(F.tipo==="B")return drawBenef();
+  $("legSt").classList.remove("bars");
   var A=R.filter(function(r){return IT[r[0]][0]==="A"});
   var tot=sum(A,function(r){return r[2]});
   var by=[0,0,0,0,0],n=[new Set,new Set,new Set,new Set,new Set];
