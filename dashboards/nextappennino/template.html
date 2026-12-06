@@ -429,7 +429,7 @@ function layer(geo){var m=METRIC[F.metric];
   return ixmaps.layer("comuni").data({obj:geo,type:"geojson"})
     .binding({geo:"geometry",id:"istat",value:"val",title:"comune"})
     .type("CHOROPLETH")
-    .style({colorscheme:m.cs,ranges:m.rg,fillopacity:0.8,linecolor:"#ffffff",linewidth:0.4,units:m.u,valuedecimals:F.metric==="tot"?1:0,showdata:"true"})
+    .style({colorscheme:m.cs,ranges:m.rg,fillopacity:"auto",linecolor:"#ffffff",linewidth:0.4,units:m.u,valuedecimals:F.metric==="tot"?1:0,showdata:"true"})
     .meta({name:"cruscotto",tooltip:"{{tip}}",title:m.t})
     .title(m.t).define()}
 function pieRows(){
@@ -469,7 +469,13 @@ function initMap(){
     map.view([42.7,13.3],7).options({objectscaling:"dynamic",normalSizeScale:"2000000"}).layer(layer(geo)).layer(pieLayer(pieRows()));
     map.on("click",function(e){var r=e&&e.record,ist=r&&r.istat;if(ist!=null&&comIdx[ist]!=null){var i=comIdx[ist];F.com=F.com===i?null:i;refresh()}});
   });
-  myMap.then(function(api){var ml=api&&api.map;if(ml){ml.fitBounds([[DATA.bbox[0],DATA.bbox[1]],[DATA.bbox[2],DATA.bbox[3]]],{padding:20,duration:0});syncView(ml);ml.on("moveend",function(){syncView(ml)})}});
+  myMap.then(function(api){var ml=api&&api.map;if(ml){ml.fitBounds([[DATA.bbox[0],DATA.bbox[1]],[DATA.bbox[2],DATA.bbox[3]]],{padding:20,duration:0});syncView(ml);ml.on("moveend",function(){syncView(ml)})}
+    // keep the map's (and the deck.gl overlay's) idea of its size in step with the container
+    var fix=function(){try{ml.resize()}catch(e){}};
+    if(window.ResizeObserver)new ResizeObserver(fix).observe($("map"));
+    [300,1200,3000].forEach(function(ms){setTimeout(fix,ms)});
+    window.addEventListener("load",fix);
+  });
 }
 refresh();
 initMap();
