@@ -20,12 +20,12 @@ def grab(name):
     m = re.search(r'var %s = (.*?);\n' % name, s, re.S)
     return json.loads(m.group(1))
 
-PROJ, GEO, BBOX = grab('PROJ'), grab('COMUNI_GEO'), grab('CRATER_BBOX')
+PROJ, GEO, BBOX, CENTR = grab('PROJ'), grab('COMUNI_GEO'), grab('CRATER_BBOX'), grab('CENTR')
 
 comuni, cidx = [], {}
 for ist, p in PROJ.items():
     cidx[ist] = len(comuni)
-    comuni.append([p['n'], p['p'], p['f'], int(ist)])
+    comuni.append([p['n'], p['p'], p['f'], int(ist)] + (CENTR[ist] if ist in CENTR else [None, None]))  # lat, lon at [4], [5]
 
 # One item per project (CUP + title), listed once even if it spans several comuni.
 items, key2i, where = [], {}, {}
