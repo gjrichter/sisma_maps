@@ -103,7 +103,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
   <div class="c5" style="display:grid;gap:16px;align-content:start">
     <section class="card">
       <h2>Stato delle opere pubbliche</h2>
-      <div class="note">Importo per stato (macro-misura A). Clic su una voce: mostra solo quella (clic di nuovo: tutte; Maiusc+clic: aggiungi/togli).</div>
+      <div class="note">Importo per stato (macro-misura A). Clic: mostra solo quella voce; altri clic aggiungono o tolgono stati (ultimo tolto: tutti).</div>
       <div class="stack" id="stackSt"></div>
       <div id="legSt"></div>
     </section>
@@ -221,17 +221,17 @@ function drawStato(){
   $("legSt").innerHTML=ST.map(function(s,i){
     return "<div class='chip"+(F.st[i]?"":" off")+"' data-st='"+i+"' style='display:flex;margin:4px 0;justify-content:space-between'><span><i style='background:"+s[1]+"'></i> "+s[0]+"</span><span>"+n[i].size+" opere · "+fmtM(by[i])+" · "+pct(by[i],tot)+"%</span></div>";
   }).join("");
-  $("legSt").querySelectorAll("[data-st]").forEach(function(e){e.onclick=function(ev){toggleSt(+e.dataset.st,ev.shiftKey||ev.metaKey||ev.ctrlKey)}});
+  $("legSt").querySelectorAll("[data-st]").forEach(function(e){e.onclick=function(){toggleSt(+e.dataset.st)}});
 }
-function toggleSt(i,multi){
-  var act=Object.keys(F.st).filter(function(k){return F.st[k]}),only=act.length===1&&F.st[i];
-  if(multi){F.st[i]=F.st[i]?0:1;if(!Object.keys(F.st).some(function(k){return F.st[k]}))only=true}
-  else if(!only){F.st={0:0,1:0,2:0,3:0,4:0};F.st[i]=1}
-  if(only)F.st={0:1,1:1,2:1,3:1,4:1};
+function toggleSt(i){
+  var all=Object.keys(F.st).every(function(k){return F.st[k]});
+  if(all){F.st={0:0,1:0,2:0,3:0,4:0};F.st[i]=1}            // from "all": isolate
+  else{F.st[i]=F.st[i]?0:1;                                  // from a subset: add / remove
+    if(!Object.keys(F.st).some(function(k){return F.st[k]}))F.st={0:1,1:1,2:1,3:1,4:1}}  // none left: all
   buildChips();refresh()}
 function buildChips(){
   $("chipsSt").innerHTML=ST.map(function(s,i){return "<span class='chip"+(F.st[i]?"":" off")+"' data-st='"+i+"'><i style='background:"+s[1]+"'></i>"+s[0]+"</span>"}).join("");
-  $("chipsSt").querySelectorAll("[data-st]").forEach(function(e){e.onclick=function(ev){toggleSt(+e.dataset.st,ev.shiftKey||ev.metaKey||ev.ctrlKey)}});
+  $("chipsSt").querySelectorAll("[data-st]").forEach(function(e){e.onclick=function(){toggleSt(+e.dataset.st)}});
 }
 
 // ---------- alerts ----------
