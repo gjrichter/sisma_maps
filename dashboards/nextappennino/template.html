@@ -467,7 +467,7 @@ function initMap(){
   var geo=geoFor();
   myMap=ixmaps.Map("map",{mapType:"OpenFreeMap - Positron",mode:"info",legend:"closed"},function(map){
     map.view([42.7,13.3],7).options({objectscaling:"dynamic",normalSizeScale:"2000000"}).layer(layer(geo)).layer(pieLayer(pieRows()));
-    map.on("click",function(e){var r=e&&e.record,ist=r&&r.istat;if(ist!=null&&comIdx[ist]!=null){var i=comIdx[ist];F.com=F.com===i?null:i;noZoom=true;refresh()}});
+    map.on("click",function(e){var r=e&&e.record,ist=r&&r.istat;if(ist!=null&&comIdx[ist]!=null){var i=comIdx[ist];F.com=F.com===i?null:i;refresh()}});
   });
   myMap.then(function(api){var ml=api&&api.map;if(ml){ml.fitBounds([[DATA.bbox[0],DATA.bbox[1]],[DATA.bbox[2],DATA.bbox[3]]],{padding:20,duration:0});syncView(ml);ml.on("moveend",function(){syncView(ml)})}});
 }
