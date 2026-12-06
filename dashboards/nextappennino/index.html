@@ -243,7 +243,7 @@ $("snap").textContent="dati al "+DATA.generated+" · ultimo SAL registrato: "+DA
 
 // ---------- filter ----------
 function late(it){return it[0]==="A"&&it[5]===2&&it[6]&&(REF-mi(it[6]))>F.sal}
-function passRow(r){
+function passRow(r,keepLate){
   var it=IT[r[0]],c=COM[r[1]];
   if(F.tipo&&it[0]!==F.tipo)return false;
   if(F.prov&&c[1]!==F.prov)return false;
@@ -251,7 +251,7 @@ function passRow(r){
   if(F.com&&r[1]!==F.com)return false;
   if(F.mis&&it[1]!==F.mis)return false;
   if(it[0]==="A"&&!F.st[it[5]])return false;
-  if(F.metric==="late"&&!late(it))return false;      // "opere ferme" filters the whole dashboard
+  if(F.metric==="late"&&!keepLate&&!late(it))return false;      // "opere ferme" filters the whole dashboard
   if(F.q){var t=(it[2]+" "+it[3]+" "+it[7]+" "+c[0]+" "+it[1]).toLowerCase();if(t.indexOf(F.q)<0)return false}
   return true;
 }
@@ -509,17 +509,33 @@ function layer(geo){var m=METRIC[F.metric];
     .meta({name:"cruscotto",tooltip:"{{tip}}",title:m.t})
     .title(m.t).define()}
 function pieRows(){
+  if(F.metric==="late")return pieRowsLate();
   var m={};
-  R.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A")return;if(F.metric==="late"&&!late(it))return;var c=COM[r[1]];if(c[4]==null)return;
+  R.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A")return;var c=COM[r[1]];if(c[4]==null)return;
     var a=m[r[1]]||(m[r[1]]={istat:c[3],comune:c[0],prov:c[1],lat:c[4],lon:c[5],e0:0,e1:0,e2:0,e3:0,e4:0,A_n:0,A_meur:0,n:[0,0,0,0,0],ids:{}});
     a["e"+(4-it[5])]+=r[2]/1e6;a.A_meur+=r[2]/1e6;a.n[it[5]]++;if(!a.ids[r[0]]){a.ids[r[0]]=1;a.A_n++}});
   return Object.keys(m).map(function(k){var a=m[k];delete a.ids;["e0","e1","e2","e3","e4","A_meur"].forEach(function(x){a[x]=+a[x].toFixed(3)});a.tip=tipPie(+k,a);return a});
 }
+// "opere ferme" view: pies compare works in progress (SAL) that are still moving vs stalled ones,
+// built from all in-progress works passing the other filters (the dashboard itself shows only stalled)
+function pieRowsLate(){
+  var m={};
+  RW.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A"||it[5]!==2||!passRow(r,true)||!inView(r))return;var c=COM[r[1]];if(c[4]==null)return;
+    var a=m[r[1]]||(m[r[1]]={istat:c[3],comune:c[0],prov:c[1],lat:c[4],lon:c[5],ferme:0,attive:0,nf:0,na:0,ids:{}});
+    var f=late(it);if(f){a.ferme+=r[2]/1e6;a.nf++}else{a.attive+=r[2]/1e6;a.na++}a.ids[r[0]]=1});
+  return Object.keys(m).map(function(k){var a=m[k];a.A_n=Object.keys(a.ids).length;delete a.ids;a.ferme=+a.ferme.toFixed(3);a.attive=+a.attive.toFixed(3);
+    a.tip=tipPieLate(+k,a);return a});
+}
+function tipPieLate(i,a){
+  var t=a.ferme+a.attive,rows=tipRow("opere ferme ("+a.nf+")","<b>"+fmtM(a.ferme*1e6)+"</b> · "+pct(a.ferme,t)+" %","#d7301f")+tipRow("in corso, attive ("+a.na+")","<b>"+fmtM(a.attive*1e6)+"</b> · "+pct(a.attive,t)+" %","#fdae61");
+  return tipWrap(tipHead(i,"lavori in corso · "+a.A_n+(a.A_n===1?" intervento":" interventi")+" · ferma = ultimo SAL oltre "+F.sal+" mesi fa"),rows,"Totale in corso "+fmtM(t*1e6)+" · clic: filtra il cruscotto");
+}
 function pieLayer(rows){
+  var L=F.metric==="late";
   return ixmaps.layer("torte").data({obj:rows,type:"json"})
-    .binding({geo:"lat|lon",value:"e4|e3|e2|e1|e0",title:"comune"})
+    .binding({geo:"lat|lon",value:L?"ferme|attive":"e4|e3|e2|e1|e0",title:"comune"})
     .type("CHART|PIE|SIZE|NOLEGEND")
-    .style({colorscheme:ST.map(function(s){return s[1]}),label:ST.map(function(s){return s[0]}),
+    .style({colorscheme:L?["#d7301f","#fdae61"]:ST.map(function(s){return s[1]}),label:L?["opere ferme","in corso (attive)"]:ST.map(function(s){return s[0]}),
             normalsizevalue:"10",scale:0.8,units:" M€",valuedecimals:2,fillopacity:0.9,linecolor:"#ffffff",linewidth:0.5,showdata:"true"})
     .meta({name:"torte",tooltip:"{{tip}}"})
     .define();
