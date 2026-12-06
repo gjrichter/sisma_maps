@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fragilità e fabbisogni – 11 comuni dell'Appennino centrale, terreno 3D (Liberty)</title>
+<!-- ixmaps-gl, released line 0.x (camera paths and orbit since 0.2.52) -->
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+<!-- hospital drive-time isochrones (global ISO_OSP) -->
+<script src="../borghi_e_territori_in_rete/data/isocrone_ospedali.js"></script>
+<!-- nursery drive-time isochrones (global ISO_NIDI) -->
+<script src="../borghi_e_territori_in_rete/data/isocrone_nidi.js"></script>
+<script src="../borghi_e_territori_in_rete/data/isocrone_rsa.js"></script>
+<script src="../borghi_e_territori_in_rete/data/isocrone_cdc.js"></script>
+<script src="../borghi_e_territori_in_rete/data/serie_storiche.js"></script>
+<script src="../borghi_e_territori_in_rete/data/cratere_sisma_2016.js"></script>
+<!-- census arrows of all comuni (variazione della popolazione 2011-2021), as in cratere_temi_3d.html -->
+<script src="./js/layer_compare.js"></script>
+<script>
+  // no census-section level here: drop the comuni themes' chartlower (1:150 000 in the shared
+  // layer_compare.js, where the sections take over) so the arrows stay at every zoom; "" = no lower limit
+  Object.keys(window).filter(function (k) {
+    return /^__(procom_2011_2021_arrow_user|pop_procom_circle)/.test(k) && typeof window[k] === "function";
+  }).forEach(function (k) {
+    var def = window[k];
+    window[k] = function () { return def.apply(this, arguments).style({ chartlower: "" }); };
+  });
+</script>
+<style>
+  html, body { width:100%; height:100%; margin:0; overflow:hidden;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:#222; background:#fff; }
+  #app { display:flex; width:100%; height:100%; }
+  #side { width:400px; flex:0 0 400px; height:100%; overflow-y:auto; border-right:1px solid #ddd;
+    background:#fbfaf8; box-sizing:border-box; padding:16px 18px 30px; }
+  #map { flex:1 1 auto; height:100%; position:relative; }
+  h1 { font-size:18px; line-height:1.25; margin:0 0 4px; }
+  .sub { font-size:12.5px; color:#666; margin:0 0 12px; line-height:1.4; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:#8a5a2b; margin:18px 0 8px; }
+  .tabs { display:flex; gap:4px; margin:6px 0 10px; }
+  .tabs button { flex:1; border:1px solid #ccc; background:#fff; padding:6px 4px; font-size:12px; cursor:pointer; border-radius:4px; }
+  .tabs button.on { background:#8a2b1b; color:#fff; border-color:#8a2b1b; }
+  .grp { font-size:11px; color:#888; margin:10px 0 4px; }
+  .ind { display:block; width:100%; text-align:left; border:1px solid #e3e0da; background:#fff; padding:6px 9px;
+    margin:3px 0; font-size:12.5px; cursor:pointer; border-radius:4px; }
+  .ind:hover { border-color:#b9876a; }
+  .ind.on { border-color:#8a2b1b; background:#fbeee9; font-weight:600; }
+  .note { font-size:12px; color:#555; line-height:1.45; background:#fff; border-left:3px solid #c98b5b; padding:7px 10px; margin:8px 0; }
+  .rank { margin-top:6px; }
+  .row { display:flex; align-items:center; font-size:12px; margin:2px 0; cursor:pointer; padding:1px 2px; border-radius:3px; }
+  .row:hover { background:#f1ebe4; }
+  .row .n { width:120px; flex:0 0 120px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .bar { flex:1; height:12px; background:#eee; position:relative; margin:0 6px; }
+  .row .bar i { position:absolute; left:0; top:0; bottom:0; }
+  .row .v { width:64px; text-align:right; font-variant-numeric:tabular-nums; }
+  .card { background:#fff; border:1px solid #e3e0da; border-radius:6px; padding:12px; margin-top:6px; }
+  .card h3 { margin:0 0 2px; font-size:16px; }
+  .pill { display:inline-block; font-size:11px; padding:2px 7px; border-radius:10px; color:#fff; margin:4px 0 8px; }
+  table.kv { width:100%; border-collapse:collapse; font-size:12px; }
+  table.kv td { padding:3px 0; border-bottom:1px solid #f0ede8; }
+  table.kv td.r { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  table.kv td.b { color:#999; font-size:11px; text-align:right; padding-left:6px; white-space:nowrap; }
+  table.kv tr[data-k] { cursor:pointer; }
+  table.kv tr[data-k]:hover td { background:#fbf3ee; }
+  table.kv tr.on td { background:#fbeee9; font-weight:600; }
+  .worse { color:#b3261e; font-weight:600; }
+  ul.q { margin:6px 0 0 16px; padding:0; font-size:12px; line-height:1.45; }
+  .needs { font-size:12px; line-height:1.45; }
+  .needs div { margin:6px 0; padding:6px 8px; background:#fff; border:1px solid #ece8e1; border-radius:4px; }
+  .needs b { color:#8a2b1b; }
+  .src { font-size:11px; color:#888; margin-top:18px; line-height:1.4; }
+  ul.asc { margin:6px 0 0; padding:0; list-style:none; font-size:12px; line-height:1.45; }
+  ul.asc li { margin:0 0 7px; padding-left:10px; border-left:3px solid #e2ddd5; }
+  .needs .asct { font-size:11px; color:#888; margin:8px 0 2px; padding:0; border:0; background:none; font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+  .stt { display:inline-block; font-size:10.5px; font-weight:600; color:#555; margin-left:2px; }
+  .stt::before { content:"●"; margin-right:3px; }
+  .stt.c::before { color:#0ca30c; } .stt.p::before { color:#e0a100; } .stt.x::before { color:#d03b3b; } .stt.n::before { color:#aaa; }
+  .stn { display:block; font-size:11px; color:#777; }
+  .cn { font-size:10.5px; color:#8a2b1b; font-weight:600; }
+  .ascnote { font-size:12px; color:#555; }
+  .arr { font-size:10px; margin-right:3px; }
+  .needs .need, .ascgrp { cursor:pointer; transition:background .15s, border-color .15s; }
+  .needs .need:hover, .ascgrp:hover { border-color:#c9a48f; }
+  .needs .need.hl { background:#fbeee9; border-color:#8a2b1b; box-shadow:inset 3px 0 0 #8a2b1b; }
+  .ascgrp { border-radius:4px; padding:2px 6px 1px; margin:0 -6px; }
+  .ascgrp.hl { background:#fbeee9; box-shadow:inset 3px 0 0 #8a2b1b; }
+  .needs .maplink { font-size:11.5px; color:#5a3a2e; background:#fff7f3; border:1px dashed #d9b3a1; }
+  .hint { font-size:11.5px; color:#999; }
+  .iso { background:#fff; border:1px solid #e3e0da; border-radius:6px; padding:8px 10px; margin:0 0 10px; font-size:12px; }
+  .iso label { display:block; margin:2px 0; cursor:pointer; }
+  .iso .opts { margin:3px 0 0 20px; }
+  .iso .opts.off { opacity:.4; pointer-events:none; }
+  .iso .keys { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:5px; color:#555; font-size:11px; }
+  .iso .sw { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-2px; margin-right:3px; opacity:.75; }
+  /* time series (Serie storiche) */
+  .tsm { display:flex; flex-wrap:wrap; gap:4px; margin:4px 0 8px; }
+  .tsm button { border:1px solid #e3e0da; background:#fff; padding:4px 8px; font-size:11.5px; cursor:pointer; border-radius:12px; }
+  .tsm button:hover { border-color:#b9876a; }
+  .tsm button.on { border-color:#8a2b1b; background:#fbeee9; color:#8a2b1b; font-weight:600; }
+  .tsr { display:flex; align-items:center; font-size:12px; padding:3px 2px; border-bottom:1px solid #f0ede8; cursor:pointer; border-radius:3px; }
+  .tsr:hover { background:#f1ebe4; }
+  .tsr.tot { font-weight:600; border-bottom:1px solid #d9d3ca; cursor:default; }
+  .tsr.tot:hover, .tsr.incard:hover { background:none; }
+  .tsr.incard { cursor:default; }
+  .tsr.incard .n { width:118px; flex-basis:118px; white-space:normal; font-size:11.5px; line-height:1.25; }
+  .tsr .n { width:104px; flex:0 0 104px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tsr svg { flex:1 1 auto; min-width:60px; height:30px; display:block; }
+  .tsr .v { width:92px; flex:0 0 92px; text-align:right; font-variant-numeric:tabular-nums; font-size:11px; color:#555; line-height:1.25; }
+  .tsr .v b { color:#222; font-size:12px; }
+  .tsr .v .dn { color:#9e1b14; } .tsr .v .up { color:#2c6e49; }
+  .tskey { font-size:11px; color:#555; margin:2px 0 6px; }
+  .tskey i { display:inline-block; width:14px; height:2px; vertical-align:3px; margin:0 3px 0 8px; }
+  #sptip { position:fixed; z-index:50; pointer-events:none; background:#fff; border:1px solid #d9d3ca; border-radius:4px;
+    padding:4px 7px; font-size:11.5px; line-height:1.35; box-shadow:0 2px 6px rgba(0,0,0,.12); display:none; font-variant-numeric:tabular-nums; }
+  @media (max-width: 760px) {
+    #app { flex-direction:column; }
+    #side { width:100%; flex:0 0 46%; height:46%; border-right:none; border-bottom:1px solid #ddd; padding:12px 16px; }
+    #map { flex:1 1 54%; height:54%; }
+  }
+  /* the fabbisogno clicked (shown on the map): stronger than the linked ones (.hl), with a tag */
+  .needs .need.sel { background:#f6dcd2; border-color:#8a2b1b; box-shadow:inset 5px 0 0 #8a2b1b; }
+  .needs .need.sel::before { content:"● sulla mappa"; display:block; font-size:10.5px; font-weight:600; color:#8a2b1b;
+    text-transform:uppercase; letter-spacing:.04em; margin-bottom:2px; }
+  /* guided tour card, top right over the map */
+  #tour { position:fixed; top:12px; right:12px; width:310px; z-index:20; background:rgba(255,255,255,.96);
+    border:1px solid #e3e0da; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,.15); padding:10px 12px 10px; font-size:12.5px; line-height:1.45; }
+  #tour .th { display:flex; justify-content:space-between; align-items:baseline; font-size:11px; text-transform:uppercase;
+    letter-spacing:.06em; color:#8a5a2b; }
+  #tour h3 { font-size:15px; margin:4px 0 4px; color:#222; }
+  #tour .tx { color:#444; min-height:58px; }
+  #tour .tb { height:3px; background:#eee; border-radius:2px; margin:8px 0 8px; overflow:hidden; }
+  #tour .tb div { height:100%; width:0; background:#8a2b1b; }
+  #tour .tbtn { display:flex; gap:6px; }
+  #tour .tbtn button { flex:1; border:1px solid #ccc; background:#fff; padding:5px 4px; font-size:12px; cursor:pointer; border-radius:4px; }
+  #tour .tbtn button:hover { border-color:#b9876a; }
+  #tour .tbtn button.play { flex:1.4; background:#8a2b1b; color:#fff; border-color:#8a2b1b; }
+  #tour .tdots { display:flex; gap:4px; justify-content:center; margin-top:8px; }
+  #tour .tdots i { width:7px; height:7px; border-radius:50%; background:#ddd; cursor:pointer; }
+  #tour .tdots i.on { background:#8a2b1b; }
+  /* the ixmaps legend (top right of the map) goes below the tour card; --tour-h is set from the card's height */
+  #map .ix-legend-stack { top:calc(var(--tour-h, 0px) + 22px) !important; max-height:calc(100% - var(--tour-h, 0px) - 32px); overflow-y:auto; }
+  /* slide the legend cards out to the right (and back) with a tab on their left edge */
+  #map .ix-legend-stack { transition:transform .35s ease; }
+  #map .ix-legend-stack.slid { transform:translateX(calc(100% + 14px)); }
+  #tour { transition:transform .35s ease; }
+  #tour.slid { transform:translateX(calc(100% + 14px)); }
+  #leg-tab, #tour-tab { position:fixed; z-index:19; width:22px; height:44px; padding:0; border:1px solid #d9d3ca; border-right:none;
+    border-radius:6px 0 0 6px; background:rgba(255,255,255,.96); box-shadow:-2px 1px 6px rgba(0,0,0,.12);
+    font-size:18px; line-height:42px; color:#8a2b1b; cursor:pointer; display:none; transition:left .35s ease; }
+  #leg-tab:hover, #tour-tab:hover { background:#fbeee9; }
+  @media (max-width: 760px) { #tour { width:auto; left:12px; top:auto; bottom:12px; }
+    #map .ix-legend-stack { top:10px !important; max-height:none; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <h1>Fragilità e fabbisogni dei territori</h1>
+    <p class="sub">11 comuni dell'Appennino centrale colpiti dal sisma 2016 · sintesi della <i>Mappatura dei fabbisogni dei territori</i> (CRISMAT, 19 ottobre 2026)</p>
+    <p class="sub" style="margin-top:-6px"><span style="display:inline-block;width:18px;height:0;border-top:2.5px solid #2f4b7c;vertical-align:4px;margin-right:5px"></span>Perimetro del cratere sisma 2016 (138 comuni)</p>
+
+    <div class="tabs">
+      <button id="t-ind" class="on" onclick="showTab('ind')">Indicatori</button>
+      <button id="t-com" onclick="showTab('com')">Scheda comune</button>
+      <button id="t-need" onclick="showTab('need')">Fabbisogni</button>
+      <button id="t-asc" onclick="showTab('asc')">Ascolto</button>
+      <button id="t-ts" onclick="showTab('ts')">Serie storiche</button>
+    </div>
+
+    <section id="p-ind">
+      <div id="indlist"></div>
+      <h2 id="rank-title">Classifica</h2>
+      <div id="indnote" class="note"></div>
+      <div id="rank" class="rank"></div>
+      <p class="hint">Clic su un comune (mappa o classifica) per la scheda completa.</p>
+    </section>
+
+    <section id="p-com" style="display:none">
+      <div id="card"><p class="hint">Seleziona un comune sulla mappa o nella classifica.</p></div>
+    </section>
+
+    <section id="p-ts" style="display:none">
+      <div class="note">Popolazione e stranieri residenti al 1° gennaio 2010-2026, imprese e unità locali 2014-2023 (ISTAT). Ogni linea ha la propria scala verticale: confronta l'andamento, non il livello. La linea tratteggiata segna il sisma del 2016.</div>
+      <div id="ts-metrics" class="tsm"></div>
+      <div id="ts-sect" class="tsm" style="display:none;margin-top:-2px;padding-left:10px;border-left:2px solid #e3d6cc"></div>
+      <h2 id="ts-title"></h2>
+      <div id="ts-key" class="tskey"></div>
+      <div id="ts-rows"></div>
+      <div id="ts-note" class="hint" style="margin-top:6px"></div>
+      <div class="src">Fonti: ISTAT, popolazione residente per cittadinanza (RCS) 2010-2025 e stima al 1/1/2026 (POSAS, STRASA), demo.istat.it; ISTAT, Registro delle imprese attive e delle unità locali (ASIA), tavole «A misura di Comune» aggiornate al 1/1/2026: conteggi ricavati da tassi e quote pubblicati. UE-27 = composizione attuale per tutti gli anni (Regno Unito sempre extra-UE). File: serie_popolazione_stranieri_2010_2026.csv, serie_attivita_economiche_2014_2023.csv.</div>
+    </section>
+
+    <section id="p-asc" style="display:none" class="needs">
+      <div class="note">Segnalazioni emerse da interviste e focus group nella sintesi <i>Borghi e Territori in Rete · Mappatura dei bisogni</i> (Smart Piceno, ottobre 2026), separate dalle parti basate sui dati e confrontate con gli indicatori della mappa. Il documento non indica numero, date e composizione delle interviste: le segnalazioni non si possono pesare.</div>
+      <div id="asc-link" class="maplink"></div>
+      <h2>Messaggi ricorrenti</h2>
+      <div><b>L'accesso più della presenza</b> — per sanità, scuola, sport e lavoro conta poter raggiungere e usare il servizio, non solo che esista.</div>
+      <div><b>La continuità vale quanto il servizio</b> — interventi brevi o discontinui disperdono fiducia e risultati, soprattutto per le persone fragili.</div>
+      <div><b>Le barriere si sommano</b> — anziani soli, caregiver, giovani senza auto e famiglie a basso reddito vivono più svantaggi insieme.</div>
+      <div id="asc-com" class="ascnote"></div>
+      <h2>Segnalazioni per tema</h2>
+      <div id="asc-list"></div>
+    </section>
+
+    <section id="p-need" style="display:none" class="needs">
+      <div class="note">La lettura trasversale descrive la fragilità come un <b>circuito</b>: spopolamento e invecchiamento → riduzione dei servizi → maggiore distanza e fragilità → minore attrattività → ulteriore spopolamento. Il fabbisogno centrale è “territoriale”: persone, servizi, collegamenti e capacità di comunità insieme.</div>
+      <div id="need-link" class="maplink"></div>
+      <h2>Profili territoriali</h2>
+      <div class="need" data-need="pA"><b>A · Fragilità demografica estrema</b> — Arquata del Tronto, Accumoli, Valle Castellana, Acquasanta Terme, Amatrice. Spopolamento molto forte, invecchiamento, dispersione insediativa, rischio di isolamento dai servizi.</div>
+      <div class="need" data-need="pB"><b>B · Contrazione + transizione</b> — Amandola, Roccafluvione, Camerino. Declino persistente ma maggiore massa critica; lavoro giovanile, mobilità e tenuta dei servizi sono centrali.</div>
+      <div class="need" data-need="pC"><b>C · Maggiore tenuta relativa</b> — Matelica, Norcia, Sarnano. Perdite più contenute, ma invecchiamento e accessibilità restano criticità.</div>
+      <h2>Aree di fabbisogno (tabella di sintesi)</h2>
+      <div class="need" data-need="spop"><b>Spopolamento e ricostruzione della comunità</b> — non solo ricostruire edifici, ma le condizioni per restare, tornare o trasferirsi. Rischio di “case senza comunità”.</div>
+      <div class="need" data-need="sanita"><b>Sanità e sociosanitario di prossimità</b> — infermiere di comunità, assistenza domiciliare, telemedicina, prevenzione, diagnostica di base, servizi mobili. Rischio di rinuncia alle cure per distanza, tempi e costi.</div>
+      <div class="need" data-need="anziani"><b>Anziani e non autosufficienza</b> — domiciliarità, trasporto sociale, contrasto all'isolamento, sostegno ai caregiver (ATS 17: ore domiciliari insufficienti).</div>
+      <div class="need" data-need="mobil"><b>Mobilità e accessibilità</b> — frazioni disperse, poche corse e assenza nei festivi; trasporto a chiamata e taxi sociale. La mobilità è un “servizio sanitario indiretto”.</div>
+      <div class="need" data-need="giovani"><b>Giovani, lavoro e possibilità di restare</b> — residenti 15-29 anni −17% nel perimetro; sei comuni senza presidio per i servizi al lavoro.</div>
+      <div class="need" data-need="educ"><b>Servizi educativi e famiglie</b> — piccoli numeri scolastici (popolazione scolastica ~½ del pre-sisma), DSA e fragilità cognitive da intercettare presto, povertà educativa e sportiva.</div>
+      <div class="need" data-need="disab"><b>Disabilità e fragilità complesse</b> — percorsi individualizzati e soprattutto continuità della presa in carico, anche dopo la scuola.</div>
+      <div class="need" data-need="isol"><b>Isolamento e socialità</b> — ricostruire relazioni, luoghi di incontro e partecipazione.</div>
+      <div class="need" data-need="casa"><b>Casa e nuove forme dell'abitare</b> — SAE, ERP, abitare solidale e welfare abitativo.</div>
+      <div class="need" data-need="digit"><b>Accesso digitale</b> — copertura ≠ accesso reale: fibra concentrata nei centri, frazioni con segnale debole, competenze carenti tra gli over 60-70.</div>
+      <div class="need" data-need="svil"><b>Sviluppo, turismo e patrimonio</b> — da singoli beni a un'offerta connessa; agricoltura multifunzionale, filiera legno, nuova imprenditorialità.</div>
+      <div class="need" data-need="terzo"><b>Terzo settore</b> — 205 enti RUNTS, 3.266 volontari ma solo 51 lavoratori: molte associazioni, poca cooperazione, progetti discontinui.</div>
+    </section>
+
+    <h2>Accessibilità ai servizi</h2>
+    <div class="iso">
+      <label><input type="checkbox" id="iso-on"> <b>Tempo di guida dagli ospedali</b></label>
+      <div class="opts off" id="iso-opts">
+        <label><input type="radio" name="iso-scope" value="in" checked> solo ospedali dentro il cratere</label>
+        <label><input type="radio" name="iso-scope" value="all"> + ospedali vicini fuori cratere</label>
+        <div class="keys" id="iso-keys"></div>
+      </div>
+      <label style="margin-top:8px"><input type="checkbox" id="nido-on"> <b>Tempo di guida dal nido più vicino</b></label>
+      <div class="opts off" id="nido-opts">
+        <div class="keys" id="nido-keys"></div>
+        <div class="hint" style="margin-top:4px">109 comuni con posti nido autorizzati (ISTAT 2024), dentro e attorno agli 11 comuni; i nidi di ogni comune sono collocati presso la sede comunale.</div>
+      </div>
+      <label style="margin-top:8px"><input type="checkbox" id="rsa-on"> <b>Tempo di guida dalla residenza per anziani più vicina</b></label>
+      <div class="opts off" id="rsa-opts">
+        <div class="keys" id="rsa-keys"></div>
+        <div class="hint" style="margin-top:4px">84 comuni con RSA o residenze protette per anziani non autosufficienti in attività (verifica comune per comune, nov. 2026: elenchi AST/ASL, registri regionali, cronache locali); strutture collocate presso la sede comunale. Le case di riposo per autosufficienti non sono incluse. RSA di Amandola: operatività da confermare.</div>
+      </div>
+      <label style="margin-top:8px"><input type="checkbox" id="cdc-on"> <b>Tempo di guida dalla Casa della Comunità più vicina</b></label>
+      <div class="opts off" id="cdc-opts">
+        <label><input type="radio" name="cdc-scope" value="attive" checked> solo Case della Comunità aperte</label>
+        <label><input type="radio" name="cdc-scope" value="tutte"> rete programmata (anche non ancora aperte)</label>
+        <div class="keys" id="cdc-keys"></div>
+        <div class="hint" style="margin-top:4px">49 Case della Comunità (DM 77/2022, PNRR e altri fondi) dentro e attorno agli 11 comuni, stato verificato a novembre 2026 su fonti regionali, ASL e cronache locali: 25 aperte (anche in sede provvisoria), le altre non ancora aperte o senza conferma. Collocate presso la sede comunale.</div>
+      </div>
+
+    <div class="src">Fonti: elaborazioni CRISMAT su dati Istat, MEF, openpolis, AGID e interviste sul campo, come riportate nel documento. Connettività fissa: AGCOM Broadband Map, dati al 30/09/2026 (CC BY 4.0, via AgID Cruscotto Italia). Popolazione per età: ISTAT, residenti al 1° gennaio 2026 (stima). Infrastrutture sociali: ISTAT (nidi 2024), Ministero della Salute (consultori 2019), Anagrafe delle biblioteche italiane ICCU (via Wikidata). Confini comunali: Istat via gjrichter/geo. Isocrone: tempo di guida in auto, condizioni normali (Valhalla su dati &copy; OpenStreetMap); ospedali da OpenStreetMap, posti letto Ministero della Salute 2019; nidi: comuni con posti autorizzati ISTAT 2024 (dataflow 47_850), collocati alla sede comunale; residenze per anziani (RSA e residenze protette): elenchi delle convenzioni AST Ancona, Macerata, Fermo e Ascoli Piceno 2024-2026, Regione Marche (strutture accreditate 2025), Regione Umbria (open data e DGR 1068/2023), Regione Abruzzo (BURA 2025), decreti Regione Lazio e fonti locali, verificate a novembre 2026 e collocate alla sede comunale; Case della Comunità: elenco PNRR (Cittadinanzattiva 2024, banca dati CUP), programmazioni regionali (Marche DGR 2/2025, Umbria, Abruzzo BURA 2025), ASL Rieti, risposte del Consiglio regionale Marche e cronache locali, stato verificato a novembre 2026.</div>
+  </aside>
+  <div id="map"></div>
+</div>
+  <button id="leg-tab" title="Nascondi la legenda">›</button>
+  <button id="tour-tab" title="Nascondi la visita guidata">›</button>
+  <div id="tour">
+    <div class="th"><span>Visita guidata</span><span id="tour-n"></span></div>
+    <h3 id="tour-t"></h3>
+    <div class="tx" id="tour-x"></div>
+    <div class="tb"><div id="tour-bar"></div></div>
+    <div class="tbtn">
+      <button id="tour-prev" title="Tappa precedente">‹ Indietro</button>
+      <button id="tour-play" class="play" title="Avvia o ferma la visita">▶ Avvia</button>
+      <button id="tour-next" title="Tappa successiva">Avanti ›</button>
+    </div>
+    <div class="tdots" id="tour-dots"></div>
+  </div>
+
+
+<script>
+// ---------------- Data (from the CRISMAT document) ----------------
+var GEO = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"code":54035,"name":"Norcia","prov":"PG","reg":"Umbria"},"geometry":{"type":"Polygon","coordinates":[[[13.23526,42.86772],[13.24799,42.84951],[13.26238,42.8161],[13.23859,42.7609],[13.23431,42.77319],[13.21647,42.77145],[13.19423,42.75846],[13.19887,42.74802],[13.18924,42.73353],[13.19066,42.71276],[13.1733,42.68736],[13.17984,42.67762],[13.16034,42.65628],[13.15843,42.65431],[13.16212,42.65964],[13.14143,42.68041],[13.13191,42.69653],[13.12311,42.69653],[13.11407,42.71752],[13.09278,42.72088],[13.07518,42.73097],[13.07708,42.75498],[13.0439,42.77192],[13.04533,42.75846],[13.03367,42.7486],[12.98979,42.7827],[12.9666,42.78467],[12.95768,42.79117],[12.95113,42.82596],[12.96921,42.85183],[12.98122,42.84951],[12.98634,42.82851],[13.0439,42.81425],[13.0571,42.81912],[13.08434,42.81576],[13.07161,42.8415],[13.07375,42.85554],[13.11264,42.88848],[13.13905,42.85774],[13.15451,42.83466],[13.18757,42.83443],[13.21183,42.8415],[13.23086,42.85403],[13.23526,42.86772]]]}},{"type":"Feature","properties":{"code":43007,"name":"Camerino","prov":"MC","reg":"Marche"},"geometry":{"type":"Polygon","coordinates":[[[13.12311,43.18261],[13.1419,43.1637],[13.16676,43.16266],[13.16129,43.14399],[13.15498,43.13668],[13.16652,43.11163],[13.14416,43.10884],[13.12525,43.09191],[13.11752,43.0904],[13.10135,43.08205],[13.07518,43.07834],[13.04426,43.10107],[13.03296,43.10316],[13.01881,43.09063],[12.98658,43.09991],[12.98658,43.11511],[12.99561,43.12786],[12.99466,43.15176],[12.98622,43.16301],[12.99193,43.17194],[13.03153,43.1644],[13.03855,43.18574],[13.04866,43.19629],[13.07233,43.19212],[13.09861,43.17855],[13.12311,43.18261]]]}},{"type":"Feature","properties":{"code":43024,"name":"Matelica","prov":"MC","reg":"Marche"},"geometry":{"type":"Polygon","coordinates":[[[13.05139,43.33292],[13.06531,43.32329],[13.07328,43.30277],[13.08802,43.29302],[13.08755,43.28444],[13.08327,43.26959],[13.05877,43.2515],[13.0458,43.24791],[13.03843,43.22714],[13.03486,43.22169],[12.9905,43.22297],[12.96255,43.20743],[12.95601,43.21671],[12.95411,43.22923],[12.98598,43.2544],[12.98039,43.2892],[12.98253,43.29267],[12.98824,43.30184],[13.01595,43.31077],[13.02452,43.32689],[13.04057,43.33605],[13.05139,43.33292]]]}},{"type":"Feature","properties":{"code":43049,"name":"Sarnano","prov":"MC","reg":"Marche"},"geometry":{"type":"Polygon","coordinates":[[[13.32232,43.05978],[13.33207,43.04726],[13.37085,43.04215],[13.33184,43.02325],[13.31935,43.00272],[13.30555,43.00202],[13.2958,42.99159],[13.25084,42.96514],[13.24287,42.96723],[13.25298,42.98242],[13.24799,42.99414],[13.22634,43.01003],[13.22813,43.02267],[13.22218,43.04088],[13.23776,43.04215],[13.29176,43.06396],[13.30341,43.05723],[13.32232,43.05978]]]}},{"type":"Feature","properties":{"code":44001,"name":"Acquasanta Terme","prov":"AP","reg":"Marche"},"geometry":{"type":"Polygon","coordinates":[[[13.42139,42.81112],[13.42365,42.80555],[13.43555,42.79349],[13.43471,42.80578],[13.43614,42.81309],[13.4648,42.80833],[13.46076,42.78931],[13.46813,42.7718],[13.49228,42.78189],[13.50524,42.77563],[13.50417,42.7471],[13.48883,42.73364],[13.45208,42.73387],[13.44114,42.72622],[13.43697,42.69896],[13.42734,42.70639],[13.38881,42.68725],[13.35883,42.69583],[13.34611,42.71381],[13.34944,42.74883],[13.34278,42.7631],[13.32518,42.76936],[13.33909,42.77597],[13.3341,42.79616],[13.34123,42.80253],[13.36205,42.82469],[13.38119,42.83269],[13.42139,42.81112]]]}},{"type":"Feature","properties":{"code":44006,"name":"Arquata del Tronto","prov":"AP","reg":"Marche"},"geometry":{"type":"Polygon","coordinates":[[[13.34123,42.80253],[13.3341,42.79616],[13.33909,42.77597],[13.32518,42.76936],[13.34278,42.7631],[13.34944,42.74883],[13.34611,42.71381],[13.35883,42.69583],[13.35776,42.69409],[13.34111,42.70175],[13.31887,42.72274],[13.29663,42.7297],[13.28771,42.73921],[13.26452,42.74014],[13.25417,42.72146],[13.18924,42.73353],[13.19887,42.74802],[13.19423,42.75846],[13.21647,42.77145],[13.23431,42.77319],[13.23859,42.7609],[13.26238,42.8161],[13.27677,42.82341],[13.29711,42.82132],[13.31816,42.80346],[13.34123,42.80253]]]}},{"type":"Feature","properties":{"code":44064,"name":"Roccafluvione","prov":"AP","reg":"Marche"},"geometry":{"type":"MultiPolygon","coordinates":[[[[13.42365,42.80555],[13.43471,42.80578],[13.43555,42.79349],[13.42365,42.80555]]],[[[13.50048,42.85113],[13.48883,42.84464],[13.49763,42.82619],[13.45886,42.82353],[13.4648,42.80833],[13.43614,42.81309],[13.42139,42.81112],[13.38119,42.83269],[13.3743,42.84324],[13.39582,42.8647],[13.41354,42.87781],[13.43781,42.88071],[13.44577,42.89497],[13.47456,42.89694],[13.47194,42.88337],[13.48038,42.86238],[13.50048,42.85113]]]]}},{"type":"Feature","properties":{"code":109002,"name":"Amandola","prov":"FM","reg":"Marche"},"geometry":{"type":"Polygon","coordinates":[[[13.37834,43.04239],[13.38464,43.03253],[13.39178,43.01165],[13.41128,43.0084],[13.41307,42.98648],[13.41568,42.97767],[13.39249,42.96688],[13.40129,42.96097],[13.39047,42.95331],[13.30472,42.95957],[13.26488,42.9663],[13.25084,42.96514],[13.2958,42.99159],[13.30555,43.00202],[13.31935,43.00272],[13.33184,43.02325],[13.37085,43.04215],[13.37834,43.04239]]]}},{"type":"Feature","properties":{"code":57001,"name":"Accumoli","prov":"RI","reg":"Lazio"},"geometry":{"type":"Polygon","coordinates":[[[13.35776,42.69409],[13.35087,42.68238],[13.33314,42.69189],[13.29592,42.69258],[13.26321,42.6724],[13.26119,42.65767],[13.24252,42.66626],[13.20434,42.64387],[13.16747,42.65257],[13.16034,42.65628],[13.17984,42.67762],[13.1733,42.68736],[13.19066,42.71276],[13.18924,42.73353],[13.25417,42.72146],[13.26452,42.74014],[13.28771,42.73921],[13.29663,42.7297],[13.31887,42.72274],[13.34111,42.70175],[13.35776,42.69409]]]}},{"type":"Feature","properties":{"code":57002,"name":"Amatrice","prov":"RI","reg":"Lazio"},"geometry":{"type":"Polygon","coordinates":[[[13.35087,42.68238],[13.34968,42.66869],[13.36989,42.64897],[13.37679,42.6499],[13.40831,42.64283],[13.40641,42.62879],[13.39463,42.62172],[13.38904,42.60165],[13.39404,42.59122],[13.38179,42.58101],[13.34278,42.57486],[13.32708,42.57996],[13.29735,42.57115],[13.28426,42.58228],[13.25334,42.58182],[13.24597,42.57266],[13.22682,42.58286],[13.19138,42.5875],[13.18151,42.60722],[13.16747,42.65257],[13.20434,42.64387],[13.24252,42.66626],[13.26119,42.65767],[13.26321,42.6724],[13.29592,42.69258],[13.33314,42.69189],[13.35087,42.68238]]]}},{"type":"Feature","properties":{"code":67046,"name":"Valle Castellana","prov":"TE","reg":"Abruzzo"},"geometry":{"type":"Polygon","coordinates":[[[13.5747,42.80079],[13.57529,42.79407],[13.60562,42.75579],[13.61038,42.73028],[13.60312,42.71914],[13.57838,42.71346],[13.55531,42.72204],[13.54484,42.70847],[13.52213,42.70407],[13.51725,42.69687],[13.47777,42.68678],[13.45208,42.68632],[13.45291,42.67577],[13.42341,42.67252],[13.38583,42.66127],[13.37679,42.6499],[13.36989,42.64897],[13.34968,42.66869],[13.35087,42.68238],[13.35776,42.69409],[13.35883,42.69583],[13.38881,42.68725],[13.42734,42.70639],[13.43697,42.69896],[13.44114,42.72622],[13.45208,42.73387],[13.48883,42.73364],[13.50417,42.7471],[13.50524,42.77563],[13.52915,42.79534],[13.5345,42.81668],[13.55507,42.80439],[13.5747,42.80079]]]}}]};
+
+var D = {
+ 44001:{name:"Acquasanta Terme",  prof:"A", pop:2411, v0226:-27.9, v1626:-17.3, vecch:395.8, eta:52.7, sole:40.6, lowedu:53.1, terz:9.8,  vac:62.0, low10k:28.6, inc:19240, soc:98,  occ:45.4, beds:483,  ets:25, stra:95,  auto:844},
+ 44006:{name:"Arquata del Tronto",prof:"A", pop:910,  v0226:-38.5, v1626:-22.8, vecch:536.9, eta:54.3, sole:46.7, lowedu:52.5, terz:9.3,  vac:80.6, low10k:32.4, inc:20096, soc:16,  occ:42.6, beds:24,   ets:9,  stra:22,  auto:880},
+ 109002:{name:"Amandola",         prof:"B", pop:3206, v0226:-19.2, v1626:-11.7, vecch:325.3, eta:50.4, sole:37.0, lowedu:46.5, terz:15.4, vac:45.9, low10k:22.6, inc:22388, soc:55,  occ:null, beds:495,  ets:27, stra:343, auto:855},
+ 43007:{name:"Camerino",          prof:"B", pop:5935, v0226:-13.3, v1626:-14.9, vecch:325.9, eta:50.4, sole:44.5, lowedu:34.4, terz:27.8, vac:49.8, low10k:19.8, inc:27245, soc:146, occ:49.1, beds:2274, ets:30, stra:564, auto:830},
+ 43024:{name:"Matelica",          prof:"C", pop:9026, v0226:-11.0, v1626:-9.6,  vecch:279.5, eta:49.4, sole:35.8, lowedu:45.1, terz:14.7, vac:31.5, low10k:19.7, inc:23562, soc:73,  occ:48.1, beds:396,  ets:26, stra:663, auto:741},
+ 44064:{name:"Roccafluvione",     prof:"B", pop:1816, v0226:-17.2, v1626:-9.7,  vecch:260.3, eta:49.1, sole:37.9, lowedu:53.0, terz:9.4,  vac:43.4, low10k:26.1, inc:20223, soc:21,  occ:46.1, beds:166,  ets:6,  stra:68,  auto:846},
+ 43049:{name:"Sarnano",           prof:"C", pop:3058, v0226:-9.0,  v1626:-6.3,  vecch:263.5, eta:49.4, sole:46.7, lowedu:44.0, terz:16.6, vac:58.8, low10k:24.3, inc:22200, soc:95,  occ:47.6, beds:1650, ets:13, stra:329, auto:871},
+ 57001:{name:"Accumoli",          prof:"A", pop:493,  v0226:-32.4, v1626:-26.1, vecch:544.8, eta:52.6, sole:59.6, lowedu:55.4, terz:8.9,  vac:78.4, low10k:35.4, inc:16821, soc:155, occ:42.4, beds:117,  ets:9,  stra:62,  auto:828},
+ 57002:{name:"Amatrice",          prof:"A", pop:2146, v0226:-23.6, v1626:-19.2, vecch:365.2, eta:52.1, sole:54.1, lowedu:49.2, terz:11.3, vac:79.2, low10k:28.3, inc:20211, soc:92,  occ:44.8, beds:309,  ets:22, stra:149, auto:816},
+ 54035:{name:"Norcia",            prof:"C", pop:4399, v0226:-9.7,  v1626:-11.3, vecch:232.7, eta:47.7, sole:41.6, lowedu:44.8, terz:13.3, vac:57.8, low10k:29.4, inc:22591, soc:70,  occ:49.0, beds:1182, ets:34, stra:394, auto:813},
+ 67046:{name:"Valle Castellana",  prof:"A", pop:818,  v0226:-35.4, v1626:-16.3, vecch:605.8, eta:54.4, sole:56.8, lowedu:63.8, terz:8.1,  vac:68.6, low10k:39.7, inc:14304, soc:99,  occ:36.2, beds:85,   ets:4,  stra:33,  auto:875}
+};
+// Residents at 1 January 2002 and 2016: ISTAT, ricostruzione intercensuaria della popolazione 2002-2018
+// (demo.istat.it, PopolazioneEta-Territorio-Comuni.zip, all citizenships, sum of single ages)
+var POP_RIC = { 44001:[3348,2935], 44006:[1478,1187], 109002:[3963,3600], 43007:[6838,6986], 43024:[10133,9996],
+  44064:[2193,2015], 43049:[3360,3234], 57001:[725,655], 57002:[2809,2639], 54035:[4866,4950], 67046:[1271,966] };
+// sectors of the local units (ISTAT industrial-district grouping 2011; they sum to the total)
+var UL_SECT = [
+  { f:"ul_ind", t:"Industria e agricoltura", d:"manifattura, estrattive, agricoltura" },
+  { f:"ul_cos", t:"Costruzioni", d:"edilizia e opere civili" },
+  { f:"ul_sim", t:"Servizi alle imprese", d:"studi tecnici e professionali, finanza, ICT, ingrosso" },
+  { f:"ul_sco", t:"Servizi al consumatore", d:"alloggio, ristorazione, immobiliari, servizi alla persona" },
+  { f:"ul_sso", t:"Servizi sociali", d:"istruzione, sanità, assistenza, ambiente" },
+  { f:"ul_str", t:"Servizi tradizionali", d:"commercio al dettaglio, trasporti, energia" } ];
+// derived per-capita indicators
+Object.keys(D).forEach(function(k){ var d=D[k];
+  d.bedsk = Math.round(d.beds/d.pop*1000);
+  d.etsk  = Math.round(d.ets/d.pop*10000)/10;
+  // absolute change in residents: ISTAT 1/1/2026 minus ISTAT 1/1/2002 and 1/1/2016
+  d.p02 = POP_RIC[k][0]; d.p16 = POP_RIC[k][1];
+  d.d0226 = d.pop - d.p02;
+  d.d1626 = d.pop - d.p16;
+  // % changes from the time series (data/serie_storiche.js)
+  var s = SERIE.c[k], pc = function(a,b){ return Math.round(1000*(b/a-1))/10; };
+  d.vpop1026 = pc(s.pop[0], s.pop[16]);
+  d.vstr1025 = pc(s.str[0], s.str[15]);
+  d.vimp1423 = pc(s.imp[0], s.imp[9]);
+  d.vul1423  = pc(s.ul[0],  s.ul[9]);
+  // local units by sector: difference 2014-2023 in number of sites (map indicators dul_*)
+  UL_SECT.forEach(function(x){ d["d"+x.f] = s[x.f][9] - s[x.f][0]; });
+});
+
+// fixed-line connectivity — AGCOM Broadband Map, data at 30/09/2026 (via AgID Cruscotto Italia, CC BY 4.0)
+// ftth   = resident families covered by FTTH (DESI method, %)
+// ftthad = share of distinct postal addresses reached by FTTH (%) — sensitive to scattered frazioni
+// conf   = AGCOM confidence of the coverage estimate (%)
+var CONN = {
+ 44001:{ftth:90.9, ftthad:3513/4179,  conf:96.3}, 44006:{ftth:91.7, ftthad:4025/4720,  conf:98.9},
+ 109002:{ftth:89.3, ftthad:3741/4696, conf:96.9}, 43007:{ftth:57.9, ftthad:9584/17661, conf:82.3},
+ 43024:{ftth:91.0, ftthad:16584/25075,conf:92.3}, 44064:{ftth:79.7, ftthad:1793/2798,  conf:95.5},
+ 43049:{ftth:82.3, ftthad:16698/22823,conf:92.9}, 57001:{ftth:68.1, ftthad:1679/3331,  conf:67.3},
+ 57002:{ftth:70.3, ftthad:4633/11322, conf:58.8}, 54035:{ftth:80.7, ftthad:8710/12918, conf:86.2},
+ 67046:{ftth:97.8, ftthad:1107/1230,  conf:99.0}
+};
+Object.keys(CONN).forEach(function(k){ var c=CONN[k];
+  D[k].ftth = c.ftth; D[k].ftthad = Math.round(c.ftthad*1000)/10; D[k].conf = c.conf; });
+
+// social infrastructure (see infrastrutture_sociali_11comuni.csv)
+// nidi = authorised nursery places 2024 (ISTAT), nidi100 = places per 100 children aged 0-2 (ISTAT)
+// cons = consultori familiari 2019 (Ministero della Salute)
+// bibl = public libraries in the ICCU register (Anagrafe biblioteche italiane, read via Wikidata)
+var SOCI = {
+ 44001:{nidi:11, nidi100:34.9, cons:0, bibl:0}, 44006:{nidi:0,  nidi100:0,    cons:0, bibl:0},
+ 109002:{nidi:17, nidi100:27.2, cons:1, bibl:1}, 43007:{nidi:63, nidi100:67.7, cons:1, bibl:2},
+ 43024:{nidi:70, nidi100:54.9, cons:1, bibl:1}, 44064:{nidi:16, nidi100:46.4, cons:1, bibl:0},
+ 43049:{nidi:14, nidi100:25.9, cons:1, bibl:1}, 57001:{nidi:0,  nidi100:0,    cons:0, bibl:0},
+ 57002:{nidi:0,  nidi100:0,    cons:0, bibl:1}, 54035:{nidi:35, nidi100:39.3, cons:1, bibl:1},
+ 67046:{nidi:0,  nidi100:0,    cons:0, bibl:0}
+};
+Object.keys(SOCI).forEach(function(k){ var s=SOCI[k]; for (var f in s) D[k][f] = s[f]; });
+
+// nursery accessibility: % of residents within 20 / 30 min by car of a comune with nursery places (data/isocrone_nidi.js)
+Object.keys(ISO_NIDI.coverage).forEach(function(c){ var v=ISO_NIDI.coverage[c], d=D[+c];
+  if (d){ d.nido20 = v.pop20; d.nido30 = v.pop30; } });
+// elderly-residence accessibility: % of residents within 20 / 30 min of an RSA or residenza protetta (data/isocrone_rsa.js)
+Object.keys(ISO_RSA.coverage).forEach(function(c){ var v=ISO_RSA.coverage[c], d=D[+c];
+  if (d){ d.rsa20 = v.pop20; d.rsa30 = v.pop30; } });
+// Casa della Comunità accessibility: % of residents within 20 min, open ones / whole programmed network (data/isocrone_cdc.js)
+Object.keys(ISO_CDC.coverage).forEach(function(c){ var v=ISO_CDC.coverage[c], d=D[+c];
+  if (d){ d.cdc20 = v.attive_pop20; d.cdc20p = v.tutte_pop20; } });
+
+// residents by age at 1 January 2026 (ISTAT, POSAS estimate; totals equal pop above)
+// p04 / p65 = residents aged 0-4 / 65 and over, p04s / p65s = their share of all residents (%)
+var AGE = {
+ 44001:{p04:49,  p65:857},  44006:{p04:24,  p65:349},  109002:{p04:92, p65:988},
+ 43007:{p04:155, p65:1880}, 43024:{p04:235, p65:2682}, 44064:{p04:57,  p65:566},
+ 43049:{p04:94,  p65:914},  57001:{p04:5,   p65:157},  57002:{p04:64,  p65:725},
+ 54035:{p04:145, p65:1186}, 67046:{p04:20,  p65:307}
+};
+Object.keys(AGE).forEach(function(k){ var a=AGE[k], d=D[k];
+  d.p04 = a.p04; d.p65 = a.p65;
+  d.p04s = Math.round(a.p04/d.pop*1000)/10; d.p65s = Math.round(a.p65/d.pop*1000)/10; });
+
+// qualitative findings from the listening phase / field notes
+// interview / focus-group findings of «Borghi e Territori in Rete · Mappatura dei bisogni» (Smart Piceno, ott. 2026),
+// paraphrased; c = comuni named (empty = whole pilot area); s = check against data [code, label, note]
+var ASCOLTO = {"themes":["Anziani e isolamento","Domiciliarità e caregiver","Sanità e prevenzione","Educazione e giovani","Lavoro ed economia","Abitare e rientro","Mobilità","Digitale","Terzo settore","Turismo e cultura"],"items":[{"t":"Anziani e isolamento","f":"Per chi vive solo anche un problema semplice (una visita, un guasto, una pratica online, un farmaco) diventa una vulnerabilità; quattro ambiti di bisogno: attività quotidiane, emergenze e sicurezza domestica, socialità, accesso ai servizi fisici e digitali.","g":"Anziani soli","c":[],"p":"9, 19","s":["c","Confermato","famiglie unipersonali oltre il 50% ad Accumoli, Valle Castellana e Amatrice."]},{"t":"Anziani e isolamento","f":"Rischio di «doppia esclusione»: sostituire lo sportello fisico con un canale digitale fa perdere insieme servizio e contatto umano.","g":"Anziani soli","c":[],"p":"10, 19, 37","s":["n","Non verificabile coi dati",""]},{"t":"Anziani e isolamento","f":"Invecchiamento attivo: le attività ricreative e comunitarie sono prevenzione, non un complemento dell'assistenza.","g":"Anziani","c":[],"p":"9–10","s":["n","Non verificabile coi dati",""]},{"t":"Domiciliarità e caregiver","f":"Ore di assistenza domiciliare insufficienti rispetto alla domanda (segnalato per l'ATS 17).","g":"Anziani non autosufficienti, famiglie","c":[],"p":"24–25","s":["n","Non verificabile coi dati",""]},{"t":"Domiciliarità e caregiver","f":"Pochi operatori e volontari per l'accompagnamento; difficile reperire attrezzature e tecnologie per la gestione a casa.","g":"Caregiver","c":[],"p":"10, 24","s":["n","Non verificabile coi dati",""]},{"t":"Domiciliarità e caregiver","f":"Familiari anziani o soli gestiscono patologie gravi (demenze, autismo, oncologia, non autosufficienza) senza supporto: il «paziente» è l'intera famiglia.","g":"Caregiver, persone con fragilità complesse","c":[],"p":"12, 24–25","s":["c","Coerente","residenza per anziani entro 20 min per meno del 5% dei residenti a Norcia, Roccafluvione, Amatrice, Accumoli e Valle Castellana."]},{"t":"Domiciliarità e caregiver","f":"Orientarsi è già un servizio: molte famiglie non sanno che cosa esiste e a chi rivolgersi; l'offerta è frammentata fra sanità, sociale, scuola, comuni e Terzo settore.","g":"Famiglie con bisogni complessi","c":[],"p":"25, 29","s":["n","Non verificabile coi dati",""]},{"t":"Sanità e prevenzione","f":"Tre bisogni trasversali: assistenza domiciliare forte e continua, accesso più semplice alle visite specialistiche (spesso ad Ascoli, Fermo, San Benedetto o Camerino), integrazione fra presidio, trasporto sociale e telemedicina.","g":"Tutti, soprattutto anziani","c":[],"p":"11, 23–24","s":["n","Non verificabile coi dati",""]},{"t":"Sanità e prevenzione","f":"Povertà sanitaria: distanza, attese nel pubblico e costi del privato portano a rinviare o rinunciare alle cure, anche per il ceto medio; esempi tipici cure dentistiche e oculistiche.","g":"Famiglie a basso e medio reddito","c":[],"p":"11–12, 24","s":["n","Non verificabile coi dati",""]},{"t":"Sanità e prevenzione","f":"Un solo medico, continuità assistenziale a giorni alterni, emergenza (118) servita da Teramo; nessun presidio fisso.","g":"Tutti i residenti","c":[67046],"p":"23, 43","s":["c","Coerente","nessuna Casa della Comunità entro 20 minuti, nemmeno nella rete programmata."]},{"t":"Sanità e prevenzione","f":"Forte criticità per l'assenza di un pronto soccorso; punto prelievi aperto un giorno a settimana (testo).","g":"Tutti i residenti","c":[44001],"p":"23, 42","s":["x","Da chiarire","la Figura 13 attribuisce la mancanza del pronto soccorso ad Amandola."]},{"t":"Sanità e prevenzione","f":"Percezione locale positiva della sanità grazie a residenza sanitaria, Casa della Comunità e telemedicina in avvio (testo).","g":"Tutti i residenti","c":[109002],"p":"23, 42","s":["x","Contraddetto","la Figura 13 e le verifiche di novembre 2026 collocano RSA e Casa della Comunità aperte ad Acquasanta (Paggese); ad Amandola sono da confermare."]},{"t":"Sanità e prevenzione","f":"Difficoltà a raggiungere i servizi specialistici.","g":"Tutti i residenti","c":[44064],"p":"42","s":["c","Confermato","4,3% dei residenti entro 20 min da una Casa della Comunità aperta."]},{"t":"Educazione e giovani","f":"Sei fragilità ricorrenti: orientamento, fragilità educative (DSA, disagio, ritiro sociale), famiglie senza strumenti, pochi spazi extrascolastici gratuiti, mobilità, progetti che finiscono quando funzionano.","g":"Minori e adolescenti","c":[],"p":"10","s":["n","Non verificabile coi dati",""]},{"t":"Educazione e giovani","f":"Aumentano le difficoltà di apprendimento e le disabilità cognitive: serve riconoscimento precoce e presa in carico lungo tutta la vita; vuoto nel passaggio all'età adulta.","g":"Minori, persone con disabilità cognitive","c":[],"p":"10–11, 25, 38","s":["n","Non verificabile coi dati",""]},{"t":"Educazione e giovani","f":"Plessi che perdono studenti e rischio di chiusura di servizi educativi.","g":"Famiglie con figli","c":[57002],"p":"20, 41","s":["c","Coerente","nessun posto nido; nel bacino la popolazione scolastica è circa la metà del pre-sisma (Fig. 12)."]},{"t":"Educazione e giovani","f":"Scuola e servizi per l'infanzia sono condizione di residenzialità: dove chiudono, le famiglie giovani non restano.","g":"Famiglie giovani","c":[],"p":"26","s":["c","Confermato","nido entro 20 minuti per meno del 2% dei residenti ad Accumoli, Valle Castellana e Amatrice."]},{"t":"Lavoro ed economia","f":"Crisi di alcuni comparti produttivi e forte bisogno di lavoro qualificato per i giovani.","g":"Giovani adulti","c":[],"p":"13, 26","s":["c","Coerente","residenti 15–29 anni -17% nel perimetro, -30% ad Acquasanta."]},{"t":"Lavoro ed economia","f":"Le famiglie «non abbastanza povere per gli aiuti, non abbastanza ricche per il mercato» sono le più esposte ai costi nascosti della distanza.","g":"Famiglie a reddito medio-basso","c":[],"p":"13, 38","s":["n","Non verificabile coi dati",""]},{"t":"Abitare e rientro","f":"La ricostruzione degli edifici non coincide con il ritorno: famiglie e giovani si sono ricollocati altrove e vi hanno messo radici.","g":"Famiglie con figli","c":[],"p":"6, 17","s":["c","Confermato","abitazioni non occupate attorno all'80% ad Arquata, Amatrice e Accumoli."]},{"t":"Abitare e rientro","f":"Presenza quotidiana inferiore agli iscritti in anagrafe.","g":"Popolazione non stabilmente presente","c":[57002],"p":"17, 38, 40","s":["n","Non verificabile coi dati",""]},{"t":"Abitare e rientro","f":"Parte della popolazione del capoluogo vive ancora nelle soluzioni abitative d'emergenza (SAE).","g":"Residenti in SAE","c":[57001],"p":"17, 38, 41","s":["n","Non verificabile coi dati",""]},{"t":"Mobilità","f":"Poche corse dalle frazioni e nessuna nei giorni festivi.","g":"Residenti nelle frazioni, chi non guida","c":[],"p":"26, 38","s":["n","Non verificabile coi dati",""]},{"t":"Mobilità","f":"Esistono soluzioni locali di trasporto a chiamata o occasionali, che attenuano l'isolamento senza risolverlo.","g":"Anziani, chi non guida","c":[57001,44064],"p":"26, 41, 42","s":["n","Non verificabile coi dati",""]},{"t":"Digitale","f":"Copertura e accesso reale non coincidono: fibra concentrata nei centri, civici non attivabili, frazioni con segnale mobile debole o assente.","g":"Residenti nelle frazioni","c":[44006],"p":"27, 41","s":["p","Parziale","ad Arquata la fibra raggiunge l'85% degli indirizzi; il divario fra famiglie e indirizzi coperti è più forte ad Amatrice (41% degli indirizzi), Accumoli (50%) e Camerino (54%) (AGCOM 2026)."]},{"t":"Digitale","f":"Le difficoltà di competenza riguardano soprattutto gli anziani; le famiglie con figli sono più autonome. Servono connessione, dispositivo e identità digitale, accompagnamento.","g":"Anziani","c":[],"p":"27","s":["n","Non verificabile coi dati",""]},{"t":"Terzo settore","f":"Molte associazioni, poca cooperazione: le reti funzionano per eventi ed emergenze, non per servizi quotidiani stabili.","g":"Enti del Terzo settore","c":[],"p":"31, 36","s":["n","Non verificabile coi dati",""]},{"t":"Terzo settore","f":"Collaborazioni dipendenti da poche persone chiave; adempimenti burocratici e poca liquidità scoraggiano la co-progettazione; mancano competenze professionali.","g":"Enti del Terzo settore","c":[],"p":"31, 36","s":["n","Non verificabile coi dati",""]},{"t":"Terzo settore","f":"Il ciclo «bando, progetto, fine» interrompe i servizi quando sono conosciuti: per demenze, disabilità e disagio psicologico l'interruzione produce regressione.","g":"Persone fragili, operatori","c":[],"p":"32, 46","s":["n","Non verificabile coi dati",""]},{"t":"Turismo e cultura","f":"Estate frequentata ma turismo «mordi e fuggi», visite brevi che lasciano poco reddito; il turismo da solo non colma il vuoto produttivo.","g":"Imprese, giovani","c":[44001,109002],"p":"34, 36, 42","s":["c","Coerente","posti letto occupati per una piccola parte dell'anno salvo Norcia e Amatrice."]},{"t":"Turismo e cultura","f":"Riaprire i luoghi della cultura non basta: barriere fisiche, sensoriali, cognitive, economiche e informative; i musei possono essere welfare per bambini e persone con demenza.","g":"Minori, persone con disabilità","c":[],"p":"35","s":["n","Non verificabile coi dati",""]},{"t":"Turismo e cultura","f":"La valorizzazione deve produrre utilità anche per i residenti: manutenzione, lavoro, servizi, presidio del territorio.","g":"Residenti","c":[],"p":"36","s":["n","Non verificabile coi dati",""]}]};
+
+var Q = {
+ 44001:["RSA, Casa di comunità, due medici di base, telemedicina in avvio: percezione locale positiva della sanità.","Residenti 15-29 anni −30,2%: il calo giovanile più forte del perimetro.","Presenze turistiche +93% rispetto al 2017.","Fibra FTTH: 90,9% delle famiglie (AGCOM, set. 2026)."],
+ 44006:["Il calo demografico più forte: −38,5% dal 2002 (indice 61,5).","Ricettività quasi azzerata: 3 strutture, 24 posti letto.","Fibra FTTH: 91,7% delle famiglie (AGCOM, set. 2026).","Spesa sociale comunale tra le più basse (16 € pro capite, 2022)."],
+ 109002:["Presidio di area montana e punto di primo intervento; forte criticità per l'assenza di un Pronto soccorso.","Spesa sociale concentrata sugli anziani (57,7% nel 2022)."],
+ 43007:["Polo universitario: il capitale umano più elevato (titolo terziario 27,8%).","Riferimento per visite specialistiche dai comuni vicini."],
+ 43024:["Il comune più popoloso e con meno abitazioni non occupate (31,5%)."],
+ 44064:["Esistono soluzioni locali di trasporto a chiamata o occasionali.","Fibra FTTH: 79,7% delle famiglie (AGCOM, set. 2026).","Spesa sociale molto bassa (21 € pro capite, 2022)."],
+ 43049:["Perdita di popolazione più contenuta (−9,0% dal 2002).","Ma il 46,7% delle famiglie è unipersonale."],
+ 57001:["Molte persone vivrebbero ancora nelle SAE (soluzioni abitative d'emergenza).","Famiglie unipersonali al 59,6%: il valore più alto.","Esistono soluzioni locali di trasporto a chiamata.","Fibra FTTH: 68,1% delle famiglie, ma solo metà degli indirizzi (AGCOM, set. 2026; confidenza 67%)."],
+ 57002:["Presenza effettiva inferiore agli iscritti anagrafici.","Plessi scolastici che perdono studenti, rischio di chiusura.","Fibra FTTH: 70,3% delle famiglie secondo AGCOM (set. 2026, confidenza 59%); il documento riportava 1,1%. Solo il 41% degli indirizzi è raggiunto."],
+ 54035:["Indice di vecchiaia più basso del perimetro (232,7), comunque sopra la media italiana (207,7)."],
+ 67046:["Dalle interviste: un solo medico, continuità assistenziale a giorni alterni, 118 da Teramo (da verificare con ASL).","Indice di vecchiaia 605,8: tre volte la media italiana.","Reddito medio più basso (14.304 €) e occupazione al 36,2%.","63,8% della popolazione con al massimo la licenza media."]
+};
+
+var PROF = { A:{label:"A · Fragilità demografica estrema", c:"#b3261e"},
+             B:{label:"B · Contrazione + transizione",     c:"#e08a3c"},
+             C:{label:"C · Maggiore tenuta relativa",      c:"#6e9a8a"} };
+
+// indicators: dir = "high" → higher value = more fragile; "low" → lower = more fragile
+var IND = [
+ {g:"Sintesi", k:"prof", t:"Profilo territoriale (A/B/C)", cat:true,
+  n:"Classificazione qualitativa del documento: stesso nucleo di bisogni, intensità diverse."},
+ {g:"Demografia", k:"v0226", t:"Variazione popolazione 2002-2026", u:"%", dir:"low", chg:true,
+  n:"Tutti i comuni perdono residenti. Il declino precede il sisma, ma dopo il 2016 la contrazione accelera nella maggior parte dei comuni. Centro Italia 2006-2026: +4,2%."},
+ {g:"Demografia", k:"v1626", t:"Variazione popolazione 2016-2026 (post-sisma)", u:"%", dir:"low", chg:true,
+  n:"Il decennio dopo il sisma: −12,7% nel perimetro, contro −1,8% del Centro Italia e −2,0% dell'Italia."},
+ {g:"Demografia", k:"d0226", t:"Residenti persi 2002-2026 (valore assoluto)", u:"", dir:"low", chg:true, dec:0,
+  n:"Residenti al 1° gennaio 2026 meno residenti al 1° gennaio 2002 (ISTAT, ricostruzione intercensuaria). In valore assoluto pesano di più i comuni grandi: Matelica (−1.107), Acquasanta Terme (−937) e Camerino (−903). In tutto gli 11 comuni passano da 40.984 a 34.218 residenti: −6.766, il −16,5%."},
+ {g:"Demografia", k:"d1626", t:"Residenti persi 2016-2026 (post-sisma, valore assoluto)", u:"", dir:"low", chg:true, dec:0,
+  n:"Residenti al 1° gennaio 2026 meno residenti al 1° gennaio 2016 (ISTAT, ricostruzione intercensuaria). Dopo il sisma i cali più grandi sono a Camerino (−1.051) e Matelica (−970). In tutto 4.945 residenti in meno, il −12,6% (il documento indica −12,7%; per alcuni comuni la sua base 2016 differisce fino a un punto)."},
+ {g:"Demografia", k:"vecch", t:"Indice di vecchiaia (2025)", u:"", dir:"high", dec:1, bench:207.7, benchl:"Italia",
+  n:"Anziani ogni 100 giovani under 15. In alcuni comuni il rapporto è “estremo”: la domanda si sposta verso cura, prossimità e supporto quotidiano."},
+ {g:"Demografia", k:"eta", t:"Età media (2025)", u:" anni", dir:"high", dec:1, n:"Età media della popolazione residente."},
+ {g:"Demografia", k:"p04s", t:"Bambini 0-4 anni, quota sui residenti (2026)", u:"%", dir:"low", dec:1, bench:3.3, benchl:"Italia",
+  n:"Residenti da 0 a 4 anni sul totale, al 1° gennaio 2026 (ISTAT, stima). Accumoli ha 5 bambini sotto i 5 anni (1,0%)."},
+ {g:"Demografia", k:"p04", t:"Bambini 0-4 anni (2026)", u:"", dir:"low",
+  n:"Numero di residenti da 0 a 4 anni al 1° gennaio 2026 (ISTAT, stima): la domanda potenziale di nidi e scuole dell'infanzia. 940 bambini in tutti gli 11 comuni."},
+ {g:"Demografia", k:"p65s", t:"Popolazione 65 anni e oltre, quota sui residenti (2026)", u:"%", dir:"high", dec:1, bench:25.1, benchl:"Italia",
+  n:"Residenti di 65 anni e più sul totale, al 1° gennaio 2026 (ISTAT, stima). In tutti gli 11 comuni la quota supera la media italiana."},
+ {g:"Demografia", k:"p65", t:"Popolazione 65 anni e oltre (2026)", u:"", dir:"high",
+  n:"Numero di residenti di 65 anni e più al 1° gennaio 2026 (ISTAT, stima): la domanda potenziale di assistenza domiciliare, trasporto sociale e servizi sanitari di prossimità. 10.611 persone negli 11 comuni."},
+ {g:"Coesione sociale", k:"sole", t:"Famiglie unipersonali (2024)", u:"%", dir:"high",
+  n:"Le famiglie di una sola persona sono più diffuse proprio nei comuni più fragili: l'isolamento è un fabbisogno quotidiano, non solo sanitario."},
+ {g:"Abitare", k:"vac", t:"Abitazioni non occupate (2023)", u:"%", dir:"high",
+  n:"Il rischio è avere “case senza comunità”: il rientro anagrafico non coincide con il ritorno della vita quotidiana."},
+ {g:"Istruzione", k:"lowedu", t:"Popolazione con al massimo la licenza media (2024)", u:"%", dir:"high",
+  n:"Povertà educativa: il capitale umano è molto diseguale anche all'interno degli 11 comuni."},
+ {g:"Istruzione", k:"terz", t:"Popolazione con titolo terziario (2024)", u:"%", dir:"low", dec:1, n:"Quota di residenti (9 anni e più) con titolo terziario."},
+ {g:"Reddito e lavoro", k:"inc", t:"Reddito medio per contribuente (2024)", u:" €", dir:"low",
+  n:"Medie regionali: Marche 23.281 €, Umbria 23.687 €, Lazio 26.577 €, Abruzzo 21.432 €."},
+ {g:"Reddito e lavoro", k:"low10k", t:"Contribuenti con reddito < 10 mila € (2023)", u:"%", dir:"high",
+  n:"Incidenza sul totale dei contribuenti IRPEF. In calo ovunque dal 2014, ma ancora alta nei comuni più piccoli."},
+ {g:"Reddito e lavoro", k:"occ", t:"Tasso di occupazione 15+ anni", u:"%", dir:"low", dec:1,
+  n:"Quota di occupati sulla popolazione di 15 anni e più. Dato di Amandola non leggibile nel documento."},
+ {g:"Servizi e welfare", k:"soc", t:"Spesa comunale per servizi sociali (2022) €/ab.", u:" €", dir:"low",
+  n:"Euro pro capite per interventi e servizi sociali dei comuni. Valori bassi indicano meno risorse dirette per il welfare locale."},
+ {g:"Servizi e welfare", k:"etsk", t:"Enti del Terzo settore ogni 10.000 abitanti", u:"", dir:"low", dec:1,
+  n:"205 enti RUNTS negli 11 comuni (61% APS). Molte organizzazioni ma capacità di servizio diseguale e pochi lavoratori."},
+ {g:"Servizi e welfare", k:"auto", t:"Automobili ogni 1.000 abitanti", u:"", dir:"high",
+  n:"Una motorizzazione molto alta segnala dipendenza dall'auto: chi non guida subisce il divario di accesso maggiore."},
+ {g:"Infrastrutture sociali", k:"nidi100", t:"Posti nei nidi ogni 100 bambini 0-2 anni (2024)", u:"", dir:"low", dec:1, bench:33, benchl:"Obiettivo UE/LEP",
+  n:"Posti autorizzati nei servizi per la prima infanzia (ISTAT, 2024). Quattro comuni del profilo A non hanno alcun posto: Arquata del Tronto, Accumoli, Amatrice e Valle Castellana. L'obiettivo europeo e nazionale (LEP) è 33 posti ogni 100 bambini."},
+ {g:"Infrastrutture sociali", k:"nido20", t:"Residenti entro 20 minuti in auto da un nido", u:"%", dir:"low", dec:1,
+  n:"Quota dei residenti (sezioni di censimento 2021) che raggiungono in auto, in 20 minuti, un comune con posti nido autorizzati (ISTAT 2024), dentro o fuori dagli 11 comuni. Isocrone Valhalla su OpenStreetMap; i nidi sono collocati alla sede comunale. Accumoli, Amatrice e Valle Castellana restano quasi del tutto oltre i 20 minuti; entro 30 minuti arrivano rispettivamente il 38%, il 50% e il 12% dei residenti."},
+ {g:"Infrastrutture sociali", k:"rsa20", t:"Residenti entro 20 minuti in auto da una residenza per anziani", u:"%", dir:"low", dec:1,
+  n:"Quota dei residenti (sezioni di censimento 2021) che raggiungono in auto, in 20 minuti, un comune con una RSA o una residenza protetta per anziani non autosufficienti in attività, dentro o fuori dagli 11 comuni (verifica comune per comune, novembre 2026; strutture collocate alla sede comunale; case di riposo per autosufficienti escluse). A Norcia la residenza protetta non ha ancora riaperto dopo il sisma; Accumoli, Amatrice e Valle Castellana non hanno strutture entro 20 minuti. Il valore di Amandola dipende dalla RSA dell'Ospedale dei Sibillini, la cui operatività va confermata."},
+ {g:"Infrastrutture sociali", k:"cdc20", t:"Residenti entro 20 minuti in auto da una Casa della Comunità aperta", u:"%", dir:"low", dec:1,
+  n:"Quota dei residenti (sezioni di censimento 2021) che raggiungono in auto, in 20 minuti, una Casa della Comunità (DM 77/2022) già aperta, anche in sede provvisoria, a novembre 2026. Strutture collocate alla sede comunale; stato verificato su fonti regionali, ASL e cronache locali. Camerino, Matelica, Sarnano e Amandola non hanno ancora una Casa della Comunità aperta entro 20 minuti; Norcia e Acquasanta sì."},
+ {g:"Infrastrutture sociali", k:"cdc20p", t:"Residenti entro 20 minuti da una Casa della Comunità (rete programmata)", u:"%", dir:"low", dec:1,
+  n:"Come l'indicatore precedente, ma con tutta la rete programmata (PNRR e altri fondi), comprese le Case della Comunità non ancora aperte o senza conferma di apertura (es. Camerino, Amandola). Il confronto mostra quanto il divario dipenda dai ritardi di attuazione: Accumoli, Amatrice, Valle Castellana e Matelica restano oltre i 20 minuti anche a rete completa."},
+ {g:"Infrastrutture sociali", k:"nidi", t:"Posti nei nidi autorizzati (2024)", u:"", dir:"low",
+  n:"Numero di posti autorizzati nei nidi e nei servizi integrativi per la prima infanzia (ISTAT, 2024)."},
+ {g:"Infrastrutture sociali", k:"cons", t:"Consultori familiari (2019)", u:"", dir:"low",
+  n:"Consultori familiari pubblici per comune (Ministero della Salute, 2019). Nessuno nei comuni di Lazio e Abruzzo né ad Acquasanta Terme e Arquata del Tronto."},
+ {g:"Infrastrutture sociali", k:"bibl", t:"Biblioteche pubbliche", u:"", dir:"low",
+  n:"Biblioteche pubbliche e comunali registrate nell'Anagrafe delle biblioteche italiane (ICCU, letta tramite Wikidata). L'anagrafe non sempre segnala le biblioteche chiuse dopo il sisma: il dato è un massimo. Camerino ha in più 23 biblioteche universitarie e specialistiche."},
+ {g:"Connettività (AGCOM)", k:"ftth", t:"Famiglie coperte da fibra FTTH (set. 2026)", u:"%", dir:"low", dec:1,
+  n:"Quota di famiglie residenti raggiunte dalla fibra fino a casa (metodo DESI), AGCOM Broadband Map al 30/09/2026. È lo stesso indicatore della slide sul divario digitale: copertura ≠ accesso reale, la fibra si concentra nei centri. Ad Amatrice e Accumoli l'AGCOM indica una confidenza bassa della stima (59% e 67%)."},
+ {g:"Connettività (AGCOM)", k:"ftthad", t:"Indirizzi raggiunti da fibra FTTH (set. 2026)", u:"%", dir:"low", dec:1,
+  n:"Quota degli indirizzi postali del comune raggiunti da FTTH (AGCOM, 30/09/2026). Conta anche case vuote e seconde case: misura quanto la rete arriva nelle frazioni, non quante famiglie sono servite."},
+ {g:"Sviluppo", k:"bedsk", t:"Posti letto turistici ogni 1.000 abitanti (2025)", u:"", dir:"low",
+  n:"Il turismo è una leva, non una risposta autosufficiente allo spopolamento: serve trasformare i flussi in lavoro e reddito locale."},
+ // from the time series (data/serie_storiche.js); andamento anno per anno nella scheda «Serie storiche»
+ {g:"Serie storiche (ISTAT)", k:"vpop1026", t:"Variazione residenti 2010-2026", u:"%", dir:"low", chg:true, ts:"pop",
+  snip:"Freccia verso il basso = calo dei residenti · lunghezza e colore = intensità (classe 1 = calo più forte)",
+  src:"Fonte: ISTAT, residenti per cittadinanza (RCS) al 1/1/2010 e stima al 1/1/2026",
+  n:"Dal 2010 gli 11 comuni passano da 40.466 a 34.218 residenti (−15,4%). Il calo più forte ad Arquata del Tronto (−31,1%) e Accumoli (−29,7%). L'andamento anno per anno è nella scheda «Serie storiche»."},
+ {g:"Serie storiche (ISTAT)", k:"vstr1025", t:"Variazione stranieri residenti 2010-2025", u:"%", dir:"low", chg:true, ts:"str",
+  snip:"Freccia verso il basso = calo degli stranieri residenti · lunghezza e colore = intensità (classe 1 = calo più forte)",
+  src:"Fonte: ISTAT, residenti per cittadinanza (RCS) al 1/1/2010 e al 1/1/2025",
+  n:"Gli stranieri residenti scendono da 2.935 a 2.598 (−11,5%), meno dei residenti italiani. Calano molto a Matelica (da 1.006 a 626); crescono ad Amandola, Camerino e Amatrice. A Valle Castellana (+66,7%) i numeri sono piccoli: da 21 a 35."},
+ {g:"Serie storiche (ISTAT)", k:"vimp1423", t:"Variazione imprese attive 2014-2023", u:"%", dir:"low", chg:true, ts:"imp",
+  snip:"Freccia verso il basso = meno imprese attive, verso l'alto = più imprese · colore più scuro = andamento peggiore",
+  src:"Fonte: ISTAT, Registro delle imprese attive (ASIA), «A misura di Comune»",
+  n:"Imprese con sede nel comune: 2.950 nel 2014, minimo di 2.544 nel 2016 dopo il sisma, 3.002 nel 2023 (+1,8%). Crescono Accumoli (+23,3%) e Roccafluvione; calano Valle Castellana (−12,2%) e Arquata del Tronto (−8,4%)."},
+ {g:"Serie storiche (ISTAT)", k:"vul1423", t:"Variazione unità locali 2014-2023", u:"%", dir:"low", chg:true, ts:"ul",
+  snip:"Freccia verso l'alto = più unità locali (sedi operative) · colore più scuro = crescita più debole",
+  src:"Fonte: ISTAT, Registro delle unità locali (ASIA-UL), «A misura di Comune»",
+  n:"Sedi operative delle imprese nel comune: 3.200 nel 2014, 2.765 nel 2016, 3.451 nel 2023 (+7,8%). La crescita è più forte nei comuni del cratere (Accumoli +35,3%, Amatrice +27,7%), probabilmente legata ai cantieri della ricostruzione."}
+];
+var LINK_EXTRA = {};
+// one map indicator per sector of the local units, shown from the «Serie storiche» tab (not in the indicator list)
+UL_SECT.forEach(function(x){
+  var tot = Object.keys(SERIE.c).reduce(function(a,k){ var v=SERIE.c[k][x.f]; return [a[0]+v[0], a[1]+v[9]]; }, [0,0]);
+  IND.push({ g:"Serie storiche (ISTAT)", k:"d"+x.f, t:"Unità locali · "+x.t+": differenza 2014-2023", u:"", dec:0, dir:"low", chg:true, hide:true,
+    snip:"Freccia verso l'alto = più sedi di «"+x.t+"» nel comune, verso il basso = meno · colore più scuro = andamento peggiore",
+    src:"Fonte: ISTAT, Registro delle unità locali (ASIA-UL), «A misura di Comune»; settori secondo la classificazione dei distretti industriali 2011",
+    n:"Differenza nel numero di unità locali del settore «"+x.t+"» ("+x.d+") fra il 2014 e il 2023, in numero di sedi: con numeri così piccoli le percentuali ingannano. "+
+      "Negli 11 comuni da "+tot[0]+" a "+tot[1]+" ("+(tot[1]-tot[0]>0?"+":"")+(tot[1]-tot[0])+"). Andamento anno per anno nella scheda «Serie storiche»." });
+  LINK_EXTRA["d"+x.f] = {n:["giovani","svil"], a:["Lavoro ed economia"]};
+});
+
+GEO.features.forEach(function(f){ var d=D[f.properties.code]; for (var k in d) f.properties[k]=d[k];
+  f.properties.proflabel = PROF[d.prof].label; });
+
+// ---------------- Map (ixmaps-gl) ----------------
+// area-weighted centroid of a comune's largest polygon → bubble + label anchor
+function centroid(g){
+  var polys = g.type==="Polygon" ? [g.coordinates] : g.coordinates, best=null, bestA=0;
+  polys.forEach(function(p){ var r=p[0], a=0, cx=0, cy=0;
+    for (var i=0, j=r.length-1; i<r.length; j=i++){ var f=r[j][0]*r[i][1]-r[i][0]*r[j][1]; a+=f; cx+=(r[j][0]+r[i][0])*f; cy+=(r[j][1]+r[i][1])*f; }
+    a/=2; if (Math.abs(a)>bestA){ bestA=Math.abs(a); best=[cx/(6*a), cy/(6*a)]; } });
+  return best;
+}
+// one point record per comune with every indicator (+ absolute values for bubble size)
+var PTS = GEO.features.map(function(f){
+  var c = centroid(f.geometry), p = { lat:c[1], lon:c[0], one:1 };
+  for (var k in f.properties) p[k] = f.properties[k];
+  IND.forEach(function(i){ if (!i.cat) p["abs_"+i.k] = p[i.k]===null ? null : Math.abs(p[i.k]); });
+  return p;
+});
+
+// label anchors: the centroid, nudged (degrees) where names in the southern cluster would collide
+var LABEL_NUDGE = { 44006:{lat:0.0, lon:-0.05}, 44001:{lat:0.07, lon:0.02}, 67046:{lat:-0.01, lon:0.05}, 57001:{lat:-0.01, lon:-0.03} };
+var LABELS = PTS.map(function(p){ var n = LABEL_NUDGE[p.code] || {lat:0, lon:0};
+  return { name:p.name, code:p.code, lat:p.lat+n.lat, lon:p.lon+n.lon, one:1 }; });
+
+var BUBBLES = "fabbisogni-bolle";
+var current = null;
+
+function fmt(v, ind){ if (v===null || v===undefined) return "n.d.";
+  var dec = ind && ind.dec!==undefined ? ind.dec : (Math.abs(v)<100 && v%1!==0 ? 1 : 0);
+  var s = v.toLocaleString("it-IT",{minimumFractionDigits:dec, maximumFractionDigits:dec});
+  if (ind && (ind.chg || ind.k==="v0226" || ind.k==="v1626") && v>0) s="+"+s;
+  return s + (ind && ind.u ? ind.u : ""); }
+
+// outline of the 2016 earthquake crater (138 comuni): a native MapLibre line layer, not an ixmaps theme.
+// As an ixmaps theme it made the map swallow the first click or tap (no click event at all), so it is drawn by
+// the basemap instead, under the ixmaps layers, and never takes part in picking.
+var CRATERE_COL = "#2f4b7c";
+function addCratere(ml){
+  if (!ml) return;
+  var go = function(){ if (ml.getSource("cratere")) return;
+    ml.addSource("cratere", { type:"geojson", data:CRATERE });
+    ml.addLayer({ id:"cratere-line", type:"line", source:"cratere",
+                  paint:{ "line-color":CRATERE_COL, "line-width":2.5, "line-opacity":0.9 } }); };
+  if (ml.isStyleLoaded()) go(); else ml.once("idle", go);
+}
+// the comune of the open card: a native MapLibre outline (as the crater), never picked; null clears it
+var SEL_COL = "#8a2b1b", CARD_CODE = null;
+function selectComune(code){
+  var api = ixmaps.map(), ml = api && api.getMapLibre && api.getMapLibre(); if (!ml) return;
+  var data = { type:"FeatureCollection", features: code===null ? [] :
+    GEO.features.filter(function(f){ return String(f.properties.code)===String(code); }) };
+  var go = function(){
+    if (ml.getSource("comune-sel")) ml.getSource("comune-sel").setData(data);
+    else { ml.addSource("comune-sel", { type:"geojson", data:data });
+           ml.addLayer({ id:"comune-sel-line", type:"line", source:"comune-sel",
+                         paint:{ "line-color":SEL_COL, "line-width":3 } }); } };
+  if (ml.isStyleLoaded()) go(); else ml.once("idle", go);
+}
+
+// faded comune shapes, tinted by territorial profile
+var baseTheme = ixmaps.layer("comuni", function(l){ return l
+  .data({ obj:GEO, type:"geojson" })
+  .binding({ geo:"geometry", id:"code", value:"proflabel", title:"name" })
+  .type("FEATURE|CHOROPLETH|CATEGORICAL|NOLEGEND")
+  .style({ colorscheme:[PROF.A.c,PROF.B.c,PROF.C.c], values:[PROF.A.label,PROF.B.label,PROF.C.label],
+           fillopacity:"0.18", linecolor:"#9a8f84", linewidth:"1", showdata:"true",
+           visible:String(!(ISO_ON || NIDO_ON || RSA_ON || CDC_ON)) })   // comune shapes only while no isochrones are shown
+  .meta({ name:"comuni-profilo", title:"Profilo territoriale (sfondo)",
+          tooltip:"<b>{{name}}</b> ({{prov}}, {{reg}})<br>{{proflabel}}" }); });
+
+// bubble theme for one indicator: size = |value|, colour = fragility class
+// change indicators (chg) are drawn as arrows: down = loss, up = gain; size = size of the change, colour = class
+var ARROW_COL = ["#9e1b14","#c8502c","#e39a5a","#f3cf8f"];   // largest loss -> smallest
+function chgClasses(ind){   // 4 equal-width classes over the range of the values
+  var v = PTS.map(function(p){ return p[ind.k]; }).filter(function(x){ return x!==null; });
+  var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), w = (hi-lo)/4;
+  return [0,1,2,3].map(function(i){ var a = lo+i*w, b = i===3 ? hi : lo+(i+1)*w;
+    var f1 = { k:ind.k, u:ind.u, dec:ind.dec!==undefined ? ind.dec : 1, chg:true };
+    return { a:a, b:b, label:(i+1)+" · da "+fmt(a,f1)+" a "+fmt(b,f1) }; });
+}
+// USER chart: an arrow ending on the comune (down = loss, up = gain) with its value written above the tail.
+// The sign and value come from the comune row (a.value of a SIZE-bound USER chart is unsigned in ixmaps-gl).
+var CHG_IND = null, CHG_BYNAME = {};
+ixmaps.chgArrow = function(doc, a){
+  var NS = "http://www.w3.org/2000/svg", g = a.target, s = a.size || 10, ind = CHG_IND;
+  var row = CHG_BYNAME[a.item && a.item.szTitle]; if (!row || !ind) return {};
+  var v = row[ind.k], up = v > 0, cl = chgClasses(ind);
+  var i = cl.findIndex(function(c, j){ return v <= c.b || j===3; }), col = ARROW_COL[i];
+  var M = a.maxSize || 300;                                       // chart units: sizes run up to a.maxSize
+  s = Math.max(s, M*0.22);                                       // keep the smallest changes visible
+  var len = s*2.0, w = s*0.42, head = s*0.85, hw = s*0.85;
+  var y0 = up ? 0 : -len, y1 = up ? -len : 0;                    // tail -> tip
+  var d = up
+    ? "M"+(-w/2)+",0 L"+(-w/2)+","+(-len+head)+" L"+(-hw/2)+","+(-len+head)+" L0,"+(-len)+" L"+(hw/2)+","+(-len+head)+" L"+(w/2)+","+(-len+head)+" L"+(w/2)+",0 Z"
+    : "M"+(-w/2)+","+(-len)+" L"+(-w/2)+","+(-head)+" L"+(-hw/2)+","+(-head)+" L0,0 L"+(hw/2)+","+(-head)+" L"+(w/2)+","+(-head)+" L"+(w/2)+","+(-len)+" Z";
+  var p = doc.createElementNS(NS, "path");
+  p.setAttribute("d", d); p.setAttribute("fill", col); p.setAttribute("stroke", "#ffffff");
+  p.setAttribute("stroke-width", Math.max(1, s*0.08)); p.setAttribute("stroke-linejoin", "round");
+  g.appendChild(p);
+  var t = doc.createElementNS(NS, "text"), fs = M*0.5;          // same text size on every arrow
+  t.setAttribute("x", 0); t.setAttribute("y", -len - fs*0.35); t.setAttribute("text-anchor", "middle");
+  t.setAttribute("font-size", fs); t.setAttribute("font-weight", "700"); t.setAttribute("font-family", "Helvetica, Arial, sans-serif");
+  t.setAttribute("fill", i < 2 ? col : "#7a4a1c"); t.setAttribute("stroke", "#ffffff"); t.setAttribute("stroke-width", fs*0.22);
+  t.setAttribute("paint-order", "stroke"); t.setAttribute("stroke-linejoin", "round");
+  t.textContent = fmt(v, { k:ind.k, u:ind.u, dec:ind.dec!==undefined ? ind.dec : 1, chg:true });
+  g.appendChild(t);
+  return {};
+};
+function arrowTheme(ind){
+  var cl = chgClasses(ind);
+  CHG_IND = ind; CHG_BYNAME = {}; PTS.forEach(function(p){ CHG_BYNAME[p.name] = p; });
+  var data = PTS.filter(function(p){ return p[ind.k]!==null; }).map(function(p){
+    var q = {}; for (var f in p) q[f] = p[f];
+    var i = cl.findIndex(function(c, j){ return p[ind.k] <= c.b || j===3; });
+    q.chgcl = cl[i].label; q.chgtxt = fmt(p[ind.k], ind); return q; });
+  var max = Math.max.apply(null, data.map(function(p){ return p["abs_"+ind.k]; }));
+  return ixmaps.layer("bolle", function(l){ return l
+    .data({ obj:data, type:"json" })
+    .binding({ geo:"lat|lon", value:"chgcl", size:"abs_"+ind.k, title:"name" })
+    .type("CHART|USER|SIZE|CATEGORICAL")
+    .style({ userdraw:"chgArrow", colorscheme:ARROW_COL, values:cl.map(function(c){ return c.label; }),
+             sizefield:"abs_"+ind.k, normalsizevalue:String(max), scale:"1.6", fillopacity:"1", valuedecimals:"0", showdata:"true" })
+    .meta({ name:BUBBLES, title:ind.t,
+      tooltip:"<b>{{name}}</b> ({{prov}}, {{reg}})<br>"+ind.t+": <b>{{chgtxt}}</b><br><span style='color:#888'>clic per la scheda</span>",
+      snippet: ind.snip || "Freccia verso il basso = calo dei residenti · lunghezza e colore = intensità (classe 1 = calo più forte)",
+      description: ind.src ? ind.src : /^d\d/.test(ind.k) ? "Fonte: ISTAT, residenti al 1° gennaio 2026 e ricostruzione intercensuaria 2002-2018"
+                                        : "Fonte: Mappatura dei fabbisogni dei territori, CRISMAT 2026 (ISTAT)" }); });
+}
+
+function bubbleTheme(ind){
+  if (ind.chg) return arrowTheme(ind);
+  var field = ind.cat ? "proflabel" : ind.k, type, style, binding;
+  if (ind.cat){
+    type    = "CHART|BUBBLE|CATEGORICAL|VALUES";
+    binding = { geo:"lat|lon", value:"proflabel", size:"pop", title:"name" };
+    style   = { colorscheme:[PROF.A.c,PROF.B.c,PROF.C.c], values:[PROF.A.label,PROF.B.label,PROF.C.label],
+                valuefield:"pop", valuedecimals:"0",   // text on the bubble = residents 2026
+                normalsizevalue:"9000", scale:"1.8", fillopacity:"0.85", showdata:"true" };
+  } else {
+    var max = Math.max.apply(null, PTS.map(function(p){ return p["abs_"+ind.k] || 0; }));
+    type    = "CHART|BUBBLE|SIZE|VALUES|EQUIDISTANT";
+    binding = { geo:"lat|lon", value:ind.k, size:"abs_"+ind.k, title:"name" };
+    style   = { colorscheme: ind.dir==="high" ? ["5","#fde3b5","#9e1b14"] : ["5","#9e1b14","#fde3b5"],
+                normalsizevalue:String(max), scale:"1.8", fillopacity:"0.85", linecolor:"#ffffff", linewidth:"1",
+                units:ind.u ? ind.u.trim() : "", valuedecimals:String(ind.dec||0), showdata:"true" };
+  }
+  var data = ind.cat ? PTS : PTS.filter(function(p){ return p[ind.k]!==null; });
+  // ixmaps skips a value of 0, so a comune with no service at all (e.g. no nursery place) would vanish:
+  // draw it as a small, darkest bubble that still reads 0 (tiny value, fixed minimum size)
+  if (!ind.cat && data.some(function(p){ return p[ind.k]===0; })){
+    var zmax = Math.max.apply(null, data.map(function(p){ return p["abs_"+ind.k] || 0; }));
+    data = data.map(function(p){
+      if (p[ind.k]!==0) return p;
+      var q = {}; for (var f in p) q[f] = p[f];
+      q[ind.k] = 1e-9; q["abs_"+ind.k] = zmax*0.1; return q; });
+  }
+  return ixmaps.layer("bolle", function(l){ return l
+    .data({ obj:data, type:"json" })
+    .binding(binding)
+    .type(type)
+    .style(style)
+    .meta({ name:BUBBLES, title:ind.t,
+      tooltip:"<b>{{name}}</b> ({{prov}}, {{reg}})<br>"+ind.t+": <b>{{"+field+"}}</b>"+(ind.cat?"<br>Bolla = residenti 2026":(ind.u||""))+"<br><span style='color:#888'>clic per la scheda</span>",
+      snippet: ind.dir==="high" ? "Bolla = valore · colore più scuro = valore più alto = maggiore fragilità" :
+               ind.dir==="low"  ? "Bolla = valore · colore più scuro = valore più basso = maggiore fragilità" :
+                                  "Bolla = residenti 2026 · colore = profilo",
+      description: /^Connettività/.test(ind.g||"")
+        ? "Fonte: AGCOM Broadband Map, dati al 30/09/2026 (CC BY 4.0)"
+        : /^p(04|65)s?$/.test(ind.k)
+        ? "Fonte: ISTAT, popolazione residente al 1° gennaio 2026 (stima)"
+        : ind.g==="Infrastrutture sociali"
+        ? (ind.k==="bibl" ? "Fonte: Anagrafe delle biblioteche italiane (ICCU), via Wikidata"
+           : ind.k==="cons" ? "Fonte: Ministero della Salute, consultori familiari 2019"
+           : ind.k==="nido20" ? "Isocrone Valhalla su OpenStreetMap; nidi: ISTAT 2024"
+           : ind.k==="rsa20" ? "Isocrone Valhalla su OpenStreetMap; residenze per anziani: elenchi AST/regionali verificati nov. 2026"
+           : /^cdc20/.test(ind.k) ? "Isocrone Valhalla su OpenStreetMap; Case della Comunità: fonti regionali e ASL, stato nov. 2026"
+           : "Fonte: ISTAT, servizi per la prima infanzia 2024")
+        : "Fonte: Mappatura dei fabbisogni dei territori, CRISMAT 2026" }); });
+}
+
+// comune names below the bubbles
+var labelTheme = ixmaps.layer("nomi", function(l){ return l
+  .data({ obj:LABELS, type:"json" })
+  .binding({ geo:"lat|lon", value:"one", title:"name" })
+  .type("CHART|LABEL|TEXTONLY|VALUES|FIXSIZE|NOLEGEND")
+  .style({ valuefield:"name", colorscheme:["#ffffff"], textcolor:"#222222", scale:"1.9", align:"below", showdata:"true" })
+  .meta({ name:"nomi-comuni", tooltip:"<b>{{name}}</b>" }); });
+
+// ---------------- Hospital isochrones (Valhalla / OpenStreetMap) ----------------
+var ISO_BANDS = [   // drawn from the largest to the smallest area
+  { min:60, color:"#fc8d59", label:"60 min" },
+  { min:45, color:"#fee08b", label:"45 min" },
+  { min:30, color:"#91cf60", label:"30 min" },
+  { min:15, color:"#1a9850", label:"15 min" } ];
+var ISO_SCOPE = "in", ISO_ON = false;   // isochrones start switched off
+function isoBand(b){
+  return ixmaps.layer("isocrona_"+b.min, function(l){ return l
+    .data({ obj:ISO_OSP.union[ISO_SCOPE][String(b.min)], type:"geojson" })
+    .type("FEATURE|SILENT|NOLEGEND")
+    .style({ colorscheme:[b.color], fillopacity:"0.4", linecolor:"#ffffff", linewidth:"0.5", showdata:"true",
+             visible:String(ISO_ON) })   // flat's style.visible: defined hidden while the isochrones are off
+    .meta({ name:"isocrona-"+b.min }); });
+}
+var HOSP_ICON = function(c){ return "data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="'+c+'" stroke="#fff" stroke-width="3"/><path fill="#fff" d="M27 15h10v12h12v10H37v12H27V37H15V27h12z"/></svg>'); };
+function hospitalTheme(which){
+  var inside = which==="in", c = inside ? "#d7191c" : "#6b7a8f";
+  return ixmaps.layer("ospedali_"+which, function(l){ return l
+    .data({ obj: inside ? ISO_OSP.hospitalsIn : ISO_OSP.hospitalsOut, type:"geojson" })
+    .binding({ geo:"geometry", value:"cat", title:"name", size:"size_beds" })
+    .type("CHART|SYMBOL|SIZE|CATEGORICAL")
+    .style({ colorscheme:[c], symbols:[HOSP_ICON(c)], sizefield:"size_beds", normalsizevalue:"12000", sizepow:"3",
+             scale:"1.4", minvaluesize:"0", valuedecimals:"0", values:["Ospedale"],
+             label:[inside ? "Ospedale dentro il cratere" : "Ospedale vicino, fuori cratere"], fillopacity:"1", showdata:"true",
+             visible:String(ISO_ON && (inside || ISO_SCOPE==="all")) })
+    .meta({ name:"ospedali-"+which, title: inside ? "Ospedali nel cratere sisma 2016" : "Ospedali vicini fuori cratere",
+            snippet:"Simbolo = posti letto (Min. Salute, 2019)",
+            tooltip:"<b>{{name}}</b><br>{{tipo}} &middot; {{comune}} ({{prov}})<br>Posti letto (2019): <b>{{posti_letto_txt}}</b>" }); });
+}
+// nursery isochrones: drive time to the nearest comune with authorised nursery places
+var NIDO_BANDS = [ { min:30, color:"#fee08b" }, { min:20, color:"#91cf60" }, { min:10, color:"#1a9850" } ];
+var NIDO_ON = false;
+function nidoBand(b){
+  return ixmaps.layer("nido_"+b.min, function(l){ return l
+    .data({ obj:ISO_NIDI.union[String(b.min)], type:"geojson" })
+    .type("FEATURE|SILENT|NOLEGEND")
+    .style({ colorscheme:[b.color], fillopacity:"0.45", linecolor:"#ffffff", linewidth:"0.5", showdata:"true",
+             visible:String(NIDO_ON) })
+    .meta({ name:"nido-"+b.min }); });
+}
+function nidoSitesTheme(){
+  return ixmaps.layer("nidi_sedi", function(l){ return l
+    .data({ obj:ISO_NIDI.sites, type:"geojson" })
+    .binding({ geo:"geometry", value:"cat", title:"comune", size:"posti" })
+    .type("CHART|BUBBLE|SIZE|CATEGORICAL")
+    .style({ colorscheme:["#2b6cb0"], values:["Nido"], label:["Comune con posti nido"], sizefield:"posti",
+             normalsizevalue:"400", scale:"0.6", fillopacity:"0.9", linecolor:"#ffffff", linewidth:"1", showdata:"true", valuedecimals:"0",
+             visible:String(NIDO_ON) })
+    .meta({ name:"nidi-sedi", title:"Nidi (posti autorizzati 2024)",
+            snippet:"Cerchio = posti, alla sede comunale (ISTAT)",
+            tooltip:"<b>{{comune}}</b><br>Posti nido autorizzati (2024): <b>{{posti_txt}}</b>" }); });
+}
+// elderly-residence isochrones: drive time to the nearest comune with an RSA or residenza protetta
+var RSA_BANDS = [ { min:30, color:"#fee08b" }, { min:20, color:"#91cf60" }, { min:10, color:"#1a9850" } ];
+var RSA_ON = false;
+function rsaBand(b){
+  return ixmaps.layer("rsa_"+b.min, function(l){ return l
+    .data({ obj:ISO_RSA.union[String(b.min)], type:"geojson" })
+    .type("FEATURE|SILENT|NOLEGEND")
+    .style({ colorscheme:[b.color], fillopacity:"0.45", linecolor:"#ffffff", linewidth:"0.5", showdata:"true",
+             visible:String(RSA_ON) })
+    .meta({ name:"rsa-"+b.min }); });
+}
+function rsaSitesTheme(){
+  return ixmaps.layer("rsa_sedi", function(l){ return l
+    .data({ obj:ISO_RSA.sites, type:"geojson" })
+    .binding({ geo:"geometry", value:"cat", title:"comune", size:"n" })
+    .type("CHART|BUBBLE|SIZE|CATEGORICAL")
+    .style({ colorscheme:["#7b3294"], values:["Residenza"], label:["Comune con RSA o residenza protetta"], sizefield:"n",
+             normalsizevalue:"3", scale:"0.6", fillopacity:"0.9", linecolor:"#ffffff", linewidth:"1", showdata:"true", valuedecimals:"0",
+             visible:String(RSA_ON) })
+    .meta({ name:"rsa-sedi", title:"Residenze per anziani non autosufficienti",
+            snippet:"Cerchio = numero di strutture, alla sede comunale",
+            tooltip:"<b>{{comune}}</b><br>{{strutture}}<br>Tipo: {{tipi}}<br>Posti convenzionati/autorizzati noti: <b>{{posti_txt}}</b><br><i>{{nota}}</i>" }); });
+}
+// Casa della Comunità isochrones: open ones only, or the whole programmed network
+var CDC_BANDS = [ { min:30, color:"#fee08b" }, { min:20, color:"#91cf60" }, { min:10, color:"#1a9850" } ];
+var CDC_ON = false, CDC_SCOPE = "attive";
+function cdcBand(b){
+  return ixmaps.layer("cdc_"+b.min, function(l){ return l
+    .data({ obj:ISO_CDC.union[CDC_SCOPE][String(b.min)], type:"geojson" })
+    .type("FEATURE|SILENT|NOLEGEND")
+    .style({ colorscheme:[b.color], fillopacity:"0.45", linecolor:"#ffffff", linewidth:"0.5", showdata:"true",
+             visible:String(CDC_ON) })
+    .meta({ name:"cdc-"+b.min }); });
+}
+function cdcSitesTheme(open){
+  return ixmaps.layer(open ? "cdc_aperte" : "cdc_programmate", function(l){ return l
+    .data({ obj: open ? ISO_CDC.sitesActive : ISO_CDC.sitesPlanned, type:"geojson" })
+    .binding({ geo:"geometry", value:"cat", title:"comune" })
+    .type("CHART|SYMBOL|CATEGORICAL")
+    .style({ colorscheme:[open ? "#0b6e69" : "#9aa5b1"], symbols:["circle"], values:[open ? "Attiva" : "Programmata"],
+             label:[open ? "Casa della Comunità aperta" : "Casa della Comunità non ancora aperta / da confermare"],
+             scale:"0.45", fillopacity:"1", linecolor:"#ffffff", linewidth:"1.5", showdata:"true", valuedecimals:"0",
+             visible:String(CDC_ON && (open || CDC_SCOPE==="tutte")) })
+    .meta({ name: open ? "cdc-aperte" : "cdc-programmate", title: open ? "Case della Comunità aperte" : "Case della Comunità programmate",
+            tooltip:"<b>{{comune}}</b><br>{{nome}}<br>Stato (nov. 2026): <b>{{stato}}</b>" }); });
+}
+function isoVisible(name, on){ try { ixmaps.map().setThemeVisible(name, !!on); } catch(e){} }
+function applyIso(redraw){
+  // (3D sibling: the bands are draped native layers; a scope change sets their data, see the end of the page)
+  ISO_BANDS.forEach(function(b){ isoVisible("isocrona-"+b.min, ISO_ON); });
+  isoVisible("ospedali-in", ISO_ON);
+  isoVisible("ospedali-out", ISO_ON && ISO_SCOPE==="all");
+  NIDO_BANDS.forEach(function(b){ isoVisible("nido-"+b.min, NIDO_ON); });
+  isoVisible("nidi-sedi", NIDO_ON);
+  RSA_BANDS.forEach(function(b){ isoVisible("rsa-"+b.min, RSA_ON); });
+  isoVisible("rsa-sedi", RSA_ON);
+  CDC_BANDS.forEach(function(b){ isoVisible("cdc-"+b.min, CDC_ON); });
+  isoVisible("cdc-aperte", CDC_ON);
+  isoVisible("cdc-programmate", CDC_ON && CDC_SCOPE==="tutte");
+  document.getElementById("cdc-opts").classList.toggle("off", !CDC_ON);
+  isoVisible("comuni-profilo", !(ISO_ON || NIDO_ON || RSA_ON || CDC_ON));   // comune shapes only when no isochrones are shown
+  document.getElementById("iso-opts").classList.toggle("off", !ISO_ON);
+  document.getElementById("nido-opts").classList.toggle("off", !NIDO_ON);
+  document.getElementById("rsa-opts").classList.toggle("off", !RSA_ON);
+}
+(function(){
+  document.getElementById("iso-keys").innerHTML = ISO_BANDS.slice().reverse().map(function(b){
+    return '<span><span class="sw" style="background:'+b.color+'"></span>entro '+b.label+'</span>'; }).join("") +
+    '<span style="color:#888">oltre 60 min: nessun colore</span>';
+  document.getElementById("nido-keys").innerHTML = NIDO_BANDS.slice().reverse().map(function(b){
+    return '<span><span class="sw" style="background:'+b.color+'"></span>entro '+b.min+' min</span>'; }).join("") +
+    '<span style="color:#888">oltre 30 min: nessun colore</span>';
+  document.getElementById("rsa-keys").innerHTML = RSA_BANDS.slice().reverse().map(function(b){
+    return '<span><span class="sw" style="background:'+b.color+'"></span>entro '+b.min+' min</span>'; }).join("") +
+    '<span style="color:#888">oltre 30 min: nessun colore</span>';
+  document.getElementById("cdc-keys").innerHTML = CDC_BANDS.slice().reverse().map(function(b){
+    return '<span><span class="sw" style="background:'+b.color+'"></span>entro '+b.min+' min</span>'; }).join("") +
+    '<span style="color:#888">oltre 30 min: nessun colore</span>';
+  // hospitals, nurseries, elderly residences and Case della Comunità are alternatives: switching one on switches the others off
+  function only(which){
+    ISO_ON = which==="iso" && document.getElementById("iso-on").checked;
+    NIDO_ON = which==="nido" && document.getElementById("nido-on").checked;
+    RSA_ON = which==="rsa" && document.getElementById("rsa-on").checked;
+    CDC_ON = which==="cdc" && document.getElementById("cdc-on").checked;
+    document.getElementById("iso-on").checked = ISO_ON;
+    document.getElementById("nido-on").checked = NIDO_ON;
+    document.getElementById("rsa-on").checked = RSA_ON;
+    document.getElementById("cdc-on").checked = CDC_ON;
+    if (MAPREADY) applyIso(false);
+    syncText();
+  }
+  document.getElementById("iso-on").onchange = function(){ only("iso"); };
+  document.getElementById("nido-on").onchange = function(){ only("nido"); };
+  document.getElementById("rsa-on").onchange = function(){ only("rsa"); };
+  document.getElementById("cdc-on").onchange = function(){ only("cdc"); };
+  document.querySelectorAll('input[name="cdc-scope"]').forEach(function(r){
+    r.onchange = function(){ CDC_SCOPE = r.value; if (MAPREADY) applyIso(true); }; });
+  document.querySelectorAll('input[name="iso-scope"]').forEach(function(r){
+    r.onchange = function(){ ISO_SCOPE = r.value; if (MAPREADY) applyIso(true); }; });
+})();
+
+var MAPREADY = false;
+var myMap = ixmaps.Map("map", { mapType:"OpenFreeMap - Liberty", mode:"info", legend:"open" }, function(map){
+  map.view([42.95, 13.27], 9.6)
+     .options({ objectscaling:"dynamic", normalSizeScale:"1000000" })
+     // 3D sibling: the comune shapes and the isochrone bands are native MapLibre layers draped on the
+     // terrain (see the end of the page), not ixmaps themes; the census arrows of all comuni come first
+     .require("https://d3js.org/d3.v3.min.js")
+     .require("https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-flat@master/usercharts/d3/arrow_chart.js")
+     .layer(__georef_urban())
+     .layer(__georef())
+     .layer(__procom_2011_2021_arrow_user())
+     .layer(hospitalTheme("out")).layer(hospitalTheme("in"))   // under the bubbles, so the values stay readable
+     .layer(nidoSitesTheme())
+     .layer(rsaSitesTheme())
+     .layer(cdcSitesTheme(false)).layer(cdcSitesTheme(true))
+     .layer(bubbleTheme(IND[0]));
+  map.on("click", function(e){
+    var r = e && e.record, c = r && (r.code || (D[e.id] ? e.id : null));
+    if (c && D[c]) showComune(c);
+  });
+  MAPREADY = true;
+  bubblesThenLabels(null);
+  if (TS_ON) tsMap();
+});
+// the crater outline is a native MapLibre layer: add it once the map is built (the callback above runs before that)
+myMap.then(function(api){ addCratere(api && api.map); });
+
+// labels must sit above the bubbles: (re)add them after every bubble theme
+function bubblesThenLabels(theme){
+  var api = ixmaps.map();
+  if (theme) api.add(theme, "replace|silent");
+  try { api.remove("nomi-comuni"); } catch(e){}
+  api.add(labelTheme, "silent");
+}
+
+function setIndicator(k, init){
+  var ind = IND.filter(function(i){return i.k===k;})[0]; current = ind;
+  document.querySelectorAll(".ind").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
+  document.querySelectorAll("#card tr[data-k]").forEach(function(r){ r.classList.toggle("on", r.dataset.k===k); });   // comune card
+  document.getElementById("indnote").innerHTML = ind.n;
+  document.getElementById("rank-title").textContent = ind.t;
+  if (MAPREADY && !init && !TS_ON) bubblesThenLabels(bubbleTheme(ind));   // the «Serie storiche» tab draws its own theme
+  renderRank(ind);
+  syncText();
+}
+
+// small arrow before a change value: colour follows the map class
+function arrowGlyph(v, ind){
+  if (!ind.chg || v===null) return "";
+  var cl = chgClasses(ind), i = cl.findIndex(function(c, j){ return v <= c.b || j===3; });
+  return "<span class='arr' style='color:"+ARROW_COL[i]+"'>"+(v<0 ? "▼" : "▲")+"</span>";
+}
+function renderRank(ind){
+  var el = document.getElementById("rank"), keys = Object.keys(D);
+  if (ind.cat){
+    el.innerHTML = ["A","B","C"].map(function(p){
+      return "<div class='grp' style='color:"+PROF[p].c+";font-weight:600'>"+PROF[p].label+"</div>"+
+        keys.filter(function(k){return D[k].prof===p;}).map(function(k){
+          return "<div class='row' data-c='"+k+"'><span class='n'>"+D[k].name+"</span></div>"; }).join(""); }).join("");
+  } else {
+    keys = keys.filter(function(k){return D[k][ind.k]!==null;});
+    keys.sort(function(a,b){ return ind.dir==="high" ? D[b][ind.k]-D[a][ind.k] : D[a][ind.k]-D[b][ind.k]; });
+    var vals = keys.map(function(k){return Math.abs(D[k][ind.k]);});
+    var max = Math.max.apply(null, vals.concat(ind.bench||0));
+    el.innerHTML = keys.map(function(k){ var v=D[k][ind.k];
+      return "<div class='row' data-c='"+k+"'><span class='n'>"+D[k].name+"</span><span class='bar'><i style='width:"+
+        (Math.abs(v)/max*100)+"%;background:"+PROF[D[k].prof].c+"'></i></span><span class='v'>"+arrowGlyph(v,ind)+fmt(v,ind)+"</span></div>"; }).join("") +
+      (ind.bench ? "<div class='row'><span class='n' style='color:#888'>"+ind.benchl+"</span><span class='bar'><i style='width:"+
+        (ind.bench/max*100)+"%;background:#bbb'></i></span><span class='v'>"+fmt(ind.bench,ind)+"</span></div>" : "") +
+      "<div class='hint' style='margin-top:4px'>Barre colorate per profilo: <span style='color:"+PROF.A.c+"'>■</span> A <span style='color:"+PROF.B.c+"'>■</span> B <span style='color:"+PROF.C.c+"'>■</span> C · ordinate dal più fragile</div>";
+  }
+  el.querySelectorAll(".row[data-c]").forEach(function(r){
+    r.onclick = function(){ showComune(r.dataset.c); };
+    r.onmouseenter = function(){ try { ixmaps.highlightThemeItems(BUBBLES, "comuni::"+r.dataset.c); } catch(e){} };
+    r.onmouseleave = function(){ try { ixmaps.clearHighlight(); } catch(e){} };
+  });
+}
+
+// rank position helper: 1 = most fragile among the 11
+function rankOf(code, ind){
+  var ks = Object.keys(D).filter(function(k){return D[k][ind.k]!==null;});
+  ks.sort(function(a,b){ return ind.dir==="high" ? D[b][ind.k]-D[a][ind.k] : D[a][ind.k]-D[b][ind.k]; });
+  return ks.indexOf(String(code))+1;
+}
+
+function showComune(code){
+  var d = D[code]; if (!d) return;
+  CARD_CODE = code;
+  var rows = IND.filter(function(i){return !i.cat && !i.hide;}).map(function(ind){
+    var r = d[ind.k]===null ? null : rankOf(code, ind);
+    return "<tr data-k='"+ind.k+"'"+(current && current.k===ind.k ? " class='on'" : "")+" title='Mostra sulla mappa'><td>"+ind.t+"</td><td class='r"+(r && r<=3?" worse":"")+"'>"+arrowGlyph(d[ind.k],ind)+fmt(d[ind.k],ind)+"</td><td class='b'>"+(r?r+"°/11":"")+"</td></tr>"; }).join("");
+  document.getElementById("card").innerHTML =
+    "<div class='card'><h3>"+d.name+"</h3><span class='pill' style='background:"+PROF[d.prof].c+"'>"+PROF[d.prof].label+"</span>"+
+    "<div style='font-size:12px;color:#555'>Residenti al 1° gennaio 2026: <b>"+d.pop.toLocaleString("it-IT")+"</b> · stranieri: "+d.stra+"</div>"+
+    (Q[code] ? "<h2>Dall'ascolto e dall'analisi</h2><ul class='q'>"+Q[code].map(function(s){return "<li>"+s+"</li>";}).join("")+"</ul>" : "")+
+    ascoltoCard(code)+
+    tsCard(code)+
+    "<h2>Indicatori</h2><table class='kv'>"+rows+"</table>"+
+    "<div class='hint' style='margin-top:6px'>Posizione = graduatoria di fragilità tra gli 11 comuni (1° = più fragile); in rosso le prime tre. Clic su un indicatore per mostrarlo sulla mappa.</div></div>";
+  document.querySelectorAll("#card tr[data-k]").forEach(function(r){ r.onclick = function(){ setIndicator(r.dataset.k); }; });
+  showTab("com");
+}
+
+// interview findings (ASCOLTO): one list item with the data check
+function ascoltoItem(it, withComuni){
+  var com = withComuni && it.c.length ? " <span class='cn'>"+it.c.map(function(c){ return D[c].name; }).join(", ")+"</span>" : "";
+  return "<li>"+it.f+com+" <span class='stt "+it.s[0]+"'>"+it.s[1]+"</span>"+
+         (it.s[2] ? "<span class='stn'>"+it.s[2]+"</span>" : "")+"</li>";
+}
+function ascoltoCard(code){
+  var own = ASCOLTO.items.filter(function(it){ return it.c.indexOf(+code) >= 0; });
+  return "<h2>Interviste e focus group (Borghi e Territori in Rete, 2026)</h2>" +
+    (own.length ? "<ul class='asc'>"+own.map(function(it){ return ascoltoItem(it, false); }).join("")+"</ul>"
+                : "<div class='hint'>Il documento non riporta segnalazioni dal campo riferite specificamente a questo comune; valgono quelle generali dell'area (scheda «Ascolto»).</div>");
+}
+(function(){
+  var named = {}; ASCOLTO.items.forEach(function(it){ it.c.forEach(function(c){ named[c] = (named[c]||0)+1; }); });
+  var none = Object.keys(D).filter(function(c){ return !named[c]; }).map(function(c){ return D[c].name; });
+  document.getElementById("asc-com").innerHTML = "<b>"+ASCOLTO.items.length+" segnalazioni</b>, di cui "+
+    ASCOLTO.items.filter(function(it){ return it.c.length; }).length+" riferite a un comune (in rosso). Nessuna segnalazione specifica per "+none.join(", ")+
+    ". Attenzione: il testo sembra invertire Amandola e Acquasanta Terme sulla sanità (vedi la Figura 13 del documento e le verifiche di novembre 2026).";
+  document.getElementById("asc-list").innerHTML = ASCOLTO.themes.map(function(t){
+    var its = ASCOLTO.items.filter(function(it){ return it.t===t; });
+    return "<div class='ascgrp' data-theme='"+t+"'><div class='asct'>"+t+"</div><ul class='asc'>"+its.map(function(it){ return ascoltoItem(it, true); }).join("")+"</ul></div>";
+  }).join("");
+})();
+
+// ---------- link map content <-> 'Fabbisogni' / 'Ascolto' text ----------
+// indicator or isochrone layer -> need areas (data-need) and interview themes
+var LINK = {
+  prof:{n:["pA","pB","pC"], a:[]},
+  v0226:{n:["spop"], a:["Abitare e rientro"]}, v1626:{n:["spop"], a:["Abitare e rientro"]},
+  d0226:{n:["spop"], a:["Abitare e rientro"]}, d1626:{n:["spop"], a:["Abitare e rientro"]},
+  vpop1026:{n:["spop"], a:["Abitare e rientro"]}, vstr1025:{n:["spop"], a:["Abitare e rientro","Lavoro ed economia"]},
+  vimp1423:{n:["giovani","svil"], a:["Lavoro ed economia"]}, vul1423:{n:["giovani","svil"], a:["Lavoro ed economia"]},
+  vecch:{n:["anziani","isol"], a:["Anziani e isolamento","Domiciliarità e caregiver"]}, eta:{n:["anziani"], a:["Anziani e isolamento"]},
+  p65s:{n:["anziani","isol"], a:["Anziani e isolamento","Domiciliarità e caregiver"]}, p65:{n:["anziani"], a:["Anziani e isolamento","Domiciliarità e caregiver"]},
+  p04s:{n:["educ"], a:["Educazione e giovani"]}, p04:{n:["educ"], a:["Educazione e giovani"]},
+  sole:{n:["isol","anziani"], a:["Anziani e isolamento"]},
+  vac:{n:["spop","casa"], a:["Abitare e rientro"]},
+  lowedu:{n:["educ","giovani"], a:["Educazione e giovani"]}, terz:{n:["educ","giovani"], a:["Educazione e giovani"]},
+  inc:{n:["giovani"], a:["Lavoro ed economia"]}, low10k:{n:["giovani"], a:["Lavoro ed economia"]}, occ:{n:["giovani"], a:["Lavoro ed economia"]},
+  soc:{n:["anziani","disab"], a:["Domiciliarità e caregiver"]}, etsk:{n:["terzo"], a:["Terzo settore"]}, auto:{n:["mobil"], a:["Mobilità"]},
+  nidi100:{n:["educ"], a:["Educazione e giovani"]}, nidi:{n:["educ"], a:["Educazione e giovani"]}, nido20:{n:["educ","mobil"], a:["Educazione e giovani","Mobilità"]},
+  rsa20:{n:["anziani","sanita"], a:["Domiciliarità e caregiver","Anziani e isolamento"]},
+  cdc20:{n:["sanita"], a:["Sanità e prevenzione"]}, cdc20p:{n:["sanita"], a:["Sanità e prevenzione"]}, cons:{n:["sanita","educ"], a:["Sanità e prevenzione"]},
+  bibl:{n:["isol","educ"], a:["Turismo e cultura"]}, ftth:{n:["digit"], a:["Digitale"]}, ftthad:{n:["digit"], a:["Digitale"]},
+  bedsk:{n:["svil"], a:["Turismo e cultura"]},
+  "iso-osp":{n:["sanita","mobil"], a:["Sanità e prevenzione","Mobilità"]}, "iso-nido":{n:["educ","mobil"], a:["Educazione e giovani","Mobilità"]},
+  "iso-rsa":{n:["anziani","sanita"], a:["Domiciliarità e caregiver","Anziani e isolamento"]}, "iso-cdc":{n:["sanita","mobil"], a:["Sanità e prevenzione","Mobilità"]}
+};
+for (var lk in LINK_EXTRA) LINK[lk] = LINK_EXTRA[lk];
+var LAYERNAME = { "iso-osp":"tempo di guida dagli ospedali", "iso-nido":"tempo di guida dal nido più vicino",
+                  "iso-rsa":"tempo di guida dalla residenza per anziani", "iso-cdc":"tempo di guida dalla Casa della Comunità" };
+// clicking a need area / interview theme shows this indicator
+var NEED_IND = { pA:"prof", pB:"prof", pC:"prof", spop:"v0226", sanita:"cdc20", anziani:"rsa20", mobil:"auto", giovani:"occ", educ:"nidi100",
+                 disab:"soc", isol:"sole", casa:"vac", digit:"ftthad", svil:"bedsk", terzo:"etsk" };
+var THEME_IND = { "Anziani e isolamento":"sole", "Domiciliarità e caregiver":"rsa20", "Sanità e prevenzione":"cdc20", "Educazione e giovani":"nidi100",
+                  "Lavoro ed economia":"inc", "Abitare e rientro":"vac", "Mobilità":"auto", "Digitale":"ftthad", "Terzo settore":"etsk", "Turismo e cultura":"bedsk" };
+function syncText(){
+  var keys = [], names = [];
+  if (current){ keys.push(current.k); names.push("«"+current.t+"»"); }
+  var lay = ISO_ON ? "iso-osp" : NIDO_ON ? "iso-nido" : RSA_ON ? "iso-rsa" : CDC_ON ? "iso-cdc" : null;
+  if (lay){ keys.push(lay); names.push(LAYERNAME[lay]); }
+  var needs = {}, themes = {};
+  keys.forEach(function(k){ var l = LINK[k]; if (!l) return;
+    l.n.forEach(function(n){ needs[n]=1; }); l.a.forEach(function(a){ themes[a]=1; }); });
+  document.querySelectorAll("[data-need]").forEach(function(el){ el.classList.toggle("hl", !!needs[el.dataset.need]); });
+  document.querySelectorAll(".ascgrp[data-theme]").forEach(function(el){ el.classList.toggle("hl", !!themes[el.dataset.theme]); });
+  var msg = "<b>Sulla mappa:</b> "+names.join(" + ")+". Evidenziate le parti collegate; clic su un riquadro per mostrarne l'indicatore.";
+  ["need-link","asc-link"].forEach(function(id){ var el=document.getElementById(id); if (el) el.innerHTML = msg; });
+}
+function firstHl(sec){ var el = document.querySelector("#p-"+sec+" .hl"); if (el) el.scrollIntoView({block:"nearest", behavior:"smooth"}); }
+(function(){
+  document.querySelectorAll("[data-need]").forEach(function(el){
+    el.title = "Mostra sulla mappa"; el.onclick = function(){ setIndicator(NEED_IND[el.dataset.need]); }; });
+  document.querySelectorAll(".ascgrp[data-theme]").forEach(function(el){
+    el.title = "Mostra sulla mappa"; el.onclick = function(){ setIndicator(THEME_IND[el.dataset.theme]); }; });
+})();
+
+// ---------- Serie storiche: sparklines (data/serie_storiche.js) ----------
+// Each metric: series fields (one or two lines), first year, map indicator shown when the metric is selected.
+var TS_COL = "#8a2b1b";
+var TSM = [
+  { id:"pop",  t:"Residenti", y0:2010, lines:[{f:"pop"}], map:"vpop1026" },
+  { id:"str",  t:"Stranieri residenti", y0:2010, lines:[{f:"str"}], map:"vstr1025" },
+  { id:"ue",   t:"Stranieri UE-27 ed extra-UE", y0:2010, lines:[{f:"ue", l:"UE-27", c:"#2a78d6"}, {f:"xue", l:"extra-UE", c:"#eb6834"}], map:"vstr1025", last:2025 },
+  { id:"pstr", t:"Quota di stranieri sui residenti", y0:2010, lines:[{f:"pstr"}], u:"%", dec:1, ratio:["str","pop"] },
+  { id:"imp",  t:"Imprese attive", y0:2014, lines:[{f:"imp"}], map:"vimp1423" },
+  { id:"ul",   t:"Unità locali (sedi operative)", y0:2014, lines:[{f:"ul"}], map:"vul1423" },
+  { id:"ulpop", t:"Unità locali ogni 1.000 residenti", y0:2014, lines:[{f:"ulpop"}], dec:1 },
+  { id:"uls",  t:"Unità locali per settore", y0:2014, lines:[{f:"ul_cos"}], map:"dul_cos", sect:true },
+  { id:"ulspop", t:"Unità locali per settore ogni 1.000 residenti", y0:2014, lines:[{f:"ul_cos_pop"}], dec:1, sect:true, per:true },
+  { id:"fdip", t:"Stranieri tra gli addetti dipendenti", y0:2014, lines:[{f:"fdip"}], u:"%", dec:1, nosum:true }
+];
+var TS_CUR = TSM[0];
+// sectors of the local units (ISTAT industrial-district grouping 2011; they sum to the total)
+var TS_SECT = UL_SECT;
+// ---------- Serie storiche on the map: one sparkline per comune ----------
+var TS_ON = false;                       // the «Serie storiche» tab is open
+// long data, one record per comune and year; value = change since the first year
+// (% for counts, difference for shares and sector counts), so every curve starts at 0
+function sparkTheme(m){
+  var f = m.lines[0].f, diff = m.u==="%" || m.sect, codes = Object.keys(SERIE.c);
+  var n = tsSeries(codes[0], f).length, idx = [], rows = [];
+  for (var i=0; i<n; i++)                // only years every comune has: a missing year would read as 0
+    if (codes.every(function(k){ return tsSeries(k, f)[i]!==null; })) idx.push(i);
+  var labels = idx.map(function(i){ return String(m.y0+i); });
+  PTS.forEach(function(p){ var s = tsSeries(p.code, f), b = s[idx[0]];
+    idx.forEach(function(i){ var q = {}; for (var k in p) q[k] = p[k];
+      q.year = String(m.y0+i);
+      q.chg = diff ? Math.round(10*(s[i]-b))/10 : Math.round(1000*(s[i]/b-1))/10;
+      // ixmaps draws no end point (LASTPOP) on a value of 0: a last year with no change gets a tiny value that still reads 0
+      if (i===idx[idx.length-1] && q.chg===0) q.chg = 1e-9;
+      rows.push(q); }); });
+  var sec = m.sect ? TS_SECT.filter(function(x){ return x.f===f.replace(/_pop$/,""); })[0] : null;
+  var title = (sec ? "Unità locali · "+sec.t+(m.per ? " ogni 1.000 residenti" : "") : m.t)+" "+labels[0]+"-"+labels[labels.length-1];
+  var unit = diff ? (m.u==="%" ? "punti percentuali" : m.per ? "unità ogni 1.000 residenti" : "unità") : "%";
+  return ixmaps.layer("bolle", function(l){ return l
+    .data({ obj:rows, type:"json" })
+    .binding({ geo:"lat|lon", value:"year", size:"chg", title:"name" })
+    // NOLEGEND: the legend would list the years with the comuni's changes summed, which means nothing
+    .type("CHART|SYMBOL|PLOT|LINES|AREA|LASTPOP|BOX|FIXSIZE|CATEGORICAL|AGGREGATE|SUM|NOLEGEND")
+    // the chart is as wide as its number of steps: scale by 1/steps keeps one width for 10 or 17 years,
+    // and the line width follows the steps so the stroke is the same on both
+    .style({ colorscheme:[TS_COL], fillopacity:"0.25", values:labels, label:labels, rangescale:"0.5",
+             normalsizevalue:"1000", scale:String(1.8/(labels.length-1)), linewidth:String(12*(labels.length-1)/16), boxopacity:"0.85",
+             valuedecimals:"1", showdata:"true", boxopacity: "0.2", bordercolor: "black" })
+    .meta({ name:BUBBLES, title:title,
+      tooltip:"<b>{{name}}</b> ({{prov}}, {{reg}})<br>"+title+" · variazione dal "+labels[0]+" ("+unit+")"+
+              "{{theme.item.chart}}<span style='color:#888'>clic per la scheda</span>",
+      snippet:"Variazione dal "+labels[0]+" ("+unit+") · stessa scala per tutti i comuni",
+      description:"Fonte: ISTAT, popolazione residente per cittadinanza; registro ASIA via «A misura di Comune»" }); });
+}
+// the map of the «Serie storiche» tab: sparklines for a one-line metric; a two-line one keeps its map indicator
+function tsMap(){
+  if (!MAPREADY) return;
+  if (TS_CUR.lines.length===1) bubblesThenLabels(sparkTheme(TS_CUR));
+  else if (current) bubblesThenLabels(bubbleTheme(current));
+}
+function tsSeries(code, f){              // one series for a comune, or the sum over the 11 ("tot")
+  if (f==="pstr"){ var s = tsSeries(code,"str"), p = tsSeries(code,"pop");
+    return s.map(function(v,i){ return v===null || !p[i] ? null : Math.round(1000*v/p[i])/10; }); }
+  if (f==="ulpop"){ var u = tsSeries(code,"ul"), q = tsSeries(code,"pop"), o = SERIE.y0eco-SERIE.y0pop;   // residents of the same year
+    return u.map(function(v,i){ return v===null || !q[i+o] ? null : Math.round(10000*v/q[i+o])/10; }); }
+  if (/_pop$/.test(f)){ var us = tsSeries(code, f.slice(0,-4)), qs = tsSeries(code,"pop"), os = SERIE.y0eco-SERIE.y0pop;   // a sector per 1,000 residents of the same year
+    return us.map(function(v,i){ return v===null || !qs[i+os] ? null : Math.round(10000*v/qs[i+os])/10; }); }
+  if (code!=="tot") return SERIE.c[code][f];
+  var ks = Object.keys(SERIE.c), n = SERIE.c[ks[0]][f].length, out = [];
+  for (var i=0; i<n; i++){ var t=0, ok=true;
+    ks.forEach(function(k){ var v = SERIE.c[k][f][i]; if (v===null) ok=false; else t+=v; });
+    out.push(ok ? t : null); }
+  return out;
+}
+function tsFmt(v, m){ return v===null ? "n.d." : v.toLocaleString("it-IT",{minimumFractionDigits:m.dec||0, maximumFractionDigits:m.dec||0})+(m.u||""); }
+function tsChange(m, a, b){              // % change for counts, percentage points for shares
+  if (a===null || b===null) return "";
+  var d = m.u==="%" ? b-a : 100*(b/a-1), s = d.toLocaleString("it-IT",{minimumFractionDigits:1, maximumFractionDigits:1});
+  return "<span class='"+(d<0?"dn":"up")+"'>"+(d>0?"+":"")+s+(m.u==="%"?" p.p.":"%")+"</span>";
+}
+function tsLastIdx(arr){ for (var i=arr.length-1; i>=0; i--) if (arr[i]!==null) return i; return -1; }
+// value column: last value(s) and change since the first year
+function tsValue(code, m){
+  var ser = m.lines.map(function(L){ return tsSeries(code, L.f); }), li = tsLastIdx(ser[0]);
+  if (m.lines.length>1)
+    return m.lines.map(function(L,j){ return "<span style='color:"+L.c+"'>■</span> <b>"+tsFmt(ser[j][li], m)+"</b> "+tsChange(m, ser[j][0], ser[j][li]); }).join("<br>");
+  if (m.sect){ var dd = ser[0][li]-ser[0][0];
+    return "<b>"+tsFmt(ser[0][li], m)+"</b><br><span class='"+(dd<0?"dn":dd>0?"up":"")+"'>"+(dd>0?"+":"")+(m.per ? tsFmt(dd, m) : dd)+"</span> dal "+m.y0; }
+  return "<b>"+tsFmt(ser[0][li], m)+"</b><br>"+tsChange(m, ser[0][0], ser[0][li])+" dal "+m.y0;
+}
+// draw a sparkline into an empty <svg data-code data-m>, sized to its rendered width
+function tsDraw(svg){
+  var m = TSM.filter(function(x){ return x.id===svg.dataset.m; })[0], code = svg.dataset.code;
+  var W = svg.getBoundingClientRect().width || 160, H = 30, px = 4, py = 4;
+  var ser = m.lines.map(function(L){ return tsSeries(code, L.f); }), n = ser[0].length;
+  var all = [].concat.apply([], ser).filter(function(v){ return v!==null; });
+  var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all); if (hi===lo){ hi+=1; lo-=1; }
+  var X = function(i){ return px + i*(W-2*px)/(n-1); }, Y = function(v){ return H-py - (v-lo)/(hi-lo)*(H-2*py); };
+  var NS = "http://www.w3.org/2000/svg", html = "";
+  var i16 = 2016-m.y0;
+  if (i16>0 && i16<n) html += "<line x1='"+X(i16)+"' x2='"+X(i16)+"' y1='1' y2='"+(H-1)+"' stroke='#c9bfb3' stroke-width='1' stroke-dasharray='2,2'/>";
+  m.lines.forEach(function(L, j){
+    var pts = ser[j].map(function(v,i){ return v===null ? null : X(i).toFixed(1)+","+Y(v).toFixed(1); }).filter(Boolean);
+    var li = tsLastIdx(ser[j]), c = L.c || TS_COL;
+    html += "<polyline points='"+pts.join(" ")+"' fill='none' stroke='"+c+"' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>";
+    html += "<circle cx='"+X(li)+"' cy='"+Y(ser[j][li])+"' r='2.6' fill='"+c+"'/>";
+  });
+  html += "<g class='cur' style='display:none'><line y1='1' y2='"+(H-1)+"' stroke='#888' stroke-width='1'/>"+
+          m.lines.map(function(L){ return "<circle r='3' fill='#fff' stroke='"+(L.c||TS_COL)+"' stroke-width='2'/>"; }).join("")+"</g>"+
+          "<rect x='0' y='0' width='"+W+"' height='"+H+"' fill='transparent'/>";
+  svg.setAttribute("viewBox", "0 0 "+W+" "+H); svg.innerHTML = html;
+  var cur = svg.querySelector(".cur"), tip = document.getElementById("sptip");
+  svg.onmousemove = function(e){
+    var r = svg.getBoundingClientRect(), i = Math.round((e.clientX-r.left-px)/((W-2*px)/(n-1)));
+    i = Math.max(0, Math.min(n-1, i));
+    cur.style.display = ""; cur.querySelector("line").setAttribute("x1", X(i)); cur.querySelector("line").setAttribute("x2", X(i));
+    cur.querySelectorAll("circle").forEach(function(c, j){ var v = ser[j][i];
+      c.style.display = v===null ? "none" : ""; if (v!==null){ c.setAttribute("cx", X(i)); c.setAttribute("cy", Y(v)); } });
+    tip.innerHTML = "<b>"+(code==="tot" ? "11 comuni" : D[code].name)+" · "+(m.y0+i)+"</b><br>"+
+      m.lines.map(function(L,j){ return (L.l ? "<span style='color:"+L.c+"'>■</span> "+L.l+": " : m.t+": ")+"<b>"+tsFmt(ser[j][i], m)+"</b>"; }).join("<br>")+
+      (m.y0+i===2026 ? "<br><span style='color:#888'>stima ISTAT</span>" : "");
+    tip.style.display = "block";
+    var tx = e.clientX+12, ty = e.clientY+12;
+    if (tx + tip.offsetWidth > window.innerWidth-8) tx = e.clientX-12-tip.offsetWidth;
+    tip.style.left = tx+"px"; tip.style.top = ty+"px";
+  };
+  svg.onmouseleave = function(){ cur.style.display = "none"; tip.style.display = "none"; };
+}
+function tsRow(code, m, label, cls){
+  return "<div class='tsr"+(cls?" "+cls:"")+"'"+(code!=="tot" ? " data-c='"+code+"'" : "")+"><span class='n'>"+label+"</span>"+
+         "<svg data-code='"+code+"' data-m='"+m.id+"'></svg><span class='v'>"+tsValue(code, m)+"</span></div>";
+}
+function tsWire(el){
+  el.querySelectorAll("svg[data-m]").forEach(tsDraw);
+  el.querySelectorAll(".tsr[data-c]").forEach(function(r){
+    r.onclick = function(){ showComune(r.dataset.c); };
+    r.onmouseenter = function(){ try { ixmaps.highlightThemeItems(BUBBLES, "comuni::"+r.dataset.c); } catch(e){} };
+    r.onmouseleave = function(){ try { ixmaps.clearHighlight(); } catch(e){} };
+  });
+}
+function renderTS(){
+  var m = TS_CUR, last = m.last || (m.y0===2010 ? 2026 : 2023);
+  document.querySelectorAll("#ts-metrics button").forEach(function(b){ b.classList.toggle("on", b.dataset.m===m.id); });
+  var sec = m.sect ? TS_SECT.filter(function(x){ return x.f===m.lines[0].f.replace(/_pop$/,""); })[0] : null;
+  var sel = document.getElementById("ts-sect"); sel.style.display = m.sect ? "" : "none";
+  sel.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", !!sec && b.dataset.f===sec.f); });
+  document.getElementById("ts-title").textContent = (sec ? "Unità locali · "+sec.t+(m.per ? " ogni 1.000 residenti" : "") : m.t)+" "+m.y0+"-"+last;
+  document.getElementById("ts-key").innerHTML = (m.lines.length>1
+      ? m.lines.map(function(L){ return "<i style='background:"+L.c+"'></i>"+L.l; }).join("")+" · stessa scala per le due linee del comune · "
+      : "") + "dal "+m.y0+" al "+last+" · passa sulla linea per i valori anno per anno";
+  // order: biggest relative fall first, as in the rankings
+  var keys = Object.keys(SERIE.c).sort(function(a,b){
+    var sa = tsSeries(a, m.lines[0].f), sb = tsSeries(b, m.lines[0].f), la = tsLastIdx(sa), lb = tsLastIdx(sb);
+    var ca = m.u==="%" || m.sect ? sa[la]-sa[0] : sa[la]/sa[0], cb = m.u==="%" || m.sect ? sb[lb]-sb[0] : sb[lb]/sb[0];
+    return ca-cb; });
+  var el = document.getElementById("ts-rows");
+  el.innerHTML = (m.nosum ? "" : tsRow("tot", m, "11 comuni", "tot")) +
+    keys.map(function(k){ return tsRow(k, m, D[k].name); }).join("");
+  tsWire(el);
+  document.getElementById("ts-note").innerHTML =
+    (m.id==="pop" ? "Il 2026 è una stima ISTAT; dal 2019 i dati recepiscono il censimento permanente (salto visibile tra 2020 e 2021). " : "") +
+    (m.id==="str" || m.id==="ue" || m.id==="pstr" ? "Il calo tra 2020 e 2021 è in parte dovuto alla revisione censuaria. Dati per cittadinanza fino al 2025; il 2026 (stima) solo come totale. " : "") +
+    (sec ? "«"+sec.t+"»: "+sec.d+". Settori secondo la classificazione ISTAT dei distretti industriali 2011; insieme danno il totale delle unità locali. Con numeri piccoli guarda la differenza assoluta, non la percentuale. " : "") +
+    (m.id==="imp" || m.id==="ul" ? "Imprese = sede legale nel comune; unità locali = sedi operative (stabilimenti, negozi, uffici, cantieri). " : "") +
+    (m.id==="ulpop" || m.per ? "Unità locali dell'anno divise per i residenti al 1° gennaio dello stesso anno, per 1.000. Sale anche quando calano i residenti a parità di unità locali; il salto dei residenti tra 2020 e 2021 (revisione censuaria) si riflette nel rapporto. " : "") +
+    (m.id==="fdip" ? "Quota di lavoratori stranieri tra i dipendenti delle unità locali del comune (dove lavorano, non dove risiedono). Nessun totale: le quote non si sommano. " : "") +
+    "Ordine: dal calo più forte alla crescita più forte. Clic su una riga per la scheda del comune." +
+    (m.lines.length===1 ? " Sulla mappa: l'andamento di ogni comune (variazione dal primo anno, stessa scala)."
+      : m.map ? " Sulla mappa: «"+IND.filter(function(i){ return i.k===m.map; })[0].t+"»." : "");
+}
+(function(){
+  var tip = document.createElement("div"); tip.id = "sptip"; document.body.appendChild(tip);
+  var el = document.getElementById("ts-metrics");
+  el.innerHTML = TSM.map(function(m){ return "<button data-m='"+m.id+"'>"+m.t+"</button>"; }).join("");
+  el.querySelectorAll("button").forEach(function(b){ b.onclick = function(){
+    TS_CUR = TSM.filter(function(m){ return m.id===b.dataset.m; })[0];
+    renderTS(); if (TS_CUR.map) setIndicator(TS_CUR.map); tsMap(); }; });
+  var se = document.getElementById("ts-sect");
+  se.innerHTML = TS_SECT.map(function(x){ return "<button data-f='"+x.f+"' title='"+x.d+"'>"+x.t+"</button>"; }).join("");
+  se.querySelectorAll("button").forEach(function(b){ b.onclick = function(){
+    var m = TS_CUR.sect ? TS_CUR : TSM.filter(function(x){ return x.sect; })[0];   // the sector metric that is open
+    m.lines = [{f:b.dataset.f+(m.per ? "_pop" : "")}]; if (!m.per) m.map = "d"+b.dataset.f; TS_CUR = m;
+    renderTS(); if (m.map) setIndicator(m.map); tsMap(); }; });
+})();
+// compact block for the comune card: one sparkline per metric
+function tsCard(code){
+  return "<h2>Serie storiche</h2>"+["pop","str","pstr","imp","ul"].map(function(id){
+    var m = TSM.filter(function(x){ return x.id===id; })[0];
+    return tsRow(code, m, m.t, "incard"); }).join("")+
+    "<div class='hint' style='margin-top:4px'>Residenti e stranieri dal 2010, imprese e unità locali dal 2014 (ISTAT).</div>";
+}
+
+function showTab(t){
+  var was = TS_ON; TS_ON = t==="ts";
+  selectComune(t==="com" ? CARD_CODE : null);   // outline the comune of the card while the card is open
+  ["ind","com","need","asc","ts"].forEach(function(x){
+    document.getElementById("p-"+x).style.display = x===t ? "" : "none";
+    document.getElementById("t-"+x).classList.toggle("on", x===t); });
+  if (t==="need" || t==="asc") firstHl(t);
+  if (t==="ts"){ renderTS(); if (TS_CUR.map && (!current || current.k!==TS_CUR.map)) setIndicator(TS_CUR.map); tsMap(); }
+  else if (was && MAPREADY && current) bubblesThenLabels(bubbleTheme(current));
+  if (t==="com") document.querySelectorAll("#card svg[data-m]").forEach(tsDraw);
+}
+
+// indicator picker
+(function(){ var html="", g=null;
+  IND.forEach(function(i){ if (i.hide) return; if (i.g!==g){ g=i.g; html+="<div class='grp'>"+g+"</div>"; }
+    html+="<button class='ind' data-k='"+i.k+"'>"+i.t+"</button>"; });
+  var el=document.getElementById("indlist"); el.innerHTML=html;
+  el.querySelectorAll(".ind").forEach(function(b){ b.onclick=function(){ setIndicator(b.dataset.k); }; });
+})();
+
+setIndicator("prof", true);
+
+</script>
+<script>
+// ---------------- Census arrows follow the fabbisogni indicator ----------------
+// The census theme of all comuni (chart_procom_all, variazione 2011-2021) switches to the census variable that
+// measures the same group as the indicator in the sidebar: children under 5 for nurseries and the 0-4 shares,
+// 75+ for old age and elderly residences, education levels, foreigners, and the % change of the residents for
+// the % population indicators. Any other indicator: the change of the residents in absolute numbers.
+var CENSUS_DEFAULT = "__procom_2011_2021_arrow_user";   // variazione della popolazione, n° totali
+var CENSUS_OF = {
+  // post-sisma (2016-2026): no census theme — the censuses 2011-2021 straddle the earthquake
+  v1626:null, d1626:null,
+  v0226:"__procom_2011_2021_arrow_user_relative",
+  vecch:"__procom_2011_2021_arrow_user_relative_piu_75", eta:"__procom_2011_2021_arrow_user_relative_piu_75",
+  p65s:"__procom_2011_2021_arrow_user_relative_piu_75", p65:"__procom_2011_2021_arrow_user_relative_piu_75",
+  rsa20:"__procom_2011_2021_arrow_user_relative_piu_75",
+  p04s:"__procom_2011_2021_arrow_user_relative_meno_5", p04:"__procom_2011_2021_arrow_user_relative_meno_5",
+  nidi100:"__procom_2011_2021_arrow_user_relative_meno_5", nidi:"__procom_2011_2021_arrow_user_relative_meno_5",
+  nido20:"__procom_2011_2021_arrow_user_relative_meno_5",
+  lowedu:"__procom_2011_2021_arrow_user_relative_educazione_media",   // al massimo la licenza media
+  terz:"__procom_2011_2021_arrow_user_relative_educazione_terzo",
+};
+// and none for the «Serie storiche» either: their indicators (group «Serie storiche (ISTAT)») and the tab itself
+var censusCur = CENSUS_DEFAULT, censusHidden = false;
+function syncCensus(k){
+  if (!MAPREADY) return;
+  var ind = IND.filter(function(i){ return i.k===k; })[0];
+  var f = TS_ON || (ind && /^Serie storiche/.test(ind.g)) ? null : k in CENSUS_OF ? CENSUS_OF[k] : CENSUS_DEFAULT, api = ixmaps.map();
+  try {
+    if (f===null){ if (!censusHidden){ api.hide("chart_procom_all"); censusHidden = true; } return; }
+    if (f!==censusCur && typeof window[f]==="function"){ censusCur = f; api.replace("chart_procom_all", window[f](), "silent"); }
+    if (censusHidden){ api.show("chart_procom_all"); censusHidden = false; }
+  } catch(e){ console.warn("census theme", e); }
+}
+var setIndicator0 = setIndicator;
+setIndicator = function(k, init){ setIndicator0(k, init); syncCensus(k); markNeed(); showInd(); };
+// the selected indicator (set by the tour, a fabbisogno, a comune card…) is brought into view in the
+// «Indicatori» list when it lies outside the sidebar's scroll; left alone when already visible
+function showInd(){
+  var side = document.getElementById("side"), b = document.querySelector("#indlist .ind.on");
+  if (!b || document.getElementById("p-ind").style.display==="none") return;
+  var r = b.getBoundingClientRect(), v = side.getBoundingClientRect();
+  if (r.top < v.top || r.bottom > v.bottom) b.scrollIntoView({ block:"center", behavior:"smooth" });
+}
+// the fabbisogno last clicked stays marked while its indicator is on the map; any other indicator clears it
+var SEL_NEED = null;
+function markNeed(){
+  if (SEL_NEED && (!current || NEED_IND[SEL_NEED]!==current.k)) SEL_NEED = null;
+  document.querySelectorAll(".needs .need[data-need]").forEach(function(el){ el.classList.toggle("sel", el.dataset.need===SEL_NEED); });
+}
+// opening «Fabbisogni» (or «Ascolto») scrolls to the selected fabbisogno, else to the first linked one
+var firstHl0 = firstHl;
+firstHl = function(sec){
+  var el = document.querySelector("#p-"+sec+" .need.sel") || document.querySelector("#p-"+sec+" .hl");
+  if (el) el.scrollIntoView({ block:"center", behavior:"smooth" }); else firstHl0(sec);
+};
+document.querySelectorAll(".needs .need[data-need]").forEach(function(el){
+  // after the page's own onclick (which sets the indicator)
+  el.addEventListener("click", function(){ SEL_NEED = el.dataset.need; markNeed();
+    el.scrollIntoView({ block:"center", behavior:"smooth" }); });
+});
+var showTab0 = showTab;
+showTab = function(t){ showTab0(t); if (current) syncCensus(current.k); };   // the «Serie storiche» tab hides it, leaving it brings it back
+</script>
+<script>
+// ---------------- 3D terrain + draped native layers ----------------
+// ixmaps (deck.gl) layers draw at sea level and do not follow the terrain, so every flat fill — the 11 comuni
+// tinted by profile and the four sets of drive-time isochrones — is a native MapLibre layer draped on the
+// terrain instead of an ixmaps FEATURE theme. Bottom → top: hillshade (same terrarium tiles as the terrain),
+// isochrone bands (hospitals, nurseries, elderly residences, Case della Comunità), the comuni, the region
+// borders; all below the first ixmaps (deck) layer, so bubbles and arrows stay on top.
+var REGIONI_URL = "https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-data@7bc0a88/by-project/sisma-2016-cratere/cratere_sisma_2016_regions.geojson";
+var DEM_TILES = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];
+var DRAPE = [];   // [{ id, src, type, paint, layout }]
+(function(){
+  DRAPE.push({ id:"drape-hillshade", src:"drape-dem", type:"hillshade",
+    paint:{ "hillshade-exaggeration":0.45, "hillshade-illumination-anchor":"map", "hillshade-shadow-color":"#5a5a5a",
+            "hillshade-highlight-color":"#ffffff", "hillshade-accent-color":"#6e6e6e" } });
+  var band = function(name, b, op){ DRAPE.push({ id:"drape-"+name, src:"drape-src-"+name, type:"fill", hidden:true,
+    paint:{ "fill-color":b.color, "fill-opacity":op, "fill-outline-color":"#ffffff" } }); };
+  ISO_BANDS.forEach(function(b){ band("isocrona-"+b.min, b, 0.4); });
+  NIDO_BANDS.forEach(function(b){ band("nido-"+b.min, b, 0.45); });
+  RSA_BANDS.forEach(function(b){ band("rsa-"+b.min, b, 0.45); });
+  CDC_BANDS.forEach(function(b){ band("cdc-"+b.min, b, 0.45); });
+  DRAPE.push({ id:"drape-comuni-fill", src:"drape-comuni", type:"fill",
+    paint:{ "fill-color":["match", ["get","prof"], "A",PROF.A.c, "B",PROF.B.c, "C",PROF.C.c, "#888888"], "fill-opacity":0.3 } });
+  DRAPE.push({ id:"drape-comuni-line", src:"drape-comuni", type:"line", paint:{ "line-color":"#ffffff", "line-width":1 } });
+  DRAPE.push({ id:"drape-regioni", src:"drape-regioni", type:"line", paint:{ "line-color":"#000000", "line-width":0.8 }, layout:{ "line-join":"round" } });
+})();
+function drapeData(name){   // the GeoJSON of a draped band, from the page's current scope
+  var m = name.match(/^(isocrona|nido|rsa|cdc)-(\d+)$/); if (!m) return null;
+  return m[1]==="isocrona" ? ISO_OSP.union[ISO_SCOPE][m[2]] : m[1]==="nido" ? ISO_NIDI.union[m[2]]
+       : m[1]==="rsa" ? ISO_RSA.union[m[2]] : ISO_CDC.union[CDC_SCOPE][m[2]];
+}
+var DRAPE_VIS = {};   // layer id -> visible (kept across style reloads)
+function drapeML(){ var api = ixmaps.map(); return api && api.getMapLibre && api.getMapLibre(); }
+function drapeArrange(ml){
+  if (!ml.getStyle()) return;
+  if (!ml.getSource("drape-dem")) ml.addSource("drape-dem", { type:"raster-dem", encoding:"terrarium", tileSize:256, maxzoom:14, tiles:DEM_TILES });
+  if (!ml.getSource("drape-comuni")) ml.addSource("drape-comuni", { type:"geojson", data:GEO });
+  if (!ml.getSource("drape-regioni")) ml.addSource("drape-regioni", { type:"geojson", data:REGIONI_URL });
+  DRAPE.forEach(function(d){ if (d.src.indexOf("drape-src-")===0 && !ml.getSource(d.src))
+    ml.addSource(d.src, { type:"geojson", data:drapeData(d.src.slice(10)) }); });
+  // below the first ixmaps layer (deck.gl draws interleaved, as custom layers) or label layer
+  var first = ml.getStyle().layers.find(function(l){ return l.type==="custom" || l.type==="symbol"; });
+  DRAPE.forEach(function(d){
+    if (!ml.getLayer(d.id)){
+      var def = { id:d.id, type:d.type, source:d.src, paint:d.paint, layout:Object.assign({}, d.layout||{}) };
+      var vis = d.id in DRAPE_VIS ? DRAPE_VIS[d.id] : !d.hidden;
+      def.layout.visibility = vis ? "visible" : "none";
+      ml.addLayer(def, first && first.id);
+    }
+    // the engine's basemap-opacity pass may set every native fill/line opacity: keep our own
+    if (d.type!=="fill" && d.type!=="line") return;
+    var prop = d.type+"-opacity", want = d.paint[prop]!=null ? d.paint[prop] : 1;
+    if (ml.getPaintProperty(d.id, prop)!==want) ml.setPaintProperty(d.id, prop, want);
+  });
+  // the crater and the selected comune (the page's own native layers) above the draped fills
+  // (only when out of place: moveLayer fires styledata, which runs this again)
+  var ids = ml.getStyle().layers.map(function(l){ return l.id; }), top = ids.indexOf("drape-regioni");
+  ["cratere-line","comune-sel-line"].forEach(function(id){
+    var i = ids.indexOf(id), f = first ? ids.indexOf(first.id) : ids.length;
+    if (i>=0 && (i<top || i>f)) try { ml.moveLayer(id, first && first.id); } catch(e){} });
+}
+function drapeSetVisible(id, on){
+  DRAPE_VIS[id] = !!on;
+  var ml = drapeML(); if (ml && ml.getLayer(id)) ml.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+}
+// the page's isoVisible / scope redraw drive the draped layers for the bands and the comune shapes
+var isoVisible0 = isoVisible;
+isoVisible = function(name, on){
+  if (name==="comuni-profilo"){ drapeSetVisible("drape-comuni-fill", on); return; }   // the white outlines stay
+  if (/^(isocrona|nido|rsa|cdc)-\d+$/.test(name)){ drapeSetVisible("drape-"+name, on); return; }
+  isoVisible0(name, on);
+};
+function drapeRefreshData(){
+  var ml = drapeML(); if (!ml) return;
+  DRAPE.forEach(function(d){ var s = d.src.indexOf("drape-src-")===0 && ml.getSource(d.src);
+    if (s) s.setData(drapeData(d.src.slice(10))); });
+}
+document.querySelectorAll('input[name="cdc-scope"], input[name="iso-scope"]').forEach(function(r){
+  r.addEventListener("change", drapeRefreshData); });
+
+(function(){
+  var DEM = "ixmaps-dem", EXAGGERATION = 1.5;
+  function addTerrain(ml){
+    if (!ml.getStyle()) return;
+    if (!ml.getSource(DEM)) ml.addSource(DEM, { type:"raster-dem", encoding:"terrarium", tileSize:256, maxzoom:14, tiles:DEM_TILES,
+      attribution:"Terrain: Mapzen terrarium (AWS Open Data)" });
+    var t = ml.getTerrain && ml.getTerrain();
+    if (!t || t.source!==DEM) ml.setTerrain({ source:DEM, exaggeration:EXAGGERATION });
+  }
+  function tooltip(ml){
+    var tip = document.createElement("div");
+    tip.style.cssText = "position:absolute;z-index:1000;pointer-events:none;display:none;background:#fff;"+
+      "padding:6px 9px;border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,.3);font:12.5px/1.35 sans-serif;max-width:280px";
+    ml.getContainer().appendChild(tip);
+    ml.on("mousemove", "drape-comuni-fill", function(e){
+      var p = e.features[0].properties;
+      tip.innerHTML = "<b>"+p.name+"</b> ("+p.prov+", "+p.reg+")<br>"+p.proflabel+"<br><span style='color:#888'>clic per la scheda</span>";
+      tip.style.left = (e.point.x+14)+"px"; tip.style.top = (e.point.y+14)+"px"; tip.style.display = "block";
+    });
+    ml.on("mouseleave", "drape-comuni-fill", function(){ tip.style.display = "none"; });
+    ml.on("click", "drape-comuni-fill", function(e){ var c = e.features[0].properties.code; if (D[c]) showComune(c); });
+  }
+  var wait = setInterval(function(){
+    var ml = drapeML(); if (!ml) return;
+    clearInterval(wait);
+    tooltip(ml);
+    var go = function(){ try { addTerrain(ml); drapeArrange(ml); } catch(e){ /* style not loaded yet */ } };
+    go(); ml.on("styledata", go); ml.on("load", go);
+  }, 200);
+})();
+
+// ---------------- Legend cards: slide out to the right and back ----------------
+// a tab on the left edge of the legend stack; the stack (built by ixmaps) slides off the map, the tab stays at the
+// right edge to bring it back
+(function(){
+  var tab = document.getElementById("leg-tab"), slid = false;
+  function stack(){ return document.querySelector("#map .ix-legend-stack"); }
+  function place(){
+    var st = stack(); if (!st || !st.offsetHeight){ tab.style.display = "none"; return; }
+    // offsetLeft/Top ignore the slide transform: the stack's resting place
+    var m = st.offsetParent.getBoundingClientRect(), w = 22;
+    tab.style.display = "block";
+    tab.style.top = (m.top + st.offsetTop + 6) + "px";
+    tab.style.left = (slid ? window.innerWidth - w : m.left + st.offsetLeft - w) + "px";
+  }
+  tab.onclick = function(){
+    var st = stack(); if (!st) return;
+    slid = !slid; st.classList.toggle("slid", slid);
+    tab.textContent = slid ? "‹" : "›"; tab.title = slid ? "Mostra la legenda" : "Nascondi la legenda";
+    place();
+  };
+  // the stack appears (and changes size) as the themes load: keep the tab on its edge
+  var watched = null, ro = window.ResizeObserver ? new ResizeObserver(function(){ if (!slid) place(); }) : null;
+  setInterval(function(){
+    var st = stack();
+    if (st && st!==watched){ watched = st; if (ro) ro.observe(st); if (slid) st.classList.add("slid"); }
+    place();
+  }, 500);
+  window.addEventListener("resize", place);
+})();
+
+// the tour card slides out the same way (a fixed card: placed from its rect once the slide has ended)
+(function(){
+  var tab = document.getElementById("tour-tab"), card = document.getElementById("tour"), slid = false, w = 22;
+  function place(){
+    if (getComputedStyle(card).top==="auto"){ tab.style.display = "none"; return; }   // phone layout: card at the bottom
+    var r = card.getBoundingClientRect();
+    tab.style.display = "block";
+    tab.style.top = (r.top + 6) + "px";
+    tab.style.left = (slid ? window.innerWidth - w : r.left - w) + "px";
+  }
+  tab.onclick = function(){
+    slid = !slid; card.classList.toggle("slid", slid);
+    tab.textContent = slid ? "‹" : "›"; tab.title = slid ? "Mostra la visita guidata" : "Nascondi la visita guidata";
+    if (slid) place();
+  };
+  card.addEventListener("transitionend", function(e){ if (e.target===card) place(); });
+  window.addEventListener("resize", place);
+  place();
+})();
+
+// ---------------- Guided tour (card top right) ----------------
+// Each step flies the camera (MapLibre zoom, tilt, rotation), shows an indicator of the sidebar and, where it
+// says so, one set of isochrones. ‹ › move by hand; ▶ plays the steps one after the other (STEP_MS each,
+// counted once the camera has arrived); any gesture on the map pauses it.
+(function(){
+  var STEP_MS = 7000, FLY_MS = 4500;
+  var A = "<b style='color:"+PROF.A.c+"'>A</b>", B = "<b style='color:"+PROF.B.c+"'>B</b>", C = "<b style='color:"+PROF.C.c+"'>C</b>";
+  var STEPS = [
+    { t:"Il cratere del sisma 2016", ind:"prof", iso:null, cam:{ center:[13.25,42.84], zoom:9.2, pitch:55, bearing:0 },
+      x:"Undici comuni dell'Appennino centrale fra Marche, Umbria, Lazio e Abruzzo, in tre profili: "+A+" fragilità demografica estrema, "+
+        B+" contrazione + transizione, "+C+" maggiore tenuta relativa. Le frecce rosse e viola su tutti i comuni: variazione 2011-2021 dai censimenti ISTAT, della stessa popolazione dell'indicatore scelto (qui i residenti)." },
+    { t:"Dopo il sisma", ind:"v1626", iso:null, cam:{ center:[13.27,42.71], zoom:10.1, pitch:60, bearing:-15 },
+      x:"Nel decennio 2016-2026 gli 11 comuni perdono il 12,7% dei residenti, contro il −1,8% del Centro Italia e il −2,0% dell'Italia. I cali più forti: Accumoli (−26,1%) e Arquata del Tronto (−22,8%)." },
+    { t:"Invecchiamento", ind:"vecch", iso:null, cam:{ center:[13.45,42.75], zoom:10.1, pitch:60, bearing:20 },
+      x:"Anziani ogni 100 giovani sotto i 15 anni: 605,8 a Valle Castellana, 544,8 ad Accumoli, 536,9 ad Arquata del Tronto, contro 207,7 in Italia. Il valore più basso è a Norcia (232,7)." },
+    { t:"Vivere soli", ind:"sole", iso:null, cam:{ center:[13.27,42.66], zoom:10.3, pitch:60, bearing:-30 },
+      x:"Famiglie di una sola persona: 59,6% ad Accumoli, 56,8% a Valle Castellana, 54,1% ad Amatrice. L'isolamento è un fabbisogno quotidiano, non solo sanitario." },
+    { t:"Nidi", ind:"nido20", iso:"nido", cam:{ center:[13.30,42.80], zoom:9.6, pitch:50, bearing:0 },
+      x:"Arquata del Tronto, Accumoli, Amatrice e Valle Castellana non hanno alcun posto nido; l'obiettivo europeo è 33 posti ogni 100 bambini. Sulla mappa: tempo di guida dal comune con nidi più vicino; le bolle: residenti entro 20 minuti." },
+    { t:"Residenze per anziani", ind:"rsa20", iso:"rsa", cam:{ center:[13.25,42.88], zoom:9.3, pitch:50, bearing:10 },
+      x:"Tempo di guida dalla RSA o residenza protetta più vicina, per anziani non autosufficienti (84 comuni con strutture in attività, verifica di novembre 2026). Le bolle: quota dei residenti entro 20 minuti." },
+    { t:"Case della Comunità", ind:"cdc20", iso:"cdc", cam:{ center:[13.25,42.90], zoom:9.3, pitch:50, bearing:-10 },
+      x:"Delle 49 Case della Comunità dentro e attorno agli 11 comuni, 25 sono aperte (novembre 2026). Sulla mappa il tempo di guida dalla più vicina già aperta; le bolle: residenti entro 20 minuti." },
+    { t:"Fibra: copertura ≠ accesso", ind:"ftthad", iso:null, cam:{ center:[13.28,42.64], zoom:10.4, pitch:60, bearing:0 },
+      x:"La fibra FTTH raggiunge solo il 41% degli indirizzi di Amatrice e il 50% di quelli di Accumoli: la rete si ferma nei centri, le frazioni restano fuori (AGCOM, settembre 2026)." },
+    { t:"Camerino, il polo universitario", ind:"terz", iso:null, cam:{ center:[13.07,43.13], zoom:10.2, pitch:55, bearing:10 },
+      x:"Il capitale umano più elevato del perimetro: 27,8% di residenti con titolo terziario a Camerino, contro l'8-11% dei comuni del profilo "+A+"." }
+  ];
+  var $ = function(id){ return document.getElementById(id); };
+  var idx = -1, playing = false, timer = 0, arrived = 0, started = false, flight = 0;
+  // the legend stays below the card, whatever the text length of the step
+  var card = $("tour"), setH = function(){ document.documentElement.style.setProperty("--tour-h", card.offsetHeight+"px"); };
+  if (window.ResizeObserver) new ResizeObserver(setH).observe(card); setH();
+  $("tour-dots").innerHTML = STEPS.map(function(s, i){ return "<i title='"+(i+1)+". "+s.t+"' data-i='"+i+"'></i>"; }).join("");
+  function render(){
+    var s = STEPS[Math.max(0, idx)];
+    $("tour-n").textContent = (Math.max(0, idx)+1)+" / "+STEPS.length;
+    $("tour-t").textContent = s.t; $("tour-x").innerHTML = s.x;
+    $("tour-play").textContent = playing ? "❚❚ Pausa" : "▶ "+(started ? "Riprendi" : "Avvia");
+    document.querySelectorAll("#tour-dots i").forEach(function(d, i){ d.classList.toggle("on", i===idx); });
+  }
+  function setIso(which){   // one set of isochrones (or none), through the sidebar's own checkboxes
+    ["iso","nido","rsa","cdc"].forEach(function(k){
+      var el = $(k+"-on"), on = k===which;
+      if (el.checked!==on){ el.checked = on; el.onchange(); }
+    });
+  }
+  function go(i){
+    var ml = drapeML(); if (!ml) return;
+    idx = (i + STEPS.length) % STEPS.length;
+    var s = STEPS[idx];
+    showTab("ind");
+    setIso(s.iso);
+    if (!current || current.k!==s.ind) setIndicator(s.ind);
+    arrived = 0; $("tour-bar").style.width = "0";
+    // the step counts from the camera's arrival: moveend of this flight, listened to before it starts (a flight
+    // that has nothing to do ends at once); a fallback in case it never comes (flight cut short, hidden tab)
+    var token = ++flight, arrive = function(){ if (token===flight && !arrived) arrived = performance.now(); };
+    ml.once("moveend", arrive);
+    setTimeout(arrive, FLY_MS + 2500);
+    ml.flyTo({ center:s.cam.center, zoom:s.cam.zoom, pitch:s.cam.pitch, bearing:s.cam.bearing, duration:FLY_MS, essential:true });
+    render();
+  }
+  function tick(){
+    if (!playing || !arrived) return;
+    var f = (performance.now()-arrived)/STEP_MS;
+    $("tour-bar").style.width = Math.min(100, f*100)+"%";
+    if (f>=1){ if (idx===STEPS.length-1){ pause(); return; } go(idx+1); }
+  }
+  function play(){
+    playing = started = true; clearInterval(timer); timer = setInterval(tick, 100);
+    if (idx<0 || (idx===STEPS.length-1 && arrived)) go(0);   // from the start (again)
+    else if (arrived) arrived = performance.now();          // this step counts again from now
+    render();
+  }
+  function pause(){ playing = false; clearInterval(timer); render(); }
+  $("tour-play").onclick = function(){ playing ? pause() : play(); };
+  $("tour-next").onclick = function(){ go(idx+1); };
+  $("tour-prev").onclick = function(){ go(idx<0 ? 0 : idx-1); };
+  $("tour-dots").onclick = function(e){ var i = e.target.dataset && e.target.dataset.i; if (i!=null) go(+i); };
+  render();
+  // a gesture on the map pauses the tour
+  var wait = setInterval(function(){
+    var ml = drapeML(); if (!ml) return;
+    clearInterval(wait);
+    ["dragstart","wheel","touchstart","rotatestart","pitchstart"].forEach(function(ev){
+      ml.on(ev, function(e){ if (e && e.originalEvent && e.originalEvent.isTrusted && playing){
+        console.info("[tour] paused by a gesture on the map:", ev); pause(); } }); });
+    // once, a few seconds after the map is there: the first step (the flight in, from above into 3D)
+    setTimeout(function(){ if (idx<0) go(0); }, 3000);
+  }, 200);
+})();
+</script>
+</body>
+</html>

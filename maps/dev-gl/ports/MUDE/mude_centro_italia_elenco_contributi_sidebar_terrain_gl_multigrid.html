@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUDE Centro Italia – elenco contributi GEDISI per tipo di intervento + statistiche, terreno 3D (ixmaps-gl)</title>
+<style>
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+  body { display: flex; font: 13px/1.35 system-ui, sans-serif; }
+  #side { width: 470px; flex: none; height: 100%; overflow-y: auto; box-sizing: border-box; padding: 14px 14px 20px;
+          background: #fff; border-right: 1px solid #ddd; color: #222; z-index: 1000; }
+  #map { flex: 1; height: 100%; min-width: 0; }
+  #side h1 { font-size: 16px; margin: 0 0 2px; }
+  #side .sub { color: #777; font-size: 12px; margin-bottom: 10px; }
+  #scope { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; background: #f3f3f3; margin-bottom: 10px; min-height: 20px; }
+  #scope.hover { background: #fff4d6; } #scope.locked { background: #dfeeff; }
+  #scope b { font-size: 15px; } #scope .tag { font-size: 11px; color: #666; }
+  #scope button { margin-left: auto; border: 1px solid #99b; background: #fff; border-radius: 4px; cursor: pointer; padding: 2px 8px; }
+  table.st { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  table.st th { text-align: right; font-weight: 600; font-size: 11px; color: #777; padding: 3px 4px; border-bottom: 1px solid #ccc; }
+  table.st th:first-child, table.st td:first-child { text-align: left; }
+  table.st td { text-align: right; padding: 4px 4px; border-bottom: 1px solid #eee; white-space: nowrap; }
+  table.st td.cat { white-space: normal; }
+  table.st .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  table.st tr.tot td { font-weight: 700; border-top: 2px solid #999; border-bottom: none; }
+  table.st tr.zero td { color: #bbb; }
+  .nbar { display: block; height: 3px; background: #ddd; margin-top: 2px; } .nbar i { display: block; height: 3px; background: #555; }
+  #side .hint { color: #888; font-size: 11px; margin-top: 12px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+</head>
+<body>
+<div id="side"></div>
+<div id="map"></div>
+<script>
+// ixmaps-gl multigrid ("torri") map of the GEDISI "Elenco Contributi" (Commissario sisma 2016):
+// 13.913 contributi/lotti, scraped 2026-12-04 from https://gedisi.sisma2016.gov.it/s/elenco-contributi
+// (public Aura search, one request per comune). Comune name -> ISTAT code via the geometry below;
+// intervention type + livello operativo parsed from the "Oggetto" text. Same theme grammar as the
+// pratiche_2025 sibling: CHART|SYMBOL|CATEGORICAL|MULTIGRID, one square per contributo.
+// Geometry: ISTAT municipalities, pinned to 2024-compatible commit (see create-ixmap skill).
+var GEO_URL = "https://raw.githubusercontent.com/gjrichter/geo/0153a0e14da5dae877b8c94d6deb11f210d4660a/italy/boundaries/italy_istat_municipalities_4326_500m.topojson";
+
+var MAP_MODE = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? "pan" : "info";
+
+var myMap = ixmaps.Map("map", {
+        mapType: "VT_TONER_LITE",
+        mode:    MAP_MODE,
+        legend:  "open",
+        tools:   true
+    })
+    .view({ center: { lat: 43.0, lng: 13.3 }, zoom: 9 })
+    .options({
+        freezeOnPan:     true,
+        objectscaling:   "dynamic",
+        normalSizeScale: "100000",
+        basemapopacity:  1,
+        flushChartDraw:  1000000,
+        flushPaintShape: 1000000
+    });
+
+// 1. FEATURE base: comuni of Umbria, Marche, Lazio, Abruzzo (reg 10..13) — geometry + id for the join
+myMap.layer("comuni")
+    .data({ url: GEO_URL, type: "topojson" })
+    .binding({ geo: "geometry", id: "com_istat_code_num", title: "name" })
+    .filter("WHERE reg_istat_code_num >= 10 AND reg_istat_code_num <= 13")
+    .type("FEATURE")
+    .style({ colorscheme: ["#ffffff"], fillopacity: 0.1, linecolor: "#999999", linewidth: 0.3, showdata: "true" })
+    .meta({ name: "comuni-base" })
+    .define();
+
+// 2. waffle ("torri") theme: one square per contributo, coloured by type of intervention
+myMap.layer("comuni")
+    .data({ url: "mude_elenco_contributi_sisma2016.csv", type: "csv" })
+    .binding({ lookup: "Comune", value: "intervento", title: "nome" })
+    .type("CHART|SYMBOL|CATEGORICAL|MULTIGRID|BOX|TITLE|DTEXT|VALUEBACKGROUND|COUNT|SIZEP4")
+    .style({
+        colorscheme: ["#DB1C29","#2E75B6","#2CA02C","#C9A100","#999999"],
+        values: ["Demolizione e ricostruzione","Miglioramento sismico","Rafforzamento locale","Adeguamento sismico","Altro (demolizioni, messa in sicurezza, beni mobili)"],
+        label:  ["Demolizione e ricostruzione","Miglioramento sismico","Rafforzamento locale","Adeguamento sismico","Altro (demolizioni, messa in sicurezza, beni mobili)"],
+        symbols: ["square"],
+        fillopacity: "1",
+        shadow: "false",
+        legendunits: "   contributi",
+        normalsizevalue: "1000000",
+        scale: "0.2",
+        bordercolor: "black",
+        borderwidth: "1",
+        boxopacity: "0.8",
+        boxmargin: "10",
+        titleupper: "1:80000",
+        titlefield: "nome",
+        valuescale: "1",
+        valuedecimals: "0",
+        showdata: "true"
+    })
+    .meta({
+        name: "mude-elenco-contributi",
+        tooltip: "<div style='font:13px/1.35 system-ui,sans-serif;min-width:220px'>" +
+                 "<div style='font-size:15px;font-weight:600;margin-bottom:2px'>{{nome}}</div>" +
+                 "<div style='color:#666;margin-bottom:6px'><b style='color:#222'>{{intervento}}</b></div>" +
+                 "<table style='border-collapse:collapse;width:100%'>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>livello operativo</td><td style='text-align:right'>{{livello}}</td></tr>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>importo lotto</td><td style='text-align:right'><b>&euro; {{importo_lotto}}</b></td></tr>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>pubblicato</td><td style='text-align:right'>{{raw.anno}}</td></tr>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>ufficio</td><td style='text-align:right'>{{regione}}</td></tr>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>CUP</td><td style='text-align:right'>{{cup}}</td></tr>" +
+                 "</table></div>",
+        snippet: "contributi per la ricostruzione privata, elenco GEDISI (dic 2026)",
+        description: "Dati: GEDISI &ndash; Gestione Digitale Sisma Centro Italia, Commissario straordinario ricostruzione sisma 2016 (elenco contributi pubblicati, 13.913 lotti). Tipo di intervento ricavato dall'oggetto del lotto."
+    })
+    .title("Contributi ricostruzione sisma 2016")
+    .define();
+
+// ---------------------------------------------------------------------------
+// Sidebar statistics. Data is read once from the same CSV the theme uses (stats are computed in JS,
+// not from ixmaps internals, so they always cover the FULL dataset / the chosen comune).
+//   hover a tower  -> the sidebar recalculates for that comune (read from the map tooltip)
+//   click a tower  -> the comune becomes a filter: map theme + sidebar stay on it until removed
+var THEME = "mude-elenco-contributi";
+var CATS = [["Demolizione e ricostruzione","#DB1C29","Demolizione e ricostruzione"],
+            ["Miglioramento sismico","#2E75B6","Miglioramento sismico"],
+            ["Rafforzamento locale","#2CA02C","Rafforzamento locale"],
+            ["Adeguamento sismico","#C9A100","Adeguamento sismico"],
+            ["Altro (demolizioni, messa in sicurezza, beni mobili)","#999999","Altro (demolizioni, messa in sicurezza, beni mobili)"]];
+var ROWS = [], lockedComune = null, hoverComune = null;
+
+function parseCSV(t) {
+    var out = [], row = [], f = "", q = false;
+    for (var i = 0; i < t.length; i++) {
+        var c = t[i];
+        if (q) { if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+        else if (c === '"') q = true;
+        else if (c === ",") { row.push(f); f = ""; }
+        else if (c === "\n") { row.push(f); out.push(row); row = []; f = ""; }
+        else if (c !== "\r") f += c;
+    }
+    if (f !== "" || row.length) { row.push(f); out.push(row); }
+    return out;
+}
+var NF = new Intl.NumberFormat("it-IT");
+function eur(v) {                       // compact euro: 105 k · 1,2 M · 10,4 mld
+    if (v >= 1e9) return (v/1e9).toLocaleString("it-IT",{maximumFractionDigits:2}) + " mld";
+    if (v >= 1e6) return (v/1e6).toLocaleString("it-IT",{maximumFractionDigits:2}) + " M";
+    if (v >= 1e3) return (v/1e3).toLocaleString("it-IT",{maximumFractionDigits:0}) + " k";
+    return NF.format(Math.round(v));
+}
+function exact(v) { return "€ " + NF.format(Math.round(v)); }
+
+function stats(comune) {
+    var acc = {}; CATS.forEach(function (c) { acc[c[0]] = { n: 0, min: Infinity, max: -Infinity, sum: 0 }; });
+    var tot = { n: 0, min: Infinity, max: -Infinity, sum: 0 };
+    ROWS.forEach(function (r) {
+        if (comune && r.nome !== comune) return;
+        [acc[r.cat] || acc["n/d"], tot].forEach(function (a) {
+            a.n++; a.sum += r.imp; if (r.imp < a.min) a.min = r.imp; if (r.imp > a.max) a.max = r.imp;
+        });
+    });
+    return { acc: acc, tot: tot };
+}
+function cell(a, k) { return a.n ? '<td title="' + exact(k === "mean" ? a.sum/a.n : a[k]) + '">' + eur(k === "mean" ? a.sum/a.n : a[k]) + "</td>" : "<td>–</td>"; }
+
+function render() {
+    var comune = hoverComune || lockedComune, s = stats(comune), maxN = 1;
+    CATS.forEach(function (c) { maxN = Math.max(maxN, s.acc[c[0]].n); });
+    var scope = hoverComune
+        ? '<b>' + hoverComune + '</b><span class="tag">anteprima (hover)' + (lockedComune && lockedComune !== hoverComune ? "" : "") + '</span>'
+        : lockedComune
+            ? '<b>' + lockedComune + '</b><span class="tag">filtro attivo sulla mappa</span><button id="unlock">✕ rimuovi filtro</button>'
+            : '<b>Tutti i comuni</b><span class="tag">passa sul grafico per un comune, clicca per filtrare</span>';
+    var h = '<h1>Contributi sisma 2016</h1><div class="sub">statistiche per tipo di intervento · importo lotto (€) · ordinate per n° di interventi</div>' +
+            '<div id="scope" class="' + (hoverComune ? "hover" : lockedComune ? "locked" : "") + '">' + scope + "</div>" +
+            '<table class="st"><tr><th>intervento</th><th>N°</th><th>min</th><th>max</th><th>media</th><th>somma</th></tr>';
+    CATS.slice().sort(function (x, y) { return s.acc[y[0]].n - s.acc[x[0]].n; })   // most lots first
+        .forEach(function (c) {
+        var a = s.acc[c[0]];
+        h += '<tr class="' + (a.n ? "" : "zero") + '"><td class="cat"><span class="sw" style="background:' + c[1] + '"></span>' + c[2] +
+             '<span class="nbar"><i style="width:' + Math.round(100 * a.n / maxN) + '%;background:' + c[1] + '"></i></span></td><td>' + NF.format(a.n) + "</td>" +
+             cell(a, "min") + cell(a, "max") + cell(a, "mean") + cell(a, "sum") + "</tr>";
+    });
+    h += '<tr class="tot"><td>Totale</td><td>' + NF.format(s.tot.n) + "</td>" + cell(s.tot, "min") + cell(s.tot, "max") + cell(s.tot, "mean") + cell(s.tot, "sum") + "</tr></table>" +
+         '<div class="hint">k = migliaia di €, M = milioni, mld = miliardi (valore esatto al passaggio del mouse sulla cella). Fonte: GEDISI.</div>';
+    document.getElementById("side").innerHTML = h;
+    var u = document.getElementById("unlock"); if (u) u.onclick = unlock;
+}
+
+function applyFilter() {
+    var f = lockedComune ? 'filter:WHERE nome == "' + lockedComune + '"' : 'filter:WHERE intervento <> "-"';
+    try { ixmaps.changeThemeStyle(THEME, f, "set"); } catch (e) { console.warn("filter failed", e); }
+}
+function lock(name) { lockedComune = name; applyFilter(); render(); }
+function unlock() { lockedComune = null; hoverComune = null; applyFilter(); render(); }
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && lockedComune) unlock(); });
+
+fetch("mude_elenco_contributi_sisma2016.csv").then(function (r) { return r.text(); }).then(function (t) {
+    var p = parseCSV(t), h = p[0], iN = h.indexOf("nome"), iL = h.indexOf("intervento"), iI = h.indexOf("importo_lotto");
+    for (var i = 1; i < p.length; i++) if (p[i].length > iI) ROWS.push({ nome: p[i][iN], cat: p[i][iL], imp: +p[i][iI] || 0 });
+    render();
+});
+
+// tooltip -> comune. The gl engine renders the tooltip as <div class="deck-tooltip"> inside #map;
+// its first bold line is {{nome}}. Observe it instead of hooking engine internals.
+(function watchTooltip() {
+    var mapDiv = document.getElementById("map");
+    function read() {
+        var tt = mapDiv.querySelector(".deck-tooltip"), name = null;
+        if (tt && getComputedStyle(tt).display !== "none") {
+            var m = (tt.innerText || "").trim().split("\n")[0].trim();   // first line = {{nome}}
+            name = m || null;
+        }
+        if (name !== hoverComune) { hoverComune = name; render(); }
+    }
+    new MutationObserver(read).observe(mapDiv, { childList: true, subtree: true, attributes: true, characterData: true });
+    // click on a tower (not a drag) -> lock the hovered comune as filter
+    var dx = 0, dy = 0;
+    mapDiv.addEventListener("mousedown", function (e) { dx = e.clientX; dy = e.clientY; }, true);
+    mapDiv.addEventListener("click", function (e) {
+        if (Math.abs(e.clientX - dx) + Math.abs(e.clientY - dy) > 5) return;
+        if (hoverComune && hoverComune !== lockedComune) lock(hoverComune);
+    }, true);
+})();
+
+// ---------------------------------------------------------------------------
+// 3D terrain + hillshade (same DEM recipe as ports/PAI_terrain.html): terrarium tiles (AWS Open Data) as
+// MapLibre terrain, exaggeration 1.5, hillshade below the ixmaps layers. The chart symbols stand on the terrain.
+var DEM_TILES = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];
+var TERRAIN_SRC = "mude-terrain-dem", HILLSHADE_SRC = "mude-hillshade-dem", EXAGGERATION = 1.5;
+function terrainSetup(ml) {
+    if (!ml.getStyle()) return;
+    if (!ml.getSource(HILLSHADE_SRC)) ml.addSource(HILLSHADE_SRC, { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14, tiles: DEM_TILES });
+    if (!ml.getSource(TERRAIN_SRC)) ml.addSource(TERRAIN_SRC, { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14, tiles: DEM_TILES,
+        attribution: "Terrain: Mapzen terrarium (AWS Open Data)" });
+    var t = ml.getTerrain && ml.getTerrain();
+    if (!t || t.source !== TERRAIN_SRC) ml.setTerrain({ source: TERRAIN_SRC, exaggeration: EXAGGERATION });
+    if (!ml.getLayer("mude-hillshade")) {
+        var first = ml.getStyle().layers.find(function (l) { return l.type === "custom" || l.type === "symbol"; });
+        ml.addLayer({ id: "mude-hillshade", type: "hillshade", source: HILLSHADE_SRC,
+            paint: { "hillshade-exaggeration": 0.45, "hillshade-illumination-anchor": "map",
+                     "hillshade-shadow-color": "#5a5a5a", "hillshade-highlight-color": "#ffffff", "hillshade-accent-color": "#6e6e6e" } },
+            first && first.id);
+    }
+}
+var _cameraSet = false;
+var _wait = setInterval(function () {
+    var api = ixmaps.map(), ml = api && api.getMapLibre && api.getMapLibre();
+    if (!ml) return;
+    clearInterval(_wait);
+    var go = function () { try { terrainSetup(ml); } catch (e) { /* style not loaded yet */ } };
+    go(); ml.on("styledata", go); ml.on("load", go);
+    if (!_cameraSet) { _cameraSet = true; ml.jumpTo({ pitch: 55, bearing: -15 }); }
+}, 200);
+
+myMap.then(function () {
+    if (MAP_MODE === "info") { try { ixmaps.setMapTool("info"); } catch (e) {} }
+});
+</script>
+</body>
+</html>

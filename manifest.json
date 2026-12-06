@@ -1,0 +1,511 @@
+[
+ {
+  "file": "maps/ixmaps-gl/ports/camera_path/cratere_2023.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/ports/camera_path/cratere_2023.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/ixmaps-gl__ports__camera_path__cratere_2023.jpg",
+  "title": "Data Viz Italia - Censimenti 2011-2023 - cratere sisma 2016",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/ixmaps-gl/ports/camera_path/cratere_fabbisogni_3d.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/ports/camera_path/cratere_fabbisogni_3d.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/ixmaps-gl__ports__camera_path__cratere_fabbisogni_3d.jpg",
+  "title": "Fragilità e fabbisogni – 11 comuni dell'Appennino centrale, terreno 3D",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/ixmaps-gl/ports/camera_path/cratere_fabbisogni_3d_liberty.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/ports/camera_path/cratere_fabbisogni_3d_liberty.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/ixmaps-gl__ports__camera_path__cratere_fabbisogni_3d_liberty.jpg",
+  "title": "Fragilità e fabbisogni – 11 comuni dell'Appennino centrale, terreno 3D (Liberty)",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/ixmaps-gl/ports/camera_path/cratere_fabbisogni_3d_liberty_bw.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/ports/camera_path/cratere_fabbisogni_3d_liberty_bw.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/ixmaps-gl__ports__camera_path__cratere_fabbisogni_3d_liberty_bw.jpg",
+  "title": "Fragilità e fabbisogni – 11 comuni dell'Appennino centrale, terreno 3D (Liberty, B/N)",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/sisma-2016-ricostruzione/demografia-censimenti/cratere/cratere_sisma_2016_map.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/sisma-2016-ricostruzione/demografia-censimenti/cratere/cratere_sisma_2016_map.html",
+  "engine": "flat",
+  "rewritten": false,
+  "shot": "screenshots/sisma-2016-ricostruzione__demografia-censimenti__cratere__cratere_sisma_2016_map.jpg",
+  "title": "Cratere sisma 2016",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/ixmaps-gl/ports/camera_path/cratere_temi.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/ports/camera_path/cratere_temi.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/ixmaps-gl__ports__camera_path__cratere_temi.jpg",
+  "title": "Data Viz Italia - Censimenti 2011-2021 - cratere sisma 2016, temi",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/ixmaps-gl/ports/camera_path/cratere_temi_2023.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/ports/camera_path/cratere_temi_2023.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/ixmaps-gl__ports__camera_path__cratere_temi_2023.jpg",
+  "title": "Data Viz Italia - Censimenti 2011-2023 - cratere sisma 2016, temi",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/ixmaps-gl/ports/camera_path/cratere_temi_3d.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/ports/camera_path/cratere_temi_3d.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/ixmaps-gl__ports__camera_path__cratere_temi_3d.jpg",
+  "title": "Data Viz Italia - Censimenti 2011-2021 - cratere sisma 2016, temi, terreno 3D",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/dev-gl/ports/crismat/crismat_fabbisogni_map.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/crismat/crismat_fabbisogni_map.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__crismat__crismat_fabbisogni_map.jpg",
+  "title": "Fragilità e fabbisogni – 11 comuni dell'Appennino centrale",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/dev-gl/ports/crismat/crismat_fabbisogni_map_flat.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/crismat/crismat_fabbisogni_map_flat.html",
+  "engine": "flat",
+  "rewritten": false,
+  "shot": "screenshots/dev-gl__ports__crismat__crismat_fabbisogni_map_flat.jpg",
+  "title": "Fragilità e fabbisogni – 11 comuni dell'Appennino centrale",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/crismat/crismat_pop_2002_2016_2026_bars.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/crismat/crismat_pop_2002_2016_2026_bars.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__crismat__crismat_pop_2002_2016_2026_bars.jpg",
+  "title": "Residenti 2002, 2016 e 2026 · 11 comuni dell'Appennino centrale",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/crismat/crismat_pop_2016_2026_coast_bars.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/crismat/crismat_pop_2016_2026_coast_bars.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__crismat__crismat_pop_2016_2026_coast_bars.jpg",
+  "title": "Residenti 2016 e 2026 · 11 comuni dell'Appennino centrale",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/ixmaps-gl/ports/camera_path/index.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/ports/camera_path/index.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/ixmaps-gl__ports__camera_path__index.jpg",
+  "title": "Data Viz Italia - Censimenti 2011-2021 - cratere sisma 2016",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/dev-gl/stage/censimenti/index_embed_italia_censimenti_compare_procom.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/stage/censimenti/index_embed_italia_censimenti_compare_procom.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__stage__censimenti__index_embed_italia_censimenti_compare_procom.jpg",
+  "title": "Data Viz Italia - Censimenti 2011-2021",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/dev-gl/examples/censimenti/index_embed_italia_censimenti_compare_procom_cratere.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/examples/censimenti/index_embed_italia_censimenti_compare_procom_cratere.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__examples__censimenti__index_embed_italia_censimenti_compare_procom_cratere.jpg",
+  "title": "Data Viz Italia - Censimenti 2011-2021 - cratere sisma 2016",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/dev-gl/examples/censimenti/index_embed_italia_censimenti_compare_procom_cratere_temi.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/examples/censimenti/index_embed_italia_censimenti_compare_procom_cratere_temi.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__examples__censimenti__index_embed_italia_censimenti_compare_procom_cratere_temi.jpg",
+  "title": "Data Viz Italia - Censimenti 2011-2021 - cratere sisma 2016, temi",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/sisma-2016-ricostruzione/ricostruzione-privata-pubblica/mappa_ricostruzione_privata.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/sisma-2016-ricostruzione/ricostruzione-privata-pubblica/mappa_ricostruzione_privata.html",
+  "engine": "flat",
+  "rewritten": false,
+  "shot": "screenshots/sisma-2016-ricostruzione__ricostruzione-privata-pubblica__mappa_ricostruzione_privata.jpg",
+  "title": "Ricostruzione privata sisma 2016",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/sisma-2016-ricostruzione/ricostruzione-privata-pubblica/mappa_ricostruzione_privata_pie_gl.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/sisma-2016-ricostruzione/ricostruzione-privata-pubblica/mappa_ricostruzione_privata_pie_gl.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/sisma-2016-ricostruzione__ricostruzione-privata-pubblica__mappa_ricostruzione_privata_pie_gl.jpg",
+  "title": "Ricostruzione privata sisma 2016, stato pratiche",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_contributi_gl.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_contributi_gl.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_contributi_gl.jpg",
+  "title": "MUDE Centro Italia – contributi (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_contributi_gl_3d.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_contributi_gl_3d.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_contributi_gl_3d.jpg",
+  "title": "MUDE Centro Italia – contributi in 3D (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_edificio_contributi_gl.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_edificio_contributi_gl.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_edificio_contributi_gl.jpg",
+  "title": "MUDE Centro Italia – contributi per tipo di edificio (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_edificio_gl_multigrid.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_edificio_gl_multigrid.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_edificio_gl_multigrid.jpg",
+  "title": "MUDE Centro Italia – progetti per tipo di edificio (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_edificio_importo_gl_multigrid.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_edificio_importo_gl_multigrid.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_edificio_importo_gl_multigrid.jpg",
+  "title": "MUDE Centro Italia – progetti per tipo di edificio, quadrati per importo (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_elenco_contributi_gl_multigrid.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_elenco_contributi_gl_multigrid.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_elenco_contributi_gl_multigrid.jpg",
+  "title": "MUDE Centro Italia – elenco contributi GEDISI (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_elenco_contributi_livello_gl_multigrid.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_elenco_contributi_livello_gl_multigrid.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_elenco_contributi_livello_gl_multigrid.jpg",
+  "title": "MUDE Centro Italia – elenco contributi GEDISI per livello operativo (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_elenco_contributi_livello_sidebar_gl_multigrid.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_elenco_contributi_livello_sidebar_gl_multigrid.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_elenco_contributi_livello_sidebar_gl_multigrid.jpg",
+  "title": "MUDE Centro Italia – elenco contributi GEDISI per livello operativo + statistiche (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_elenco_contributi_sidebar_gl_multigrid.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_elenco_contributi_sidebar_gl_multigrid.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_elenco_contributi_sidebar_gl_multigrid.jpg",
+  "title": "MUDE Centro Italia – elenco contributi GEDISI per tipo di intervento + statistiche (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_elenco_contributi_sidebar_terrain_gl_multigrid.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_elenco_contributi_sidebar_terrain_gl_multigrid.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_elenco_contributi_sidebar_terrain_gl_multigrid.jpg",
+  "title": "MUDE Centro Italia – elenco contributi GEDISI per tipo di intervento + statistiche, terreno 3D (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_pratiche_2025_gl_multigrid.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_pratiche_2025_gl_multigrid.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_pratiche_2025_gl_multigrid.jpg",
+  "title": "MUDE Centro Italia – pratiche 2025 (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/sisma-2016-ricostruzione/ricostruzione-privata-pubblica/mude/mude_centro_italia_progetti_flat.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/sisma-2016-ricostruzione/ricostruzione-privata-pubblica/mude/mude_centro_italia_progetti_flat.html",
+  "engine": "flat",
+  "rewritten": false,
+  "shot": "screenshots/sisma-2016-ricostruzione__ricostruzione-privata-pubblica__mude__mude_centro_italia_progetti_flat.jpg",
+  "title": "MUDE Centro Italia – progetti (ixmaps-flat)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_progetti_gl.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_progetti_gl.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_progetti_gl.jpg",
+  "title": "MUDE Centro Italia – progetti (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/ports/MUDE/mude_centro_italia_progetti_gl_multigrid.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/ports/MUDE/mude_centro_italia_progetti_gl_multigrid.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_progetti_gl_multigrid.jpg",
+  "title": "MUDE Centro Italia – progetti (ixmaps-gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/sisma-2016-ricostruzione/servizi-isocrone/nextappennino/nextappennino_mappa_cratere.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/sisma-2016-ricostruzione/servizi-isocrone/nextappennino/nextappennino_mappa_cratere.html",
+  "engine": "flat",
+  "rewritten": false,
+  "shot": "screenshots/sisma-2016-ricostruzione__servizi-isocrone__nextappennino__nextappennino_mappa_cratere.jpg",
+  "title": "NextAppennino – interventi e stato di attuazione",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/ixmaps-gl/ports/borghi_e_territori_in_rete/nextappennino/nextappennino_mappa_crismat.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/ports/borghi_e_territori_in_rete/nextappennino/nextappennino_mappa_crismat.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/ixmaps-gl__ports__borghi_e_territori_in_rete__nextappennino__nextappennino_mappa_crismat.jpg",
+  "title": "NextAppennino – interventi e stato di attuazione",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/sisma-2016-ricostruzione/servizi-isocrone/nextappennino/nextappennino_mappa_gl.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/sisma-2016-ricostruzione/servizi-isocrone/nextappennino/nextappennino_mappa_gl.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/sisma-2016-ricostruzione__servizi-isocrone__nextappennino__nextappennino_mappa_gl.jpg",
+  "title": "NextAppennino – mappa e progetti (gl)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/sisma-2016-ricostruzione/servizi-isocrone/nextappennino/nextappennino_mappa_sidebar.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/sisma-2016-ricostruzione/servizi-isocrone/nextappennino/nextappennino_mappa_sidebar.html",
+  "engine": "flat",
+  "rewritten": false,
+  "shot": "screenshots/sisma-2016-ricostruzione__servizi-isocrone__nextappennino__nextappennino_mappa_sidebar.jpg",
+  "title": "NextAppennino – mappa e progetti",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/stage/censimenti_sisma_2016/runts_salaria.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/stage/censimenti_sisma_2016/runts_salaria.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/dev-gl__stage__censimenti_sisma_2016__runts_salaria.jpg",
+  "title": "RUNTS lungo la Salaria",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/debug/sisma10-map-gl.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/debug/sisma10-map-gl.html",
+  "engine": "gl",
+  "rewritten": true,
+  "shot": "screenshots/dev-gl__debug__sisma10-map-gl.jpg",
+  "title": "SISMA10 – Il cratere dieci anni dopo",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/work/sisma10-map.html",
+  "src": "/Users/gjrichter/Work/Claude Code/sisma10-map.html",
+  "engine": "flat",
+  "rewritten": false,
+  "shot": "screenshots/work__sisma10-map.jpg",
+  "title": "SISMA10 – Il cratere dieci anni dopo",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/stage/censimenti_sisma_2016/sisma_2016_isochrone_ospedali.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/stage/censimenti_sisma_2016/sisma_2016_isochrone_ospedali.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/dev-gl__stage__censimenti_sisma_2016__sisma_2016_isochrone_ospedali.jpg",
+  "title": "Sisma 2016 - Isocrone degli ospedali nel cratere",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/dev-gl/stage/censimenti_sisma_2016/sisma_2016_italia_censimenti_compare_procom.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/stage/censimenti_sisma_2016/sisma_2016_italia_censimenti_compare_procom.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/dev-gl__stage__censimenti_sisma_2016__sisma_2016_italia_censimenti_compare_procom.jpg",
+  "title": "Data Viz Italia - Censimenti 2011-2021",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/dev-gl/stage/censimenti_sisma_2016/sisma_2016_italia_censimenti_compare_procom_2023.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/stage/censimenti_sisma_2016/sisma_2016_italia_censimenti_compare_procom_2023.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/dev-gl__stage__censimenti_sisma_2016__sisma_2016_italia_censimenti_compare_procom_2023.jpg",
+  "title": "Data Viz Italia - Censimenti 2021-2023",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/ixmaps-gl/stage/censimenti_sisma_2016/sisma_2016_italia_popolazione_2002_2026.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/stage/censimenti_sisma_2016/sisma_2016_italia_popolazione_2002_2026.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/ixmaps-gl__stage__censimenti_sisma_2016__sisma_2016_italia_popolazione_2002_2026.jpg",
+  "title": "Data Viz Italia - Popolazione 2002-2026",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/ixmaps-gl/stage/censimenti_sisma_2016/sisma_2016_italia_popolazione_2002_2026_curve_liberty_bw.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/stage/censimenti_sisma_2016/sisma_2016_italia_popolazione_2002_2026_curve_liberty_bw.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/ixmaps-gl__stage__censimenti_sisma_2016__sisma_2016_italia_popolazione_2002_2026_curve_liberty_bw.jpg",
+  "title": "Data Viz Italia - Curve 2002-2026 rispetto al 2002 (Liberty, B/N)",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/ixmaps-gl/stage/censimenti_sisma_2016/sisma_2016_italia_popolazione_2002_2026_residenti.html",
+  "src": "/Users/gjrichter/Repositories/GitHub/ixmaps-gl/stage/censimenti_sisma_2016/sisma_2016_italia_popolazione_2002_2026_residenti.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/ixmaps-gl__stage__censimenti_sisma_2016__sisma_2016_italia_popolazione_2002_2026_residenti.jpg",
+  "title": "Data Viz Italia - Residenti 2002-2026",
+  "ok": true,
+  "redo": false,
+  "errs": []
+ },
+ {
+  "file": "maps/dev-gl/stage/censimenti_sisma_2016/sisma_2016_nidi_popolazione.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/stage/censimenti_sisma_2016/sisma_2016_nidi_popolazione.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/dev-gl__stage__censimenti_sisma_2016__sisma_2016_nidi_popolazione.jpg",
+  "title": "Sisma 2016 - Nidi e popolazione 0-4 anni",
+  "ok": true,
+  "redo": true,
+  "errs": []
+ },
+ {
+  "file": "maps/dev-gl/stage/censimenti_sisma_2016/sisma_2016_official_sources.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/stage/censimenti_sisma_2016/sisma_2016_official_sources.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/dev-gl__stage__censimenti_sisma_2016__sisma_2016_official_sources.jpg",
+  "title": "Sisma 2016 - Fonti ufficiali nel cratere",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/stage/censimenti_sisma_2016/sisma_2016_rischi_comuni_sidebar.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/stage/censimenti_sisma_2016/sisma_2016_rischi_comuni_sidebar.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/dev-gl__stage__censimenti_sisma_2016__sisma_2016_rischi_comuni_sidebar.jpg",
+  "title": "Mappa dei Rischi dei Comuni Italiani (ixmaps-gl, sidebar)",
+  "ok": true,
+  "redo": false
+ },
+ {
+  "file": "maps/dev-gl/stage/censimenti_sisma_2016/sisma_2016_social_infrastructure.html",
+  "src": "/Users/gjrichter/Sites/ixmaps/dev/gl/stage/censimenti_sisma_2016/sisma_2016_social_infrastructure.html",
+  "engine": "gl",
+  "rewritten": false,
+  "shot": "screenshots/dev-gl__stage__censimenti_sisma_2016__sisma_2016_social_infrastructure.jpg",
+  "title": "Sisma 2016 - Infrastrutture sociali nel cratere",
+  "ok": true,
+  "redo": false
+ }
+]

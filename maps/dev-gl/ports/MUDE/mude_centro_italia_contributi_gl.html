@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUDE Centro Italia – contributi (ixmaps-gl)</title>
+<style>
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+  #map { width: 100%; height: 100%; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+</head>
+<body>
+<div id="map"></div>
+<script>
+// ixmaps-gl page: donut pies of the granted contributions (€) per comune, split by intervento.
+// port of the original donut project (screenshot MUDE_II):
+//   viz/MUDE/ixmaps_project_MUDE_Centro_Italia_progetti_per_intervento_contributi.json
+// Data: mude_contributi.csv = contributi_all.csv.gz (data.ixmaps.com, 13/06/2019) + columns
+//       edificio / intervento derived as in process_contributi.js (S3 file has no CORS headers).
+// Geometry: ISTAT municipalities, pinned to 2024-compatible commit (see create-ixmap skill).
+var GEO_URL = "https://raw.githubusercontent.com/gjrichter/geo/0153a0e14da5dae877b8c94d6deb11f210d4660a/italy/boundaries/italy_istat_municipalities_4326_500m.topojson";
+
+var MAP_MODE = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? "pan" : "info";
+
+var myMap = ixmaps.Map("map", {
+        mapType: "ArcGIS - Light Gray Base",
+        mode:    MAP_MODE,
+        legend:  "open",
+        tools:   true
+    })
+    .view({ center: { lat: 43.0, lng: 13.3 }, zoom: 9 })
+    .options({
+        freezeOnPan:     true,
+        objectscaling:   "dynamic",
+        normalSizeScale: "1000000",
+        basemapopacity:  1,
+        flushChartDraw:  1000000,
+        flushPaintShape: 1000000
+    });
+
+// 1. FEATURE base: comuni of Umbria, Marche, Lazio, Abruzzo (reg 10..13) — geometry + id for the join
+myMap.layer("comuni")
+    .data({ url: GEO_URL, type: "topojson" })
+    .binding({ geo: "geometry", id: "com_istat_code_num", title: "name" })
+    .filter("WHERE reg_istat_code_num >= 10 AND reg_istat_code_num <= 13")
+    .type("FEATURE")
+    .style({ colorscheme: ["#ffffff"], fillopacity: 0.1, linecolor: "#999999", linewidth: 0.3, showdata: "true" })
+    .meta({ name: "comuni-base" })
+    .define();
+
+// 2. donut pies: contributed amount (SUM of importo) per intervento, one pie per comune, sized by total
+myMap.layer("comuni")
+    .data({ url: "mude_contributi.csv", type: "csv" })
+    .binding({ lookup: "Comune", value: "intervento", title: "nome" })
+    .type("CHART|PIE|DONUT|CATEGORICAL|SIZE|VALUEBACKGROUND|BOX|TITLE|AGGREGATE|SUM")
+    .style({
+        colorscheme: ["#1F77B4","#AEC7E8","#8EC7A8","#8EC7A8","#FF7F0E","#40FF00","#DB1C29","#99DF8B","#FFFFFF"],
+        values: ["Riparazione","Rafforzamento","Adeguamento","Miglioramento","Delocalizzazione",
+                 "Ricostruzione","Demolizione","Beni mobili e scorte di attivita produttiva","altro o non pervenuto"],
+        label:  ["Riparazione","Riparazione con Rafforzamento","Riparazione con Miglioramento Sismico",
+                 "Riparazione con Adeguamento Sismico","Delocalizzazione temporanea","Ricostruzione","Demolizione",
+                 "Beni mobili e scorte di attivita produttiva","altro o non pervenuto"],
+        fillopacity: "0.7",
+        units: "€",
+        valuefield: "importo",
+        sizefield: "importo",
+        normalsizevalue: "5000000",
+        scale: "1",
+        bordercolor: "#cc0000",
+        borderwidth: "1",
+        boxopacity: "0.01",
+        titlefield: "nome",
+        valuedecimals: "0",
+        showdata: "true"
+    })
+    .meta({
+        name: "mude-contributi",
+        tooltip: "{{theme.item.chart}}{{theme.item.data}}",
+        snippet: "contributi assegnati al 13/06/2019"
+    })
+    .title("MUDE Centro Italia")
+    .define();
+
+myMap.then(function () {
+    if (MAP_MODE === "info") { try { ixmaps.setMapTool("info"); } catch (e) {} }
+});
+</script>
+</body>
+</html>

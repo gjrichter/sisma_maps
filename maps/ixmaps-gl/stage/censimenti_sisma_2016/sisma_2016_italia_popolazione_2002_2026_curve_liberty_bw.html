@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<!-- **********************************************************************
+
+ixmaps map embed html
+
+$Comment: ixmaps map template; embedded version
+$Source : index_only_map_embed.html,v $
+
+$InitialAuthor: guenter richter $
+$InitialDate: 2023/04/22 $
+$Author: guenter richter $
+$Id:index_embed_Open_Data_PNRR_Dati_Universo_REGIS_III.html 1 2023-04-22 00:00:00Z Guenter Richter $
+
+licensed under CC-BY
+$Log:index_only_map_embed.html,v $
+
+********************************************************************** -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="description" content="Curve 2002-2026, comuni italiani, dati ISTAT">
+    <meta name="author" content="guenter richter">
+
+    <title>Data Viz Italia - Curve 2002-2026 rispetto al 2002 (Liberty, B/N)</title>
+
+    <!-- Preconnect per performance -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://gjrichter.github.io">
+
+    <link rel="shortcut icon" href="https://gjrichter.github.io/ixmaps/ui/resources/images/ixmaps_logo.png">
+
+    <!-- CSS Site -->
+    <link rel="stylesheet" href="./css/site_procom.css">
+
+    <!-- page-local sidebar design: sober cards (open/close) with selection boxes.
+         site_procom.css is shared with the 2011-2021 page, so everything here is scoped to #main_sidebar -->
+    <style>
+        #main_sidebar {
+            --card-bg: #ffffff;
+            --card-line: #e6e4de;
+            --card-ink: #1f1e1c;
+            --card-muted: #77746d;
+            --card-faint: #a09d96;
+            background: none; border: none; box-shadow: none;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        #main_sidebar_content {
+            padding: 0; display: flex; flex-direction: column; gap: 10px;
+            overflow-y: auto; max-height: calc(100vh - 28px);
+        }
+        #main_sidebar_content::-webkit-scrollbar { width: 6px; }
+        #main_sidebar .card {
+            background: var(--card-bg); border: 1px solid var(--card-line); border-radius: 12px;
+            box-shadow: 0 1px 2px rgba(31, 30, 28, .04); color: var(--card-ink);
+        }
+        /* title card */
+        #main_sidebar .card-title { position: relative; padding: 16px 44px 14px 16px; }
+        #main_sidebar .card-title h1 {
+            margin: 0 0 6px; padding: 0; border: none;
+            font-size: 17px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--card-ink);
+        }
+        #main_sidebar .card-title p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--card-muted); }
+        #main_sidebar .card-title .source-link { color: var(--card-ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--card-faint); text-underline-offset: 2px; }
+        #main_sidebar .card-title .info-link { margin-top: 8px; color: var(--card-muted); font-weight: 500; }
+        #main_sidebar .card-title .info-link:hover { color: var(--card-ink); text-decoration: none; }
+        #main_sidebar .card-title .info-icon { background: var(--card-muted); }
+        #main_sidebar .card-title .sidebar-toggle { top: 10px; right: 10px; }
+        /* collapsible cards */
+        #main_sidebar details.card > summary {
+            list-style: none; display: flex; align-items: center; gap: 10px;
+            padding: 12px 16px; cursor: pointer; user-select: none;
+            font-size: 14px; font-weight: 500; color: var(--card-ink);
+        }
+        #main_sidebar details.card > summary::-webkit-details-marker { display: none; }
+        #main_sidebar details.card > summary:focus-visible { outline: 2px solid #9a9890; outline-offset: -2px; border-radius: 12px; }
+        #main_sidebar details.card > summary > span:first-child { flex: none; white-space: nowrap; }
+        #main_sidebar .card-value {
+            flex: 1 1 0; min-width: 0; margin-left: 12px; text-align: right;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            font-size: 12.5px; font-weight: 400; color: var(--card-muted);
+        }
+        #main_sidebar details.card[open] > summary .card-value { display: none; }
+        #main_sidebar .chev { flex: none; margin-left: auto; color: var(--card-faint); transition: transform .15s ease; }
+        #main_sidebar details.card[open] > summary .chev { transform: rotate(180deg); }
+        #main_sidebar .card-body { padding: 0 16px 16px; }
+        /* selection boxes */
+        #main_sidebar .field-label {
+            display: block; margin: 0 0 6px; font-size: 12px; font-weight: 500; color: var(--card-muted);
+        }
+        #main_sidebar .field-label + select, #main_sidebar select + .field-label { margin-top: 0; }
+        #main_sidebar .field + .field { margin-top: 14px; }
+        #main_sidebar select {
+            width: 100%; box-sizing: border-box; padding: 9px 34px 9px 11px;
+            font: inherit; font-size: 13.5px; line-height: 1.3; color: var(--card-ink);
+            background-color: #fff; border: 1px solid #d9d7d0; border-radius: 8px;
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%2377746d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3.5 6l4.5 4.5L12.5 6'/></svg>");
+            background-repeat: no-repeat; background-position: right 11px center;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        #main_sidebar select:hover { border-color: #bdbab2; }
+        #main_sidebar select:focus { outline: none; border-color: #8f8c84; box-shadow: 0 0 0 3px rgba(31, 30, 28, .07); }
+        #main_sidebar .field-hint { margin: 8px 0 0; font-size: 11.5px; line-height: 1.4; color: var(--card-faint); }
+        /* slider inside a card */
+        #main_sidebar .card .controls { background: none; border: none; padding: 0; margin: 14px 0 0; }
+        #main_sidebar .card .control-label { font-size: 12px; font-weight: 500; color: var(--card-muted); margin-bottom: 8px; }
+        /* comune search (js/comune_selector.js builds the input and the list) */
+        #main_sidebar .comune-select { margin: 0; }
+        #main_sidebar .comune-select-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        #main_sidebar .comune-select input {
+            padding: 9px 11px; font-size: 13.5px; color: var(--card-ink);
+            background: #fff; border: 1px solid #d9d7d0; border-radius: 8px;
+        }
+        #main_sidebar .comune-select input:hover { border-color: #bdbab2; }
+        #main_sidebar .comune-select input:focus { border-color: #8f8c84; box-shadow: 0 0 0 3px rgba(31, 30, 28, .07); }
+        #main_sidebar .comune-select ul { border: 1px solid var(--card-line); border-radius: 8px; box-shadow: 0 6px 18px rgba(31, 30, 28, .10); }
+        #main_sidebar .comune-select li.active, #main_sidebar .comune-select li[data-pro]:hover { background: #f1efe9; color: var(--card-ink); }
+        /* facet list (measures of the selected mission) */
+        #main_sidebar .facets { margin-top: 10px; max-height: 220px; overflow-y: auto; border: 1px solid var(--card-line); border-radius: 8px; }
+        #main_sidebar .facet { display: flex; gap: 8px; align-items: baseline; padding: 7px 10px; font-size: 12.5px; line-height: 1.3; cursor: pointer; border-bottom: 1px solid var(--card-line); }
+        #main_sidebar .facet:last-child { border-bottom: none; }
+        #main_sidebar .facet:hover { background: #f6f5f1; }
+        #main_sidebar .facet.active { background: #f1efe9; font-weight: 500; }
+        #main_sidebar .facet .fn { flex: 1; }
+        #main_sidebar .facet .fv { flex: none; color: var(--card-muted); font-size: 11.5px; text-align: right; white-space: nowrap; }
+        /* on/off switch */
+        #main_sidebar .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; cursor: pointer; }
+        #main_sidebar .switch {
+            appearance: none; -webkit-appearance: none; flex: none; margin: 0; cursor: pointer;
+            width: 34px; height: 20px; border-radius: 999px; background: #d9d7d0; position: relative; transition: background .15s ease;
+        }
+        #main_sidebar .switch::after {
+            content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+            background: #fff; box-shadow: 0 1px 2px rgba(31, 30, 28, .25); transition: transform .15s ease;
+        }
+        #main_sidebar .switch:checked { background: var(--card-ink); }
+        #main_sidebar .switch:checked::after { transform: translateX(14px); }
+        #main_sidebar .switch:focus-visible { outline: 2px solid #9a9890; outline-offset: 2px; }
+        /* year slider + play button (js/popolazione_serie.js) */
+        #main_sidebar .year-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+        #main_sidebar .year-row .slider { flex: 1; }
+        #main_sidebar .year-play {
+            flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #d9d7d0; background: #fff;
+            color: var(--card-ink); font-size: 12px; line-height: 1; cursor: pointer;
+        }
+        #main_sidebar .year-play:hover { border-color: #8f8c84; }
+        #main_sidebar .year-label { flex: none; min-width: 3.2em; text-align: right; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    </style>
+
+</head>
+
+
+<body>
+
+    <!-- Logo -->
+    <div class="logo">
+        <div class="logo-text">
+            Data<br>
+            <span style="padding-left: 2px;">Viz</span>
+            <em style="font-style: italic;"> i</em>
+        </div>
+    </div>
+
+    <main>
+        <div id="map_div" role="application" aria-label="Mappa interattiva: Curve 2002-2026"></div>
+
+        <div class="sidebar" id="sidebar_toggle" style="background: none; box-shadow: none; border: none;">
+            <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Apri menu">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0" />
+                </svg>
+            </button>
+        </div>
+
+        <aside class="sidebar" id="main_sidebar">
+            <div class="sidebar-content" id="main_sidebar_content">
+                <header class="card card-title">
+                    <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Chiudi menu">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M15 2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1zM0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm8.5 9.5a.5.5 0 0 1-1 0V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707z" />
+                        </svg>
+                    </button>
+                    <h1>Popolazione 2002 - 2026:<br> variazione in % rispetto al 2002</h1>
+                    <p>Popolazione residente al 1° gennaio per comune, dati ISTAT: <a href="https://esploradati.istat.it/" target="_blank" class="source-link">ricostruzione 2002-2018 e popolazione residente 2019-2026</a></p>
+                    <a href="javascript:__infoOverlay()" class="info-link" role="button" tabindex="0" aria-label="Come sono costruiti i dati">
+                        <span class="info-icon">i</span> Come sono costruiti i dati
+                    </a>
+                </header>
+
+                <details class="card" id="card-comune">
+                    <summary><span>Vai a un comune</span><svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></summary>
+                    <div class="card-body"><div class="comune-select" id="comune-select"></div></div>
+                </details>
+
+                <details class="card" id="card-foreground" open>
+                    <summary><span>Tema</span><span class="card-value" title="Variazione % rispetto al 2002 (griglia)">Variazione % rispetto al 2002 (griglia)</span><svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></summary>
+                    <div class="card-body">
+                        <p class="field-hint" style="margin-top:0">Una curva per cella della griglia: per ogni anno la differenza % della popolazione rispetto al 2002. Tutte le curve partono da zero; sopra lo zero: più residenti che nel 2002, sotto: meno.</p>
+
+                        <div class="controls">
+                            <label for="myRange1" class="control-label">Grandezza grafici</label>
+                            <input type="range" min="0.1" max="5" step="0.01" value="1" class="slider" id="myRange1" aria-label="Regola grandezza grafici">
+                        </div>
+                        <div class="controls">
+                            <label for="gridSize" class="control-label">Grandezza griglia: <span id="gridSizeValue">75</span> px</label>
+                            <input type="range" min="20" max="250" step="5" value="75" class="slider" id="gridSize" aria-label="Regola grandezza griglia">
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </aside>
+
+        <div id="info-overlay" class="info-overlay" style="display:none">
+            <div class="info-container">
+                <button class="info-close" onclick="__infoOverlay()" aria-label="Chiudi">&times;</button>
+                <h2>Popolazione residente 2002-2026</h2>
+                <p>
+                    Popolazione residente al 1° gennaio di ogni anno dal 2002 al 2026 (2026 dato
+                    provvisorio) per tutti i 7.896 comuni italiani, sui confini del 2026.
+                    Ogni curva somma i comuni di una cella della griglia (regolabile, 75 pixel di partenza) e mostra, per ogni anno, la differenza percentuale dei residenti rispetto al 2002.
+                </p>
+                <p>
+                    Per il 2002-2018 i dati vengono dalla <strong>ricostruzione intercensuaria</strong>
+                    ISTAT (RICPOPRES2011), dal 2019 dalla popolazione residente (POPRES1). I comuni
+                    nati da una fusione dopo il 2002 riportano per gli anni precedenti la somma dei
+                    comuni confluiti, secondo la tabella ISTAT delle variazioni amministrative.
+                </p>
+                <p>
+                    Tre comuni sono nati da un distacco di territorio e valgono 0 prima della loro
+                    nascita: <strong>Baranzate</strong> (dal 2004), <strong>Mappano</strong> (dal 2017)
+                    e <strong>Misiliscemi</strong> (dal 2022). Sommati con il comune d'origine il saldo
+                    è corretto; da vicino il comune d'origine mostra un calo e il nuovo comune una
+                    crescita nell'anno del distacco.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!--========================================================================= -->
+
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/jquery@3.6.3/dist/jquery.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+    <script type="text/javascript">
+        // basemap override: js/popolazione_serie.js (shared by four pages) sets mapType "CartoDB - Positron";
+        // this page swaps it for OpenFreeMap Liberty right before the map is created
+        (function () {
+            var _Map = ixmaps.Map;
+            ixmaps.Map = function (id, opts) {
+                if (opts) opts.mapType = "OpenFreeMap - Liberty";
+                return _Map.apply(this, arguments);
+            };
+        })();
+    </script>
+
+    <script type="text/javascript" src="./data/popolazione_comuni_2002_2026_serie.js"></script>
+    <script type="text/javascript" src="./js/popolazione_serie.js"></script>
+    <script type="text/javascript" src="./js/comune_selector.js"></script>
+
+    <!--========================================================================= -->
+
+    <script type="text/javascript" charset="utf-8">
+
+        var THEME_NAME = "chart_curve_annua";
+
+        // ---- sidebar, chart size, info overlay ----
+        var setChartSize = function (nValue) {
+            ixmaps.map().changeThemeStyle(THEME_NAME, 'scale:' + nValue, 'set');
+        };
+        var __sizeSlider = document.getElementById("myRange1");
+        if (__sizeSlider) {
+            __sizeSlider.oninput = function () {
+                if (ixmaps.sliderT1) { clearTimeout(ixmaps.sliderT1); }
+                ixmaps.value = this.value;
+                ixmaps.sliderT1 = setTimeout(function () { setChartSize(ixmaps.value); }, 10);
+            };
+        }
+        // grid size: curves and grid mesh together (as in stage/accidents_app.html)
+        var __gridSlider = document.getElementById("gridSize");
+        var __gridT = null;
+        __gridSlider.oninput = function () {
+            var v = this.value;
+            document.getElementById("gridSizeValue").textContent = v;
+            clearTimeout(__gridT);
+            __gridT = setTimeout(function () {
+                ixmaps.map().changeThemeStyle(THEME_NAME, 'gridwidthpx:' + v, 'set');
+                ixmaps.map().changeThemeStyle('grid', 'gridwidthpx:' + v, 'set');
+            }, 150);
+        };
+
+        ixmaps.htmlgui_onNewTheme = function (szId) {
+            if (szId == THEME_NAME && ixmaps.value) { setChartSize(ixmaps.value); }
+        };
+
+        let sidebarOpen = window.innerWidth > 768;
+        function toggleSidebar() {
+            const sidebar = document.getElementById('main_sidebar');
+            sidebarOpen = !sidebarOpen;
+            sidebar.style.display = sidebarOpen ? 'flex' : 'none';
+            setTimeout(() => { if (typeof ixmaps !== 'undefined') { ixmaps.map().resize(); } }, 300);
+        }
+        function debounce(func, wait) {
+            let timeout;
+            return function (...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func(...args), wait);
+            };
+        }
+        function handleResize() {
+            const sidebar = document.getElementById('main_sidebar');
+            sidebarOpen = window.innerWidth > 768;
+            sidebar.style.display = sidebarOpen ? 'flex' : 'none';
+            if (typeof ixmaps !== 'undefined') { ixmaps.map().resize(); }
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.innerWidth <= 768) { document.getElementById('main_sidebar').style.display = 'none'; }
+            window.addEventListener('resize', debounce(handleResize, 250));
+        });
+
+        let __oldZoomAndPan = ixmaps.htmlgui_onZoomAndPan;
+        ixmaps.htmlgui_onZoomAndPan = function () {
+            ixmaps.map().setBasemapOpacity(0.8, "absolute");   // fixed, not zoom-dependent
+            __oldZoomAndPan();
+        };
+
+        __infoOverlay = function () {
+            if ($("#info-overlay").css("display") != "none") { $("#info-overlay").hide(); } else { $("#info-overlay").show(); }
+        };
+
+        // ---- the theme ----
+        var VALUE = __POP_YEARS.map(function (y) { return "P" + y; }).join("|");
+        // value100 P2002 + RELATIVE: every year in % difference to the 2002 population, on the
+        // cell's summed populations (2002 = 0, so every curve starts at zero)
+        var XAXIS = __POP_YEARS.map(function (y) { return (y === 2002 || y % 5 === 0 || y === 2026) ? String(y) : ""; });
+
+        var __curveTheme = function () {
+            return ixmaps.layer("comuni_pop", layer => layer
+                .data({ obj: __popSerieRecords(), type: "json", name: "pop_serie" })
+                .binding({ geo: "lat|lon", value: VALUE, value100: "P2002", title: "COMUNE" })
+                .type("CHART|SYMBOL|PLOT|LINES|AREA|FADE|LASTPOP|NOCLIP|RELATIVE|SUM|GRID|BOX|SIMPLELEGEND|AGGREGATE|RECT|GRIDSIZE")
+                .style({
+                    // two classes: < 0 dark red, >= 0 dark blue
+                    colorscheme: ["#db0000", "#08306b"],
+                    ranges: [-100, 0, 300],
+                    // legend: one row per class, not per year field (with fewer labels than fields the
+                    // legend has as many rows as labels, as in flat)
+                    label: ["< 0 % rispetto al 2002", "≥ 0 % rispetto al 2002"],
+                    symbols: ["none"],
+                    xaxis: XAXIS,
+                    opacity: "1",
+                    fillopacity: "0.3",
+                    units: "%",
+                    scale: "0.85",
+                    rangescale: "0.8",
+                    linewidth: "20",
+                    maxvalue: "25",
+                    minvalue: "-25",
+                    valuescale: 0,
+                    valuedecimals: "1",
+                    markersize: 1.2,
+                    boxcolor: "white",
+                    boxopacity: "0.05",
+                    boxmargin: "50",
+                    bordercolor: "none",
+                    gridwidthpx: "75",
+                    showdata: "true"
+                })
+                .meta({
+                    name: THEME_NAME,
+                    title: "Variazione % della popolazione rispetto al 2002",
+                    description: "somma dei comuni per cella della griglia",
+                    tooltip: "{{theme.item.chart}}"
+                })
+            );
+        };
+
+        // grid mesh under the curves (as in stage/accidents_app.html): one square per curve cell
+        // that has comuni, same aggregation grid as the curves
+        var __curveGrid = function () {
+            return ixmaps.layer("comuni_pop", layer => layer
+                .data({ obj: __popSerieRecords(), type: "json", name: "pop_serie" })
+                .binding({ geo: "lat|lon", value: "P2026" })
+                .type("CHART|SYMBOL|SIZE|NOOUTLIER|ZEROISNOTVALUE|QUANTILE|AGGREGATE|RECT|MEAN|GRIDSIZE|NOLEGEND")
+                .style({
+                    name: "grid",
+                    colorscheme: ["rgba(255,255,255,0)"],   // outline only: transparent fill ("none" still fills on gl SYMBOL squares)
+                    symbols: ["square"],
+                    linecolor: ["black"],
+                    linewidth: ["0.2"],
+                    gridwidthpx: "75"
+                })
+            );
+        };
+
+        // start view: central Apennines around the 2016 earthquake zone
+        __popSerieMap({ view: { center: { lat: 42.85, lng: 13.40 }, zoom: 9.20 }, over: [__curveGrid(), __curveTheme()] });
+    </script>
+
+    <script type="text/javascript">
+        // relief shading like ports/camera_path/cratere_fabbisogni_3d.html: a hillshade (0.45) from terrarium
+        // tiles (AWS Open Data) under the ixmaps layers, plus 3D terrain (this B/N sibling is tilted to 55 deg).
+        (function () {
+            var DEM_TILES = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];
+            var HILLSHADE_SRC = "ixmaps-hillshade-dem";
+
+            function terrainSetup(ml) {
+                if (!ml.getStyle()) return;
+                if (!ml.getSource(HILLSHADE_SRC)) ml.addSource(HILLSHADE_SRC, { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14, tiles: DEM_TILES,
+                    attribution: "Terrain: Mapzen terrarium (AWS Open Data)" });
+                // 3D terrain: same DEM, exaggeration 1.5 (as ports/PAI_terrain_gray.html)
+                if (!ml.getSource("ixmaps-terrain-dem")) ml.addSource("ixmaps-terrain-dem", { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14, tiles: DEM_TILES });
+                var t = ml.getTerrain && ml.getTerrain();
+                if (!t || t.source !== "ixmaps-terrain-dem") ml.setTerrain({ source: "ixmaps-terrain-dem", exaggeration: 1.5 });
+                if (!ml.getLayer("ixmaps-hillshade")) {
+                    // below the first ixmaps (deck) or label layer
+                    var first = ml.getStyle().layers.find(function (l) { return l.type === "custom" || l.type === "symbol"; });
+                    ml.addLayer({
+                        id: "ixmaps-hillshade", type: "hillshade", source: HILLSHADE_SRC,
+                        paint: {
+                            "hillshade-exaggeration": 0.45, "hillshade-illumination-anchor": "map",
+                            "hillshade-shadow-color": "#5a5a5a", "hillshade-highlight-color": "#ffffff", "hillshade-accent-color": "#6e6e6e"
+                        }
+                    }, first && first.id);
+                }
+            }
+
+
+            var _wait = setInterval(function () {
+                var api = ixmaps.map(), ml = api && api.getMapLibre && api.getMapLibre();
+                if (!ml) return;
+                clearInterval(_wait);
+                var go = function () { try { terrainSetup(ml); } catch (e) { /* style not loaded yet */ } };
+                go(); ml.on("styledata", go); ml.on("load", go);
+                ml.easeTo({ pitch: 55, duration: 0 });
+            }, 200);
+        })();
+    </script>
+
+    <script type="text/javascript">
+        // black & white basemap (as ports/PAI_terrain_gray.html): converts the colours of every layer of the
+        // Liberty style to grey so the population curves stand out. The hillshade is left untouched.
+        (function () {
+            var GRAY_PROPS = ["background-color", "fill-color", "fill-outline-color", "line-color", "text-color", "text-halo-color",
+                "icon-color", "icon-halo-color", "fill-extrusion-color", "circle-color", "circle-stroke-color"];
+            var _cv = document.createElement("canvas").getContext("2d");
+            function grayColor(s) {
+                if (typeof s !== "string" || !CSS.supports("color", s)) return null;
+                _cv.fillStyle = "#000"; _cv.fillStyle = s;
+                var c = _cv.fillStyle, r, g, b, a = 1, m;
+                if (c[0] === "#") { r = parseInt(c.substr(1, 2), 16); g = parseInt(c.substr(3, 2), 16); b = parseInt(c.substr(5, 2), 16); }
+                else if ((m = c.match(/rgba?\(([^)]+)\)/))) { var p = m[1].split(",").map(parseFloat); r = p[0]; g = p[1]; b = p[2]; if (p.length > 3) a = p[3]; }
+                else return null;
+                var y = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+                return "rgba(" + y + "," + y + "," + y + "," + a + ")";
+            }
+            function grayValue(v) {
+                if (Array.isArray(v)) return v.map(grayValue);
+                if (v && typeof v === "object" && v.stops) return Object.assign({}, v, { stops: v.stops.map(function (s) { return [s[0], grayValue(s[1])]; }) });
+                var g = grayColor(v); return g === null ? v : g;
+            }
+            function grayBase(ml) {
+                (ml.getStyle().layers || []).forEach(function (l) {
+                    if (l.id === "ixmaps-hillshade" || l.type === "custom") return;
+                    GRAY_PROPS.forEach(function (prop) {
+                        var v; try { v = ml.getPaintProperty(l.id, prop); } catch (e) { return; }
+                        if (v === undefined || v === null) return;
+                        try { ml.setPaintProperty(l.id, prop, grayValue(v)); } catch (e) { }
+                    });
+                });
+            }
+            var _gw = setInterval(function () {
+                var api = ixmaps.map(), ml = api && api.getMapLibre && api.getMapLibre();
+                if (!ml) return;
+                clearInterval(_gw);
+                var gb = function () {
+                    try { grayBase(ml); } catch (e) { }
+                    // terrain render-to-texture cache: set again so the grey base shows without a camera move
+                    var t = ml.getTerrain && ml.getTerrain(); if (t) { ml.setTerrain(null); ml.setTerrain(t); }
+                };
+                if (ml.isStyleLoaded()) gb(); else ml.once("idle", gb);
+                // the terrain tile cache renders the first frames from the coloured style: grey again once the tiles are in
+                setTimeout(gb, 2500); setTimeout(gb, 6000);
+            }, 200);
+        })();
+    </script>
+
+    <script type="text/javascript">
+        // crater outline in yellow, light transparent fill (js/popolazione_serie.js, shared by four pages, draws it orange #e6550d):
+        // restyle both crater themes as soon as they exist
+        (function () {
+            var DARK = "#ffd600", done = {};
+            var _cw = setInterval(function () {
+                var ids = (ixmaps.getThemes && ixmaps.getThemes() || []).map(function (t) { return t.szId || t.id || t.name; });
+                ["cratere_sisma_2016", "cratere_sisma_2016_outline"].forEach(function (id) {
+                    if (!done[id] && ids.indexOf(id) >= 0) { try {
+                        ixmaps.changeThemeStyle(id, "linecolor:" + DARK, "set");
+                        // transparent yellow fill on the dissolved crater outline only (the per-comune theme would stack a second fill)
+                        if (id === "cratere_sisma_2016_outline") {
+                            ixmaps.changeThemeStyle(id, "colorscheme:" + DARK, "set");
+                            ixmaps.changeThemeStyle(id, "fillopacity:0.15", "set");
+                        }
+                        done[id] = true;
+                    } catch (e) { } }
+                });
+                if (done.cratere_sisma_2016 && done.cratere_sisma_2016_outline) clearInterval(_cw);
+            }, 300);
+        })();
+    </script>
+
+</body>
+
+</html>

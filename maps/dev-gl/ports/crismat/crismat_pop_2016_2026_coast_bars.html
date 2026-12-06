@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Residenti 2016 e 2026 · 11 comuni dell'Appennino centrale</title>
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+<script src="./data/cratere_sisma_2016.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: -apple-system, sans-serif; background: #f7f5f5; }
+  #map_div { position: absolute; inset: 0; }
+  #head { position: absolute; top: 1em; left: 60px; z-index: 10; max-width: 380px; background: rgba(255,255,255,0.92);
+    padding: 0.6em 1em; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  #head b { display: block; font-size: 1.05em; margin-bottom: 0.2em; }
+  #head span { font-size: 0.85em; opacity: 0.75; }
+  #mode { margin-top: 0.5em; font-size: 0.85em; }
+  #mode button { font: inherit; padding: 0.15em 0.8em; border: 1px solid #bbb; background: #fff; cursor: pointer; }
+  #mode, #mode3 { margin-top: 0.5em; font-size: 0.85em; }
+  #mode3 button { font: inherit; padding: 0.15em 0.8em; border: 1px solid #bbb; background: #fff; cursor: pointer; }
+  #mode3 button:first-of-type { border-radius: 4px 0 0 4px; }
+  #mode3 button:last-of-type { border-radius: 0 4px 4px 0; border-left: 0; }
+  #mode3 button.on { background: #2b2326; color: #fff; border-color: #2b2326; }
+  #mode button:first-of-type { border-radius: 4px 0 0 4px; }
+  #mode button:last-of-type { border-radius: 0 4px 4px 0; border-left: 0; }
+  #mode button.on { background: #2b2326; color: #fff; border-color: #2b2326; }
+  #legend { position: absolute; left: 1em; bottom: 1.6em; z-index: 10; background: rgba(255,255,255,0.92);
+    padding: 0.5em 0.9em; border-radius: 6px; font-size: 0.85em; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  #legend i { display: inline-block; width: 8px; height: 16px; border-radius: 4px; vertical-align: middle; margin: 0 0.3em 0 0.8em; }
+  #legend i:first-child { margin-left: 0; }
+</style>
+</head>
+<body>
+<div id="map_div"></div>
+<div id="head"><b>Residenti 2016 e 2026</b><span>11 comuni dell'Appennino centrale, 22 comuni della costa delle Marche e 9 della costa d'Abruzzo, residenti al 1&deg; gennaio 2016 e 2026. Fonte: ISTAT.</span>
+  <div id="mode">Altezza delle barre: <button id="m-lin" onclick="setMode('linear')">lineare</button><button id="m-sqrt" class="on" onclick="setMode('sqrt')">radice quadrata</button></div>
+  <div id="mode3">Sfondo: <button id="b-flat" class="on" onclick="set3d(false)">piatto</button><button id="b-3d" onclick="set3d(true)">3D</button></div></div>
+<div id="legend"><i style="background:#9a9298"></i>2016<i style="background:#e8392f"></i>2026, meno residenti<i style="background:#2fa36b"></i>2026, pi&ugrave; residenti<span style="display:inline-block;width:18px;height:0;border-top:2.5px solid #2f4b7c;vertical-align:4px;margin:0 0.3em 0 0.9em"></span>cratere sisma 2016</div>
+<script>
+  // [comune, residenti 1/1/2016, 1/1/2026, lon, lat (baricentro del poligono maggiore)]
+  var ROWS = [
+    ["Norcia", 4950, 4399, 13.1218, 42.7870],
+    ["Camerino", 6986, 5935, 13.0748, 43.1357],
+    ["Matelica", 9996, 9026, 13.0244, 43.2718],
+    ["Sarnano", 3234, 3058, 13.2832, 43.0226],
+    ["Acquasanta Terme", 2935, 2411, 13.4076, 42.7603],
+    ["Arquata del Tronto", 1187, 910, 13.2823, 42.7625],
+    ["Roccafluvione", 2015, 1816, 13.4396, 42.8492],
+    ["Amandola", 3600, 3206, 13.3504, 42.9896],
+    ["Accumoli", 655, 493, 13.2448, 42.6951],
+    ["Amatrice", 2639, 2146, 13.2924, 42.6262],
+    ["Valle Castellana", 966, 818, 13.5022, 42.7285],
+    // the coastal comuni of the Marche, north to south (lon/lat: the town on the shore)
+    ["Gabicce Mare", 5788, 5411, 12.7660, 43.9640],
+    ["Pesaro", 94239, 95270, 12.9130, 43.9100],
+    ["Fano", 61459, 59871, 13.0190, 43.8400],
+    ["Mondolfo", 13211, 14406, 13.1300, 43.7550],
+    ["Senigallia", 44763, 43808, 13.2180, 43.7140],
+    ["Montemarciano", 10021, 9827, 13.3300, 43.6400],
+    ["Falconara Marittima", 26383, 26022, 13.3980, 43.6280],
+    ["Ancona", 99747, 100151, 13.5190, 43.6160],
+    ["Sirolo", 4026, 4090, 13.6210, 43.5230],
+    ["Numana", 3763, 3737, 13.6240, 43.5130],
+    ["Porto Recanati", 12163, 12734, 13.6600, 43.4320],
+    ["Potenza Picena", 15892, 15470, 13.6800, 43.3600],
+    ["Civitanova Marche", 41727, 41929, 13.7280, 43.3070],
+    ["Porto Sant'Elpidio", 25694, 25735, 13.7580, 43.2590],
+    ["Fermo", 37425, 35853, 13.7180, 43.1590],
+    ["Porto San Giorgio", 16055, 15488, 13.8010, 43.1830],
+    ["Pedaso", 2773, 2819, 13.8420, 43.0960],
+    ["Campofilone", 1907, 1930, 13.8280, 43.1100],
+    ["Massignano", 1632, 1609, 13.8450, 43.0500],
+    ["Cupra Marittima", 5410, 5343, 13.8590, 43.0310],
+    ["Grottammare", 15945, 15913, 13.8660, 42.9840],
+    ["San Benedetto del Tronto", 47386, 46976, 13.8820, 42.9530],
+    // the Abruzzo coast south of the Tronto, up to Pescara
+    ["Martinsicuro", 15743, 16483, 13.9150, 42.8890],
+    ["Alba Adriatica", 12266, 13325, 13.9230, 42.8310],
+    ["Tortoreto", 11346, 12206, 13.9250, 42.8010],
+    ["Giulianova", 23577, 23556, 13.9610, 42.7510],
+    ["Roseto degli Abruzzi", 25350, 25938, 14.0180, 42.6830],
+    ["Pineto", 14935, 14761, 14.0670, 42.6020],
+    ["Silvi", 15522, 15478, 14.0910, 42.5340],
+    ["Montesilvano", 52687, 53557, 14.1530, 42.5120],
+    ["Pescara", 121393, 118487, 14.2150, 42.4620]
+  ];
+  var DATA = { type: "FeatureCollection", features: ROWS.map(function (r) { return {
+    type: "Feature", properties: { comune: r[0], p2016: r[1], p2026: r[2] },
+    geometry: { type: "Point", coordinates: [r[3], r[4]] } }; }) };
+
+  // one scale for all bars (linear or square root), from the largest value of BOTH fields
+  var MAXV = Math.max.apply(null, ROWS.map(function (r) { return Math.max(r[1], r[2]); }));
+  var MODE = "sqrt", REV = 0;  // the coastal cities (100,000) would flatten the mountain comuni (500) on a linear scale
+  function hgt(v) { return MODE === "sqrt" ? Math.sqrt(v / MAXV) : v / MAXV; }
+  var GREY = "#9a9298", RED = "#e8392f", GREEN = "#2fa36b", FONT = "Helvetica, Arial, sans-serif";
+  function it(n) { return n.toLocaleString("it-IT"); }
+
+  // the page's own chart: two rounded bars standing on the comune, label below. Chart units: 300 = normal radius.
+  ixmaps.dumbbellBars = function (doc, a) {
+    var NS = "http://www.w3.org/2000/svg", g = a.target;
+    var v0 = a.values[0], v1 = a.values[1], H = 300, W = 26, GAP = 8;
+    function el(tag, attrs, text) {
+      var e = doc.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      g.appendChild(e); return e;
+    }
+    function bar(x, v, fill) {
+      var h = hgt(v) * H;
+      el("rect", { x: x, y: -h, width: W, height: h, rx: W / 2, fill: fill });
+    }
+    var c1 = v1 >= v0 ? GREEN : RED;
+    bar(-W - GAP / 2, v0, GREY);
+    bar(GAP / 2, v1, c1);
+    el("circle", { cx: 0, cy: 0, r: 5, fill: "#2b2326" });
+    function txt(y, size, weight, fill, s) {
+      return el("text", { x: 0, y: y, "font-size": size, "font-weight": weight, fill: fill, "text-anchor": "middle",
+        "font-family": FONT, stroke: "#f7f5f5", "stroke-width": 8, "paint-order": "stroke" }, s);
+    }
+    txt(52, 46, 700, "#2b2326", a.item.szTitle || "");
+    var t = txt(100, 40, 400, "#6b6266", it(v0) + " → ");
+    var s = doc.createElementNS(NS, "tspan");
+    s.setAttribute("fill", c1); s.setAttribute("font-weight", 700); s.textContent = it(v1);
+    t.appendChild(s);
+    return {};
+  };
+
+  // the engine caches drawn charts and redraws them when a style field changes: the mode rides in `units`
+  // (an unused style field) so changeThemeStyle makes it draw them again
+  function setMode(m) {
+    MODE = m;
+    document.getElementById("m-lin").className = m === "linear" ? "on" : "";
+    document.getElementById("m-sqrt").className = m === "sqrt" ? "on" : "";
+    redraw();
+  }
+  function redraw() { ixmaps.changeThemeStyle("residenti_2016_2026", "units:" + MODE + "|" + (++REV), "set"); }
+
+  // 3D grey terrain: terrarium DEM (AWS Open Data) as MapLibre terrain plus a grey hillshade, under the labels
+  var DEM_TILES = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], EXAGGERATION = 1.5;
+  function terrainSetup(ml) {
+    if (!ml.getStyle()) return;
+    if (!ml.getSource("dem-hillshade")) ml.addSource("dem-hillshade", { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14, tiles: DEM_TILES });
+    if (!ml.getSource("dem-terrain")) ml.addSource("dem-terrain", { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14, tiles: DEM_TILES,
+      attribution: "Terrain: Mapzen terrarium (AWS Open Data)" });
+    var t = ml.getTerrain && ml.getTerrain();
+    if (ON3D && (!t || t.source !== "dem-terrain")) ml.setTerrain({ source: "dem-terrain", exaggeration: EXAGGERATION });
+    if (!ml.getLayer("dem-hillshade")) {
+      var first = ml.getStyle().layers.find(function (l) { return l.type === "custom" || l.type === "symbol"; });
+      ml.addLayer({ id: "dem-hillshade", type: "hillshade", source: "dem-hillshade", paint: {
+        "hillshade-exaggeration": 0.45, "hillshade-illumination-anchor": "map",
+        "hillshade-shadow-color": "#5a5a5a", "hillshade-highlight-color": "#ffffff", "hillshade-accent-color": "#6e6e6e" } }, first && first.id);
+    }
+    ml.setLayoutProperty("dem-hillshade", "visibility", ON3D ? "visible" : "none");
+  }
+  // the background switch: flat map, or the tilted terrain with its relief
+  var ON3D = false, ML = null;
+  function set3d(on, ms) {
+    ON3D = on;
+    document.getElementById("b-3d").className = on ? "on" : "";
+    document.getElementById("b-flat").className = on ? "" : "on";
+    if (!ML) return;
+    if (!on) ML.setTerrain(null);
+    terrainSetup(ML);
+    ML.easeTo({ pitch: on ? 55 : 0, bearing: on ? -15 : 0, duration: ms || 800 });
+  }
+  // outline of the 2016 earthquake crater (138 comuni): a native MapLibre line layer under the labels, draped on the
+  // terrain, never picked (as in crismat_fabbisogni_map.html)
+  function addCratere(ml) {
+    if (!ml.getStyle() || ml.getSource("cratere")) return;
+    ml.addSource("cratere", { type: "geojson", data: CRATERE });
+    var first = ml.getStyle().layers.find(function (l) { return l.type === "custom" || l.type === "symbol"; });
+    ml.addLayer({ id: "cratere-line", type: "line", source: "cratere", paint: { "line-color": "#2f4b7c", "line-width": 2.5, "line-opacity": 0.9 } }, first && first.id);
+  }
+  var _wait = setInterval(function () {
+    var api = ixmaps.map && ixmaps.map(), ml = api && api.getMapLibre && api.getMapLibre();
+    if (!ml) return;
+    clearInterval(_wait);
+    var go = function () { try { terrainSetup(ml); addCratere(ml); } catch (e) { /* style not loaded yet */ } };
+    ML = ml;
+    ml.jumpTo({ center: [13.6, 43.2], zoom: 7.6, pitch: 0, bearing: 0 });
+    // opening: the flat map first, then it tilts into the 3D terrain
+    set3d(true, 1800);
+    go(); ml.on("styledata", go); ml.on("load", go);
+  }, 200);
+
+  ixmaps.Map("map_div", { mapService: "leaflet_vt", mapType: "CARTO - Positron (no labels)", mode: "info" }, function (map) {
+    map.view([43.2, 13.6], 8.6)
+      .layer(ixmaps.layer("residenti_2016_2026", function (layer) {
+        return layer
+          .data({ obj: DATA, type: "geojson" })
+          .binding({ geo: "geometry", value: "p2016|p2026", title: "comune" })
+          .type("CHART|USER|NOLEGEND|DECLUTTER|DECLUTTERRIGHT")
+          .style({ userdraw: "dumbbellBars", colorscheme: [GREY, RED], scale: "0.7", showdata: "true" })
+          .meta({ title: "Residenti 2016 e 2026", tooltip: "<b>{{comune}}</b><br>2016: {{p2016}}<br>2026: {{p2026}}" });
+      }));
+  });
+</script>
+</body>
+</html>

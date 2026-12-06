@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUDE Centro Italia – elenco contributi GEDISI per livello operativo (ixmaps-gl)</title>
+<style>
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+  #map { width: 100%; height: 100%; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+</head>
+<body>
+<div id="map"></div>
+<script>
+// ixmaps-gl multigrid ("torri") map of the GEDISI "Elenco Contributi" (Commissario sisma 2016):
+// 13.913 contributi/lotti, scraped 2026-12-04 from https://gedisi.sisma2016.gov.it/s/elenco-contributi
+// (public Aura search, one request per comune). Comune name -> ISTAT code via the geometry below;
+// intervention type + livello operativo parsed from the "Oggetto" text. Same theme grammar as the
+// pratiche_2025 sibling: CHART|SYMBOL|CATEGORICAL|MULTIGRID, one square per contributo.
+// Geometry: ISTAT municipalities, pinned to 2024-compatible commit (see create-ixmap skill).
+var GEO_URL = "https://raw.githubusercontent.com/gjrichter/geo/0153a0e14da5dae877b8c94d6deb11f210d4660a/italy/boundaries/italy_istat_municipalities_4326_500m.topojson";
+
+var MAP_MODE = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? "pan" : "info";
+
+var myMap = ixmaps.Map("map", {
+        mapType: "VT_TONER_LITE",
+        mode:    MAP_MODE,
+        legend:  "open",
+        tools:   true
+    })
+    .view({ center: { lat: 43.0, lng: 13.3 }, zoom: 9 })
+    .options({
+        freezeOnPan:     true,
+        objectscaling:   "dynamic",
+        normalSizeScale: "100000",
+        basemapopacity:  1,
+        flushChartDraw:  1000000,
+        flushPaintShape: 1000000
+    });
+
+// 1. FEATURE base: comuni of Umbria, Marche, Lazio, Abruzzo (reg 10..13) — geometry + id for the join
+myMap.layer("comuni")
+    .data({ url: GEO_URL, type: "topojson" })
+    .binding({ geo: "geometry", id: "com_istat_code_num", title: "name" })
+    .filter("WHERE reg_istat_code_num >= 10 AND reg_istat_code_num <= 13")
+    .type("FEATURE")
+    .style({ colorscheme: ["#ffffff"], fillopacity: 0.1, linecolor: "#999999", linewidth: 0.3, showdata: "true" })
+    .meta({ name: "comuni-base" })
+    .define();
+
+// 2. waffle ("torri") theme: one square per contributo, coloured by livello operativo (L0-L4)
+myMap.layer("comuni")
+    .data({ url: "mude_elenco_contributi_sisma2016.csv", type: "csv" })
+    .binding({ lookup: "Comune", value: "livello_op", title: "nome" })
+    .type("CHART|SYMBOL|CATEGORICAL|MULTIGRID|BOX|TITLE|DTEXT|VALUEBACKGROUND|COUNT|SIZEP4")
+    .style({
+        colorscheme: ["#FDD49E","#FDBB84","#FC8D59","#E34A33","#7F0000","#999999"],
+        values: ["L0","L1","L2","L3","L4","n/d"],
+        label:  ["L0 (livello più lieve)","L1","L2","L3","L4 (livello più grave)","livello non indicato"],
+        symbols: ["square"],
+        fillopacity: "1",
+        shadow: "false",
+        legendunits: "   contributi",
+        normalsizevalue: "1000000",
+        scale: "0.2",
+        bordercolor: "black",
+        borderwidth: "1",
+        boxopacity: "0.8",
+        boxmargin: "10",
+        titleupper: "1:80000",
+        titlefield: "nome",
+        valuescale: "1",
+        valuedecimals: "0",
+        showdata: "true"
+    })
+    .meta({
+        name: "mude-elenco-contributi-livello",
+        tooltip: "<div style='font:13px/1.35 system-ui,sans-serif;min-width:220px'>" +
+                 "<div style='font-size:15px;font-weight:600;margin-bottom:2px'>{{nome}}</div>" +
+                 "<div style='color:#666;margin-bottom:6px'><b style='color:#222'>{{intervento}}</b></div>" +
+                 "<table style='border-collapse:collapse;width:100%'>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>livello operativo</td><td style='text-align:right'><b>{{livello_op}}</b></td></tr>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>importo lotto</td><td style='text-align:right'><b>&euro; {{importo_lotto}}</b></td></tr>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>pubblicato</td><td style='text-align:right'>{{raw.anno}}</td></tr>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>ufficio</td><td style='text-align:right'>{{regione}}</td></tr>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>CUP</td><td style='text-align:right'>{{cup}}</td></tr>" +
+                 "</table></div>",
+        snippet: "contributi per livello operativo dell'edificio (L0\u2013L4), elenco GEDISI (dic 2026)",
+        description: "Dati: GEDISI &ndash; Gestione Digitale Sisma Centro Italia, Commissario straordinario ricostruzione sisma 2016 (elenco contributi pubblicati, 13.913 lotti). Livello operativo (L0\u2013L4) ricavato dall'oggetto del lotto; 165 lotti senza livello indicato."
+    })
+    .title("Contributi sisma 2016 per livello operativo")
+    .define();
+
+myMap.then(function () {
+    if (MAP_MODE === "info") { try { ixmaps.setMapTool("info"); } catch (e) {} }
+});
+</script>
+</body>
+</html>

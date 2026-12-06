@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUDE Centro Italia – progetti per tipo di edificio, quadrati per importo (ixmaps-gl)</title>
+<style>
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+  #map { width: 100%; height: 100%; }
+  #camcard { position: absolute; left: 12px; bottom: 34px; z-index: 5; width: 210px; box-sizing: border-box; padding: 9px 11px 10px;
+            background: rgba(255,255,255,0.94); border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,0.25);
+            font: 12px/1.35 system-ui, sans-serif; color: #222; }
+  #camcard b { display: block; font-size: 13px; margin-bottom: 6px; }
+  #camcard .row { display: flex; gap: 6px; }
+  #camcard button { flex: 1; padding: 5px 4px; font: inherit; cursor: pointer; border: 1px solid #bbb; border-radius: 5px; background: #f6f6f6; }
+  #camcard button.on { background: #993366; border-color: #993366; color: #fff; }
+  #camcard .sl { display: grid; grid-template-columns: 38px 1fr 40px; gap: 4px 6px; align-items: center; margin-top: 7px; }
+  #camcard .sl output { text-align: right; font-variant-numeric: tabular-nums; color: #666; }
+  #camcard input[type=range] { width: 100%; margin: 0; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+</head>
+<body>
+<div id="map"></div>
+<div id="camcard">
+  <b>Telecamera</b>
+  <div class="row"><button id="cam-orbit">&#9654; Orbita</button><button id="cam-path">&#9654; Percorso</button></div>
+  <div class="sl">
+    <label for="cam-speed">velocit&agrave;</label><input id="cam-speed" type="range" min="-30" max="30" step="1" value="8"><output id="cam-speed-out">8&deg;/s</output>
+    <label for="cam-pitch">inclin.</label><input id="cam-pitch" type="range" min="0" max="80" step="1" value="55"><output id="cam-pitch-out">55&deg;</output>
+  </div>
+</div>
+<script>
+// Sibling of mude_centro_italia_edificio_gl_multigrid.html with the squares SIZED BY THE AMOUNT (importo): the squares stay on the
+// grid cells, each one drawn at a size from its contribution (radius ~ (importo / normalsizevalue)^(1/4), SIZEP4).
+// ixmaps-gl port of the original "torri" project (screenshot MUDE_III): the SAME theme definition (CHART|SYMBOL|...|MULTIGRID).
+// Loads the dev-tree engine (../../ixmaps-gl.js).
+// Port of viz/MUDE/ixmaps_project_MUDE_Centro_Italia_progetti_per_tipo_edificio_torri.json
+// Data: mude_contributi.csv = contributi_all.csv.gz (data.ixmaps.com, 13/06/2019) + columns
+//       edificio / intervento derived as in process_contributi.js (S3 file has no CORS headers).
+// Geometry: ISTAT municipalities, pinned to 2024-compatible commit (see create-ixmap skill).
+var GEO_URL = "https://raw.githubusercontent.com/gjrichter/geo/0153a0e14da5dae877b8c94d6deb11f210d4660a/italy/boundaries/italy_istat_municipalities_4326_500m.topojson";
+
+var MAP_MODE = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? "pan" : "info";
+
+var myMap = ixmaps.Map("map", {
+        mapType: "OpenFreeMap - Liberty",
+        mode:    MAP_MODE,
+        legend:  "open",
+        tools:   true
+    })
+    .view({ center: { lat: 43.0, lng: 13.3 }, zoom: 9 })
+    .options({
+        freezeOnPan:     true,
+        objectscaling:   "dynamic",
+        normalSizeScale: "100000",
+        basemapopacity:  1,
+        flushChartDraw:  1000000,
+        flushPaintShape: 1000000
+    });
+
+// 1. FEATURE base: comuni of Umbria, Marche, Lazio, Abruzzo (reg 10..13) — geometry + id for the join
+myMap.layer("comuni")
+    .data({ url: GEO_URL, type: "topojson" })
+    .binding({ geo: "geometry", id: "com_istat_code_num", title: "name" })
+    .filter("WHERE reg_istat_code_num >= 10 AND reg_istat_code_num <= 13")
+    .type("FEATURE")
+    .style({ colorscheme: ["#ffffff"], fillopacity: 0.1, linecolor: "#999999", linewidth: 0.3, showdata: "true" })
+    .meta({ name: "comuni-base" })
+    .define();
+
+// 2. waffle ("torri") theme: one square per project, coloured by type of building
+myMap.layer("comuni")
+    .data({ url: "mude_contributi.csv", type: "csv" })
+    .binding({ lookup: "Comune", value: "edificio", title: "nome" })
+    .type("CHART|SYMBOL|CATEGORICAL|SORT|MULTIGRID|BOX|DTEXT|VALUEBACKGROUND|COUNT|SIZEP4")
+    .style({
+        colorscheme: ["#9999FF","#993366","#FF55CC"],
+        values: ["non abitativo","abitativo","chiesa"],
+        label:  ["non abitativo","abitativo","chiesa"],
+        symbols: ["square"],
+        fillopacity: "0.9",
+        shadow: "false",
+        sizefield: "importo",
+        legendunits: "   progetti",
+        normalsizevalue: "250000",
+        scale: "0.2",
+        bordercolor: "red",
+        borderwidth: "1",
+        boxopacity: "0.5",
+        boxmargin: "5",
+        titlefield: "nome",
+        valuescale: "1",
+        textscale: "1.5",
+        valuedecimals: "0",
+        showdata: "true"
+    })
+    .meta({
+        name: "mude-progetti-edificio-importo",
+        tooltip: "<div style='font:13px/1.35 system-ui,sans-serif;min-width:200px'>" +
+                 "<div style='font-size:15px;font-weight:600;margin-bottom:2px'>{{nome}}</div>" +
+                 "<div style='color:#666;margin-bottom:6px;display:flex;align-items:center;gap:6px'>" +
+                 "<span style='flex:none;width:12px;height:12px;border-radius:2px;background:{{colore_edificio}}'></span>" +
+                 "<span><b style='color:#222'>{{edificio}}</b></span></div>" +
+                 "<table style='border-collapse:collapse;width:100%'>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>intervento</td><td style='text-align:right'>{{intervento}}</td></tr>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>contributo</td><td style='text-align:right'><b>&euro; {{importo}}</b></td></tr>" +
+                 "</table></div>",
+        snippet: "progetti presenti al 13/06/2019"
+    })
+    .title("MUDE Centro Italia")
+    .define();
+
+var DEM = "mude-dem", DEM_TILES = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];
+
+// black & white base map (as nextappennino_mappa_gl.html): converts the colours of every layer of the basemap style to grey
+var GRAY_PROPS = ["background-color", "fill-color", "fill-outline-color", "line-color", "text-color", "text-halo-color",
+                  "icon-color", "icon-halo-color", "fill-extrusion-color", "circle-color", "circle-stroke-color"];
+var _cv = document.createElement("canvas").getContext("2d");
+function grayColor(s) {
+  if (typeof s !== "string" || !CSS.supports("color", s)) return null;
+  _cv.fillStyle = "#000"; _cv.fillStyle = s;
+  var c = _cv.fillStyle, r, g, b, a = 1, m;
+  if (c[0] === "#") { r = parseInt(c.substr(1, 2), 16); g = parseInt(c.substr(3, 2), 16); b = parseInt(c.substr(5, 2), 16); }
+  else if ((m = c.match(/rgba?\(([^)]+)\)/))) { var p = m[1].split(",").map(parseFloat); r = p[0]; g = p[1]; b = p[2]; if (p.length > 3) a = p[3]; }
+  else return null;
+  var y = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+  return "rgba(" + y + "," + y + "," + y + "," + a + ")";
+}
+function grayValue(v) {
+  if (Array.isArray(v)) return v.map(grayValue);
+  if (v && typeof v === "object" && v.stops) return Object.assign({}, v, { stops: v.stops.map(function (s) { return [s[0], grayValue(s[1])]; }) });
+  var g = grayColor(v); return g === null ? v : g;
+}
+function grayBase(ml) {
+  (ml.getStyle().layers || []).forEach(function (l) {
+    GRAY_PROPS.forEach(function (prop) {
+      var v; try { v = ml.getPaintProperty(l.id, prop); } catch (e) { return; }
+      if (v === undefined || v === null) return;
+      try { ml.setPaintProperty(l.id, prop, grayValue(v)); } catch (e) {}
+    });
+  });
+}
+
+myMap.then(function (api) {
+    var ML = api && api.map;
+    if (ML) { var gb = function () {
+            grayBase(ML);
+            // MapLibre draws a terrain map's tiles from a render-to-texture cache that a paint change does not invalidate:
+            // set the terrain again so the grey base shows without a camera move
+            var t = ML.getTerrain && ML.getTerrain();
+            if (t) { ML.setTerrain(null); ML.setTerrain(t); }
+        }; if (ML.isStyleLoaded()) gb(); else ML.once("idle", gb); }
+    if (ML) {
+        // 3D terrain as in ixmaps-gl/ports/camera_path/cratere_fabbisogni_3d.html: terrarium DEM, exaggerated 1.5,
+        // + a hillshade under the first label layer. (ixmaps / deck.gl layers draw at sea level, they do not follow the terrain)
+        var addTerrain = function () {
+            try {
+                if (!ML.getStyle()) return;
+                if (!ML.getSource(DEM)) ML.addSource(DEM, { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14,
+                    tiles: DEM_TILES, attribution: "Terrain: Mapzen terrarium (AWS Open Data)" });
+                if (!ML.getLayer("mude-hillshade")) {
+                    var sym = (ML.getStyle().layers || []).filter(function (l) { return l.type === "symbol"; })[0];
+                    ML.addLayer({ id: "mude-hillshade", type: "hillshade", source: DEM,
+                        paint: { "hillshade-exaggeration": 0.45, "hillshade-illumination-anchor": "map", "hillshade-shadow-color": "#5a5a5a",
+                                 "hillshade-highlight-color": "#ffffff", "hillshade-accent-color": "#6e6e6e" } }, sym && sym.id);
+                }
+                var t = ML.getTerrain && ML.getTerrain();
+                if (!t || t.source !== DEM) ML.setTerrain({ source: DEM, exaggeration: 1.5 });
+            } catch (e) { /* style not loaded yet */ }
+        };
+        addTerrain(); ML.on("styledata", addTerrain); ML.on("load", addTerrain);
+        ML.easeTo({ pitch: 55, duration: 0 });
+    }
+
+    // camera card: the orbit preset (the camera circles the map center) and a camera path through the biggest
+    // towers (Norcia, Camerino, San Severino / Tolentino); a drag on the map pauses either
+    var camBtn = { orbit: document.getElementById("cam-orbit"), path: document.getElementById("cam-path") };
+    var camLabel = { orbit: "Orbita", path: "Percorso" }, camCtl = { orbit: null, path: null };
+    function camShow(k, on) { camBtn[k].innerHTML = (on ? "&#10074;&#10074; " : "&#9654; ") + camLabel[k]; camBtn[k].classList.toggle("on", on); }
+    function camStop(k) { if (camCtl[k]) { camCtl[k].destroy(); camCtl[k] = null; } camShow(k, false); }
+    camBtn.orbit.onclick = function () {
+        if (camCtl.orbit && camCtl.orbit.playing) { camCtl.orbit.pause(); camShow("orbit", false); return; }
+        camStop("path");
+        if (!camCtl.orbit) camCtl.orbit = myMap.cameraOrbit({ degPerSec: +document.getElementById("cam-speed").value,
+            pitch: +document.getElementById("cam-pitch").value, onPause: function () { camShow("orbit", false); } });
+        camCtl.orbit.play(); camShow("orbit", true);
+    };
+    camBtn.path.onclick = function () {
+        if (camCtl.path && camCtl.path.playing) { camCtl.path.pause(); camShow("path", false); return; }
+        camStop("orbit");
+        if (!camCtl.path) camCtl.path = myMap.cameraPath([
+            { center: { lat: 42.95, lng: 13.30 }, zoom: 9.2,  pitch: 55, bearing: 0,   hold: 1500 },
+            { center: { lat: 42.79, lng: 13.10 }, zoom: 11.2, pitch: 65, bearing: 40,  duration: 6000, hold: 2500 },
+            { center: { lat: 43.14, lng: 13.07 }, zoom: 11,   pitch: 60, bearing: -30, duration: 6000, hold: 2500 },
+            { center: { lat: 43.22, lng: 13.29 }, zoom: 10.8, pitch: 60, bearing: 20,  duration: 6000, hold: 2500 },
+            { center: { lat: 42.95, lng: 13.30 }, zoom: 9.2,  pitch: 55, bearing: 0,   duration: 6000 }
+        ], { loop: true, onPause: function () { camShow("path", false); } });
+        camCtl.path.play(); camShow("path", true);
+    };
+    document.getElementById("cam-speed").oninput = function (e) {
+        document.getElementById("cam-speed-out").innerHTML = e.target.value + "&deg;/s";
+        if (camCtl.orbit) camCtl.orbit.setDegPerSec(+e.target.value);
+    };
+    document.getElementById("cam-pitch").oninput = function (e) {
+        document.getElementById("cam-pitch-out").innerHTML = e.target.value + "&deg;";
+        if (ML) ML.setPitch(+e.target.value);
+    };
+    if (ML) ML.on("moveend", function () {
+        var pv = Math.round(ML.getPitch()); document.getElementById("cam-pitch").value = pv; document.getElementById("cam-pitch-out").innerHTML = pv + "&deg;";
+    });
+    if (MAP_MODE === "info") { try { ixmaps.setMapTool("info"); } catch (e) {} }
+});
+</script>
+</body>
+</html>
