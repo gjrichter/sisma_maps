@@ -430,7 +430,7 @@ function layer(geo){var m=METRIC[F.metric];
     .binding({geo:"geometry",id:"istat",value:"val",title:"comune"})
     .type("CHOROPLETH")
     .style({colorscheme:m.cs,ranges:m.rg,fillopacity:0.8,linecolor:"#ffffff",linewidth:0.4,units:m.u,valuedecimals:F.metric==="tot"?1:0,showdata:"true"})
-    .meta({name:"cruscotto",tooltip:"{{raw.tip}}",title:m.t})
+    .meta({name:"cruscotto",tooltip:"{{tip}}",title:m.t})
     .title(m.t).define()}
 function pieRows(){
   var m={};
@@ -445,7 +445,7 @@ function pieLayer(rows){
     .type("CHART|PIE|SIZE|NOLEGEND")
     .style({colorscheme:ST.map(function(s){return s[1]}),label:ST.map(function(s){return s[0]}),
             normalsizevalue:"10",scale:0.8,units:" M€",valuedecimals:2,fillopacity:0.9,linecolor:"#ffffff",linewidth:0.5,showdata:"true"})
-    .meta({name:"torte",tooltip:"{{raw.tip}}"})
+    .meta({name:"torte",tooltip:"{{tip}}"})
     .define();
 }
 function updatePies(api){
