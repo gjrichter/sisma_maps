@@ -56,7 +56,7 @@ th.sorted::after{content:" ▾"}th.sorted.asc::after{content:" ▴"}
 td.num{text-align:right;white-space:nowrap}
 .badge{display:inline-block;padding:0 7px;border-radius:9px;font-weight:600;white-space:nowrap;font-size:11.5px;color:#1d2733}
 .badge.dk{color:#fff}
-.tbl-wrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.tbl-wrap{max-height:640px;overflow:auto;border:1px solid var(--line);border-radius:6px}
 .flag{color:var(--acc);font-weight:600;white-space:nowrap}
 .pager{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--mut)}
 .pager button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:5px;padding:2px 10px;cursor:pointer}
@@ -141,8 +141,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
   <section class="card c12">
     <h2>Elenco progetti <span id="cnt" style="color:var(--mut);font-weight:400"></span></h2>
     <div class="note"><a href="#" id="csv">scarica CSV dell'elenco filtrato</a> · intestazione di colonna = ordina</div>
-    <div class="tbl-wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
-    <div class="pager"><button id="prev">‹</button><span id="pg"></span><button id="next">›</button></div>
+    <div class="tbl-wrap" id="tblw"><table id="tbl"><thead></thead><tbody></tbody></table></div>
   </section>
 </main>
 <footer>Fonte: elaborazione di ANAC (SAL e collaudi), OpenCUP e dati PNC aree sisma, come nella mappa <i>NextAppennino – progetti per comune</i>. Lo stato è una fotografia: per aggiornare, rigenera i dati con <code>python3 build.py</code>. Un progetto che coinvolge più comuni conta una volta sola nei totali; l'importo è ripartito in parti uguali tra i comuni. “Opera ferma” = lavori in corso il cui ultimo SAL precede la data di riferimento (ultimo SAL presente nei dati) di più mesi della soglia scelta.</footer>
@@ -164,7 +163,7 @@ var ymOf=function(i){var y=Math.floor(i/12),m=i%12+1;return y+"-"+(m<10?"0":"")+
 /* ITEMS: [tipo, misura, titolo, sub, importo, stato, sal, cup, ncomuni]; ROWS: [item, comune, quota] */
 var COM=DATA.comuni, IT=DATA.items, RW=DATA.rows, REF=mi(DATA.ref);
 var F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:"tot",view:true,vb:null};
-var sortK="imp",sortAsc=false,page=0,PAGE=50;
+var sortK="imp",sortAsc=false,page=0,PAGE=60;
 $("snap").textContent="dati al "+DATA.generated+" · ultimo SAL registrato: "+DATA.ref;
 
 // ---------- filter ----------
@@ -298,17 +297,28 @@ function tableRows(){
   L.sort(function(a,b){var x=a[k],y=b[k];return (typeof x==="number"?x-y:String(x).localeCompare(String(y),"it"))*d});
   return L;
 }
+var TL=[],shown=0;
+function rowHtml(o){
+  var st=o.stato>=0?ST[o.stato]:null;
+  return "<tr><td>"+o.tipo+"</td><td>"+esc(o.mis)+"</td><td>"+(o.tipo==="B"?"<b>"+esc(o.titolo)+"</b> "+esc(o.sub):esc(o.titolo))+(o.n>1?" <span style='color:var(--mut)'>· su "+o.n+" comuni</span>":"")+"</td><td>"+esc(o.com)+"</td><td class='num'>"+fmt(o.imp)+"</td><td>"+(st?"<span class='badge"+(o.stato===0?" dk":"")+"' style='background:"+st[1]+"'>"+st[0]+"</span>":"—")+"</td><td class='num'>"+(o.sal?o.sal+(o.lt?" <span class='flag'>● fermo</span>":""):"")+"</td><td><a target='_blank' rel='noopener' href='https://www.opencup.gov.it/portale/web/opencup/home/progetto/-/cup/"+esc(o.cup)+"'>"+esc(o.cup)+"</a></td></tr>";
+}
+function more(){
+  if(shown>=TL.length)return;
+  var end=Math.min(TL.length,shown+PAGE);
+  $("tbl").tBodies[0].insertAdjacentHTML("beforeend",TL.slice(shown,end).map(rowHtml).join(""));
+  shown=end;updateCnt();
+}
+function updateCnt(){$("cnt").textContent="· "+shown.toLocaleString("it-IT")+" di "+TL.length.toLocaleString("it-IT")+" progetti"}
 function drawTable(){
-  var L=tableRows(),np=Math.max(1,Math.ceil(L.length/PAGE));if(page>=np)page=np-1;
-  $("cnt").textContent="· "+L.length.toLocaleString("it-IT")+" progetti";
+  TL=tableRows();shown=0;
   $("tbl").tHead.innerHTML="<tr>"+COLS.map(function(c){return "<th data-k='"+c[0]+"' class='"+(sortK===c[0]?"sorted"+(sortAsc?" asc":""):"")+"'>"+c[1]+"</th>"}).join("")+"</tr>";
   $("tbl").tHead.querySelectorAll("th").forEach(function(th){th.onclick=function(){var k=th.dataset.k;if(sortK===k)sortAsc=!sortAsc;else{sortK=k;sortAsc=(k==="titolo"||k==="com"||k==="tipo"||k==="mis")}drawTable()}});
-  $("tbl").tBodies[0].innerHTML=L.slice(page*PAGE,page*PAGE+PAGE).map(function(o){
-    var st=o.stato>=0?ST[o.stato]:null;
-    return "<tr><td>"+o.tipo+"</td><td>"+esc(o.mis)+"</td><td>"+(o.tipo==="B"?"<b>"+esc(o.titolo)+"</b> "+esc(o.sub):esc(o.titolo))+(o.n>1?" <span style='color:var(--mut)'>· su "+o.n+" comuni</span>":"")+"</td><td>"+esc(o.com)+"</td><td class='num'>"+fmt(o.imp)+"</td><td>"+(st?"<span class='badge"+(o.stato===0?" dk":"")+"' style='background:"+st[1]+"'>"+st[0]+"</span>":"—")+"</td><td class='num'>"+(o.sal?o.sal+(o.lt?" <span class='flag'>● fermo</span>":""):"")+"</td><td><a target='_blank' rel='noopener' href='https://www.opencup.gov.it/portale/web/opencup/home/progetto/-/cup/"+esc(o.cup)+"'>"+esc(o.cup)+"</a></td></tr>"}).join("");
-  $("pg").textContent="pagina "+(page+1)+" di "+np;$("prev").disabled=page===0;$("next").disabled=page>=np-1;
+  $("tbl").tBodies[0].innerHTML="";$("tblw").scrollTop=0;
+  more();
+  // fill until the wrapper is scrollable (tall screens / few rows)
+  while(shown<TL.length&&$("tblw").scrollHeight<=$("tblw").clientHeight+40)more();
 }
-$("prev").onclick=function(){page--;drawTable()};$("next").onclick=function(){page++;drawTable()};
+$("tblw").addEventListener("scroll",function(){var w=this;if(w.scrollTop+w.clientHeight>=w.scrollHeight-200)more()});
 $("csv").onclick=function(e){e.preventDefault();var L=tableRows();var q=function(s){return '"'+String(s).replace(/"/g,'""')+'"'};
   var out=["tipo,misura,progetto,comuni,importo_eur,stato,ultimo_sal,cup"].concat(L.map(function(o){return [o.tipo,o.mis,q(o.tipo==="B"?o.titolo+" "+o.sub:o.titolo),q(o.coms.join("; ")),o.imp,o.stato>=0?ST[o.stato][0]:"",o.sal,o.cup].join(",")}));
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+out.join("\n")],{type:"text/csv"}));a.download="nextappennino_progetti.csv";a.click()};
