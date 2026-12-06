@@ -37,6 +37,13 @@ a{color:var(--link)}
 #info .x{position:absolute;top:14px;right:20px;font-size:26px;line-height:1;border:0;background:none;cursor:pointer;color:var(--mut)}
 #info .dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
 #info .civ{background:#faf5e8;border-left:4px solid #e0a43a;padding:8px 12px;margin-top:16px;font-size:13px}
+.datimetodo{grid-column:1/-1}
+.datimetodo p,.datimetodo li{font-size:13.5px;line-height:1.55;margin:4px 0;max-width:980px}
+.datimetodo ul{padding-left:20px;margin:6px 0}
+.herolinks{position:absolute;top:22px;right:24px;display:flex;gap:8px}
+.herolinks .infobtn{position:static}
+.infobtn.lnk{text-decoration:none;padding:6px 14px}
+html{scroll-behavior:smooth}
 header.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;position:sticky;top:0;z-index:20}
 header.top h1{margin:0;font-size:19px}
 header.top .sub{color:var(--mut);font-size:12.5px}
@@ -96,7 +103,8 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
 </head>
 <body>
 <div class="hero">
-  <button class="infobtn" id="infoOpen" aria-controls="info"><i>i</i>Info e guida</button>
+  <div class="herolinks"><a class="infobtn lnk" href="#dati">Dati e metodo ↓</a>
+  <button class="infobtn" id="infoOpen" aria-controls="info"><i>i</i>Info e guida</button></div>
   <div class="heroin">
     <div class="eyebrow">Fondo complementare PNC · aree sisma 2009-2016</div>
     <h1><span class="nx">Next</span>Appennino<span class="dot">·</span><span class="sl">cruscotto di monitoraggio</span></h1>
@@ -119,14 +127,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     <p>Mette insieme le liste dei progetti finanziati, OpenCUP e i dati ANAC su stato di avanzamento (SAL) e collaudi (vedi «Da dove vengono i dati»), per rispondere a domande semplici: <i>quanto è finanziato, dove, a che punto sono i lavori, quali opere sembrano ferme.</i></p>
     <p>Per le opere pubbliche ogni progetto ha uno stato: <span class="dot" style="background:var(--s0)"></span>collaudato, <span class="dot" style="background:var(--s1)"></span>lavori ultimati, <span class="dot" style="background:var(--s2)"></span>lavori in corso (con SAL), <span class="dot" style="background:var(--s3)"></span>solo affidamenti, <span class="dot" style="background:var(--s4)"></span>nessuna gara ANAC trovata. Un'opera è <b>ferma</b> se è in corso ma l'ultimo SAL è più vecchio della soglia scelta (3, 6 o 12 mesi) rispetto all'ultimo SAL presente nei dati.</p>
     <h3>Da dove vengono i dati</h3>
-    <p>Non esiste un dataset aperto con lo stato dei singoli progetti del PNC (non è in dati.gov.it né in OpenCoesione): i dati sono stati ricostruiti incrociando quattro fonti pubbliche.</p>
-    <ul>
-      <li><b>Elenchi dei progetti (CUP)</b>: PDF pubblicati su sisma2016.gov.it. <i>Misura A</i>: allegati delle ordinanze PNC 6-11/2021, integrati dalla ricognizione dell'ordinanza 15/2021 e dall'elenco dell'ordinanza 40/2022, con le correzioni delle ordinanze e dei decreti successivi (CUP errati, lotti, accorpamenti, definanziamenti). <i>Misura B</i>: l'ultimo decreto «Dettaglio CUP» di ogni linea di intervento. Gli elenchi sono stati letti dai PDF e consolidati con script.</li>
-      <li><b>OpenCUP</b> (estrazioni complete Centro e Sud, l'Abruzzo è nel file «Sud»): comune, titolo, titolare e costo di ogni CUP. Il suo campo «stato progetto» è quasi sempre «attivo» e non dice nulla sull'avanzamento: non è usato.</li>
-      <li><b>ANAC · Banca dati nazionale dei contratti pubblici</b>: dal CUP si risale ai CIG (le gare), poi a stati di avanzamento (SAL), fine contratto e collaudo. Sono stati usati i file completi di gennaio 2026 più quelli mensili da aprile in poi; i mesi di febbraio e marzo 2026 non erano disponibili.</li>
-      <li><b>Comuni e confini</b>: elenco ufficiale dei 183 comuni del cratere 2009-2016 (nextappennino.gov.it) e confini comunali ISTAT.</li>
-    </ul>
-    <p><b>Come si assegna lo stato</b> a ogni opera, in ordine di priorità: <i>collaudato</i> (collaudo ANAC) &gt; <i>lavori ultimati</i> (fine contratto su una gara con SAL) &gt; <i>lavori in corso</i> (almeno un SAL) &gt; <i>solo affidamenti</i> (gara senza SAL) &gt; <i>nessuna gara</i>. Per i CUP sostituiti vale il più avanzato fra vecchio e nuovo.</p>
+    <p>Elenchi CUP del PNC, OpenCUP e ANAC, incrociati con script. <a href="#dati" id="toDati">Vai a «Dati e metodo» in fondo alla pagina ↓</a></p>
   </div>
   <div>
     <h3>Come usarlo</h3>
@@ -223,6 +224,19 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     <div class="note"><a href="#" id="csv">scarica CSV dell'elenco filtrato</a> · intestazione di colonna = ordina</div>
     <div class="tbl-wrap" id="tblw"><table id="tbl"><thead></thead><tbody></tbody></table></div>
   </section>
+<section class="card c12 datimetodo" id="dati">
+  <h2>Dati e metodo</h2>
+  <div class="note">Da dove vengono i dati e come è stato assegnato lo stato alle opere.</div>
+    
+    <p>Non esiste un dataset aperto con lo stato dei singoli progetti del PNC (non è in dati.gov.it né in OpenCoesione): i dati sono stati ricostruiti incrociando quattro fonti pubbliche.</p>
+    <ul>
+      <li><b>Elenchi dei progetti (CUP)</b>: PDF pubblicati su sisma2016.gov.it. <i>Misura A</i>: allegati delle ordinanze PNC 6-11/2021, integrati dalla ricognizione dell'ordinanza 15/2021 e dall'elenco dell'ordinanza 40/2022, con le correzioni delle ordinanze e dei decreti successivi (CUP errati, lotti, accorpamenti, definanziamenti). <i>Misura B</i>: l'ultimo decreto «Dettaglio CUP» di ogni linea di intervento. Gli elenchi sono stati letti dai PDF e consolidati con script.</li>
+      <li><b>OpenCUP</b> (estrazioni complete Centro e Sud, l'Abruzzo è nel file «Sud»): comune, titolo, titolare e costo di ogni CUP. Il suo campo «stato progetto» è quasi sempre «attivo» e non dice nulla sull'avanzamento: non è usato.</li>
+      <li><b>ANAC · Banca dati nazionale dei contratti pubblici</b>: dal CUP si risale ai CIG (le gare), poi a stati di avanzamento (SAL), fine contratto e collaudo. Sono stati usati i file completi di gennaio 2026 più quelli mensili da aprile in poi; i mesi di febbraio e marzo 2026 non erano disponibili.</li>
+      <li><b>Comuni e confini</b>: elenco ufficiale dei 183 comuni del cratere 2009-2016 (nextappennino.gov.it) e confini comunali ISTAT.</li>
+    </ul>
+    <p><b>Come si assegna lo stato</b> a ogni opera, in ordine di priorità: <i>collaudato</i> (collaudo ANAC) &gt; <i>lavori ultimati</i> (fine contratto su una gara con SAL) &gt; <i>lavori in corso</i> (almeno un SAL) &gt; <i>solo affidamenti</i> (gara senza SAL) &gt; <i>nessuna gara</i>. Per i CUP sostituiti vale il più avanzato fra vecchio e nuovo.</p>
+</section>
 </main>
 <footer>Fonte: elaborazione di ANAC (SAL e collaudi), OpenCUP e dati PNC aree sisma, come nella mappa <i>NextAppennino – progetti per comune</i>. Lo stato è una fotografia: per aggiornare, rigenera i dati con <code>python3 build.py</code>. Un progetto che coinvolge più comuni conta una volta sola nei totali; l'importo è ripartito in parti uguali tra i comuni. “Opera ferma” = lavori in corso il cui ultimo SAL precede la data di riferimento (ultimo SAL presente nei dati) di più mesi della soglia scelta.</footer>
 
@@ -233,7 +247,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
 (function(){var p=document.getElementById("info"),bk=document.getElementById("infoBack");
 function set(o){p.classList.toggle("open",o);bk.classList.toggle("open",o);p.setAttribute("aria-hidden",o?"false":"true");if(o)p.scrollTop=0}
 document.getElementById("infoOpen").onclick=function(){set(true)};
-document.getElementById("infoClose").onclick=function(){set(false)};bk.onclick=function(){set(false)};
+document.getElementById("infoClose").onclick=function(){set(false)};document.getElementById("toDati").onclick=function(){set(false)};bk.onclick=function(){set(false)};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)})})();
 </script>
 <script>
