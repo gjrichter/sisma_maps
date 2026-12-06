@@ -259,7 +259,7 @@ var R=[],RM=[];
 function inView(r){var vb=F.vb,c=COM[r[1]];if(!F.view||!vb||F.com!=null)return true;if(c[4]==null)return false;return c[4]>=vb[0]&&c[4]<=vb[2]&&c[5]>=vb[1]&&c[5]<=vb[3]}
 function sum(rows,fn){var s=0;rows.forEach(function(r){s+=fn(r)});return s}
 function refresh(noMap){
-  RM=RW.filter(passRow);R=RM.filter(inView);adaptMode();
+  RM=RW.filter(function(r){return passRow(r)});R=RM.filter(inView);adaptMode();
   drawKpis();drawStato();drawAlerts();drawBars();drawTimeline();drawActive();page=0;drawTable();
   if(noMap!==true)updateMap();else if(myMap)myMap.then(updatePies);
 }
