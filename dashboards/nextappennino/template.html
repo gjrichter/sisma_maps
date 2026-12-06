@@ -116,8 +116,17 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
       <li><b>B · incentivi a imprese</b>: contributi a imprese e altri soggetti privati.</li>
     </ul>
     <h3>Il cruscotto</h3>
-    <p>Mette insieme le liste dei progetti finanziati, OpenCUP e i dati ANAC su stato di avanzamento (SAL) e collaudi, per rispondere a domande semplici: <i>quanto è finanziato, dove, a che punto sono i lavori, quali opere sembrano ferme.</i></p>
+    <p>Mette insieme le liste dei progetti finanziati, OpenCUP e i dati ANAC su stato di avanzamento (SAL) e collaudi (vedi «Da dove vengono i dati»), per rispondere a domande semplici: <i>quanto è finanziato, dove, a che punto sono i lavori, quali opere sembrano ferme.</i></p>
     <p>Per le opere pubbliche ogni progetto ha uno stato: <span class="dot" style="background:var(--s0)"></span>collaudato, <span class="dot" style="background:var(--s1)"></span>lavori ultimati, <span class="dot" style="background:var(--s2)"></span>lavori in corso (con SAL), <span class="dot" style="background:var(--s3)"></span>solo affidamenti, <span class="dot" style="background:var(--s4)"></span>nessuna gara ANAC trovata. Un'opera è <b>ferma</b> se è in corso ma l'ultimo SAL è più vecchio della soglia scelta (3, 6 o 12 mesi) rispetto all'ultimo SAL presente nei dati.</p>
+    <h3>Da dove vengono i dati</h3>
+    <p>Non esiste un dataset aperto con lo stato dei singoli progetti del PNC (non è in dati.gov.it né in OpenCoesione): i dati sono stati ricostruiti incrociando quattro fonti pubbliche.</p>
+    <ul>
+      <li><b>Elenchi dei progetti (CUP)</b>: PDF pubblicati su sisma2016.gov.it. <i>Misura A</i>: allegati delle ordinanze PNC 6-11/2021, integrati dalla ricognizione dell'ordinanza 15/2021 e dall'elenco dell'ordinanza 40/2022, con le correzioni delle ordinanze e dei decreti successivi (CUP errati, lotti, accorpamenti, definanziamenti). <i>Misura B</i>: l'ultimo decreto «Dettaglio CUP» di ogni linea di intervento. Gli elenchi sono stati letti dai PDF e consolidati con script.</li>
+      <li><b>OpenCUP</b> (estrazioni complete Centro e Sud, l'Abruzzo è nel file «Sud»): comune, titolo, titolare e costo di ogni CUP. Il suo campo «stato progetto» è quasi sempre «attivo» e non dice nulla sull'avanzamento: non è usato.</li>
+      <li><b>ANAC · Banca dati nazionale dei contratti pubblici</b>: dal CUP si risale ai CIG (le gare), poi a stati di avanzamento (SAL), fine contratto e collaudo. Sono stati usati i file completi di gennaio 2026 più quelli mensili da aprile in poi; i mesi di febbraio e marzo 2026 non erano disponibili.</li>
+      <li><b>Comuni e confini</b>: elenco ufficiale dei 183 comuni del cratere 2009-2016 (nextappennino.gov.it) e confini comunali ISTAT.</li>
+    </ul>
+    <p><b>Come si assegna lo stato</b> a ogni opera, in ordine di priorità: <i>collaudato</i> (collaudo ANAC) &gt; <i>lavori ultimati</i> (fine contratto su una gara con SAL) &gt; <i>lavori in corso</i> (almeno un SAL) &gt; <i>solo affidamenti</i> (gara senza SAL) &gt; <i>nessuna gara</i>. Per i CUP sostituiti vale il più avanzato fra vecchio e nuovo.</p>
   </div>
   <div>
     <h3>Come usarlo</h3>
@@ -134,7 +143,10 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     <ul>
       <li>Un progetto su più comuni conta una sola volta nei totali; l'importo è ripartito in parti uguali tra i comuni.</li>
       <li>I dati sono una fotografia: la data di riferimento è nel sottotitolo in alto.</li>
-      <li>Lo stato «solo affidamenti» o «nessuna gara» può dipendere da dati ANAC mancanti o non collegabili, non per forza da un ritardo.</li>
+      <li>È un <b>indicatore di avanzamento ricostruito, non il dato ufficiale</b> (ReGiS): lavori piccoli senza schede SAL risultano «solo affidamenti», e «solo affidamenti» o «nessuna gara» possono dipendere da dati ANAC mancanti o non collegabili, non per forza da un ritardo.</li>
+      <li>Per le opere vale l'importo originario del finanziamento PNC: le modifiche successive solo di importo o titolo e i decreti sulle economie 2025-26 non sono recepiti.</li>
+      <li>Non sono incluse le linee A1 (servizi centrali) e B4 (università/SNA); strade statali ANAS, ferrovie e progetti su oltre 3 comuni, e i CUP non trovati in OpenCUP, non sono localizzabili e quindi non compaiono qui.</li>
+      <li>Per gli incentivi (Misura B) c'è solo la concessione: l'avanzamento dei pagamenti non è nei dati per singola impresa.</li>
     </ul>
   </div>
   </div>
