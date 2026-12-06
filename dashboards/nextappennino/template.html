@@ -20,6 +20,23 @@ a{color:var(--link)}
 .hero h1 .dot{color:#e0a43a;margin:0 .35em;font-weight:400}
 .hero h1 .sl{font-weight:300;font-size:.62em;letter-spacing:.01em;color:#edf2ee}
 .hero .sub{color:#c3cfc6;font-size:13.5px;margin-top:8px}
+.infobtn{position:absolute;top:22px;right:24px;display:inline-flex;gap:8px;align-items:center;font:inherit;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:6px 14px 6px 8px;cursor:pointer;backdrop-filter:blur(2px)}
+.infobtn:hover{background:rgba(255,255,255,.22)}
+.infobtn i{width:22px;height:22px;border-radius:50%;background:#e0a43a;color:#26302c;display:inline-flex;align-items:center;justify-content:center;font:italic 700 14px Georgia,serif}
+.hero{position:relative}
+#infoBack{position:fixed;inset:0;background:rgba(20,26,23,.45);opacity:0;pointer-events:none;transition:opacity .35s;z-index:90}
+#infoBack.open{opacity:1;pointer-events:auto}
+#info{position:fixed;left:0;right:0;top:0;max-height:88vh;overflow:auto;background:#fff;z-index:100;border-bottom:4px solid #e0a43a;box-shadow:0 14px 40px rgba(0,0,0,.3);transform:translateY(-105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+#info.open{transform:none;visibility:visible}
+#info .in{max-width:1100px;margin:0 auto;padding:26px 28px 30px;position:relative}
+#info h2{margin:0 0 4px;font-size:22px}
+#info h3{margin:18px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:#8a6a1f}
+#info p,#info li{font-size:14px;line-height:1.55;margin:4px 0}
+#info ul{padding-left:20px;margin:4px 0}
+#info .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 32px}
+#info .x{position:absolute;top:14px;right:20px;font-size:26px;line-height:1;border:0;background:none;cursor:pointer;color:var(--mut)}
+#info .dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px}
+#info .civ{background:#faf5e8;border-left:4px solid #e0a43a;padding:8px 12px;margin-top:16px;font-size:13px}
 header.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;position:sticky;top:0;z-index:20}
 header.top h1{margin:0;font-size:19px}
 header.top .sub{color:var(--mut);font-size:12.5px}
@@ -79,12 +96,50 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
 </head>
 <body>
 <div class="hero">
+  <button class="infobtn" id="infoOpen" aria-controls="info"><i>i</i>Info e guida</button>
   <div class="heroin">
     <div class="eyebrow">Fondo complementare PNC · aree sisma 2009-2016</div>
     <h1><span class="nx">Next</span>Appennino<span class="dot">·</span><span class="sl">cruscotto di monitoraggio</span></h1>
     <div class="sub">Elaborazione civica indipendente su dati pubblici (non un sito istituzionale) · stato di avanzamento, ritardi e territori · <span id="snap"></span></div>
   </div>
 </div>
+<div id="infoBack"></div>
+<aside id="info" role="dialog" aria-label="Informazioni sul cruscotto" aria-hidden="true"><div class="in">
+  <button class="x" id="infoClose" aria-label="Chiudi">×</button>
+  <h2>Cos'è NextAppennino e come leggere questo cruscotto</h2>
+  <div class="cols">
+  <div>
+    <h3>Il progetto</h3>
+    <p><b>NextAppennino</b> è il fondo complementare al PNRR (PNC) destinato ai territori colpiti dai terremoti del 2009 (Abruzzo) e del 2016 (Abruzzo, Lazio, Marche, Umbria). Finanzia due famiglie di interventi:</p>
+    <ul>
+      <li><b>A · opere pubbliche</b>: interventi dei comuni e degli enti sul territorio (cantieri, edifici, infrastrutture);</li>
+      <li><b>B · incentivi a imprese</b>: contributi a imprese e altri soggetti privati.</li>
+    </ul>
+    <h3>Il cruscotto</h3>
+    <p>Mette insieme le liste dei progetti finanziati, OpenCUP e i dati ANAC su stato di avanzamento (SAL) e collaudi, per rispondere a domande semplici: <i>quanto è finanziato, dove, a che punto sono i lavori, quali opere sembrano ferme.</i></p>
+    <p>Per le opere pubbliche ogni progetto ha uno stato: <span class="dot" style="background:var(--s0)"></span>collaudato, <span class="dot" style="background:var(--s1)"></span>lavori ultimati, <span class="dot" style="background:var(--s2)"></span>lavori in corso (con SAL), <span class="dot" style="background:var(--s3)"></span>solo affidamenti, <span class="dot" style="background:var(--s4)"></span>nessuna gara ANAC trovata. Un'opera è <b>ferma</b> se è in corso ma l'ultimo SAL è più vecchio della soglia scelta (3, 6 o 12 mesi) rispetto all'ultimo SAL presente nei dati.</p>
+  </div>
+  <div>
+    <h3>Come usarlo</h3>
+    <ul>
+      <li><b>Filtri in alto</b>: provincia, tipo (opere / incentivi), cratere sisma o fuori cratere, stato, soglia di SAL fermo, ricerca libera per titolo, impresa, CUP o comune. «azzera filtri» riparte da zero.</li>
+      <li><b>Stati</b>: clic su uno stato = mostra solo quello; altri clic ne aggiungono o tolgono (se togli l'ultimo, tornano tutti).</li>
+      <li><b>Mappa</b>: scegli cosa colorare con <i>risorse</i>, <i>% completato</i> o <i>opere ferme</i> (quest'ultimo filtra tutto il cruscotto sulle opere ferme). Le <b>torte</b> mostrano la composizione per stato dei comuni; passa il mouse per il dettaglio.</li>
+      <li><b>Filtra per area visibile</b>: spostando o zoomando la mappa, KPI, grafici ed elenco si aggiornano sull'area che vedi. Viceversa, quando filtri per provincia, comune o altro, la mappa si adatta all'area filtrata.</li>
+      <li><b>Clic su un comune</b> (mappa o elenco): il cruscotto si concentra su quel comune e la mappa vi si avvicina.</li>
+      <li><b>Grafici</b>: ogni barra o stato è cliccabile e filtra; <i>Da monitorare</i> segnala le opere ferme.</li>
+      <li><b>Elenco progetti</b>: scorri per caricarne altri; clic sull'intestazione per ordinare; il link sotto la tabella scarica il CSV dell'elenco filtrato.</li>
+    </ul>
+    <h3>Cose da sapere</h3>
+    <ul>
+      <li>Un progetto su più comuni conta una sola volta nei totali; l'importo è ripartito in parti uguali tra i comuni.</li>
+      <li>I dati sono una fotografia: la data di riferimento è nel sottotitolo in alto.</li>
+      <li>Lo stato «solo affidamenti» o «nessuna gara» può dipendere da dati ANAC mancanti o non collegabili, non per forza da un ritardo.</li>
+    </ul>
+  </div>
+  </div>
+  <div class="civ"><b>Lavoro civico, non ufficiale.</b> Questo cruscotto è un'elaborazione indipendente di dati pubblici, realizzata con <a href="https://www.ixmaps.com" target="_blank" rel="noopener">ixMaps</a>. Non è un sito istituzionale e non sostituisce le fonti ufficiali: per decisioni o segnalazioni fai riferimento a quelle.</div>
+</div></aside>
 <header class="top">
   <div class="filters">
     <label>Provincia <select id="fProv"></select></label>
@@ -161,6 +216,13 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
 
 <script>
 /*DATA*/
+</script>
+<script>
+(function(){var p=document.getElementById("info"),bk=document.getElementById("infoBack");
+function set(o){p.classList.toggle("open",o);bk.classList.toggle("open",o);p.setAttribute("aria-hidden",o?"false":"true");if(o)p.scrollTop=0}
+document.getElementById("infoOpen").onclick=function(){set(true)};
+document.getElementById("infoClose").onclick=function(){set(false)};bk.onclick=function(){set(false)};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)})})();
 </script>
 <script>
 (function(){
