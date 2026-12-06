@@ -395,15 +395,31 @@ function fitTo(api,geo){
   var b=geo.features.length?bboxOf(geo):[DATA.bbox[0],DATA.bbox[1],DATA.bbox[2],DATA.bbox[3]];
   ml.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:30,maxZoom:11,duration:700});
 }
+function tipRow(l,v,dot){return "<tr><td style='padding:1px 12px 1px 0;color:#667'>"+(dot?"<i style='display:inline-block;width:9px;height:9px;border-radius:5px;background:"+dot+";margin-right:6px'></i>":"")+l+"</td><td style='text-align:right;white-space:nowrap'>"+v+"</td></tr>"}
+function tipHead(i,extra){return "<div style='font-size:14px;font-weight:700;line-height:1.2'>"+esc(COM[i][0])+" <span style='font-weight:400;color:#889;font-size:12px'>("+COM[i][1]+")</span></div>"+(extra?"<div style='color:#889;font-size:11px'>"+extra+"</div>":"")}
+function tipWrap(h,rows,foot){return "<div style='min-width:220px;font:12px/1.4 system-ui,sans-serif'>"+h+"<table style='border-collapse:collapse;width:100%;margin-top:5px;font:12px/1.4 system-ui,sans-serif'>"+rows+"</table>"+(foot?"<div style='margin-top:5px;padding-top:4px;border-top:1px solid #e3e6ea;color:#889;font-size:11px'>"+foot+"</div>":"")+"</div>"}
+function tipChoro(i,a){
+  var rows=tipRow("Risorse totali","<b>"+fmtM(a.tot)+"</b>");
+  if(a.nA)rows+=tipRow("Opere pubbliche",a.nA+" · "+fmtM(a.A));
+  if(a.nB)rows+=tipRow("Incentivi imprese",a.nB+" · "+fmtM(a.B));
+  if(a.nA)rows+=tipRow("Opere concluse",pct(a.done,a.A)+" % dell'importo");
+  var foot=a.late?"<span style='color:#d7301f;font-weight:600'>● "+a.late+(a.late===1?" opera ferma":" opere ferme")+"</span> (ultimo SAL oltre "+F.sal+" mesi fa)":"Clic: filtra il cruscotto su questo comune";
+  return tipWrap(tipHead(i,COM[i][2]?"fuori cratere":""),rows,foot);
+}
+function tipPie(i,a){
+  var rows="";
+  for(var s=0;s<5;s++){var v=a["e"+(4-s)];if(v>0)rows+=tipRow(ST[s][0]+" ("+a.n[s]+")","<b>"+fmtM(v*1e6)+"</b> · "+pct(v,a.A_meur)+" %",ST[s][1])}
+  return tipWrap(tipHead(i,"opere pubbliche · "+a.A_n+(a.A_n===1?" intervento":" interventi")),rows,"Totale "+fmtM(a.A_meur*1e6)+" · clic: filtra il cruscotto");
+}
 function geoFor(){
   var agg={};
-  RM.forEach(function(r){var it=IT[r[0]],a=agg[r[1]]||(agg[r[1]]={tot:0,A:0,done:0,late:0,ids:{}});
-    a.tot+=r[2];if(it[0]==="A"){a.A+=r[2];if(it[5]<=1)a.done+=r[2];if(late(it)&&!a.ids[r[0]]){a.ids[r[0]]=1;a.late++}}});
+  RM.forEach(function(r){var it=IT[r[0]],a=agg[r[1]]||(agg[r[1]]={tot:0,A:0,B:0,nA:0,nB:0,done:0,late:0,ids:{}});
+    a.tot+=r[2];if(it[0]==="A"){a.A+=r[2];a.nA++;if(it[5]<=1)a.done+=r[2];if(late(it)&&!a.ids[r[0]]){a.ids[r[0]]=1;a.late++}}else{a.B+=r[2];a.nB++}});
   var feats=[];
   DATA.geo.features.forEach(function(f){var i=comIdx[f.properties.istat],a=agg[i];if(!a)return;
     var v=F.metric==="tot"?a.tot/1e6:F.metric==="pct"?(a.A?100*a.done/a.A:null):a.late;
     if(v==null)return;
-    feats.push({type:"Feature",geometry:f.geometry,properties:{istat:f.properties.istat,comune:COM[i][0],prov:COM[i][1],val:+v.toFixed(2),tot:+(a.tot/1e6).toFixed(2),pct:a.A?Math.round(100*a.done/a.A):0,late:a.late}})});
+    feats.push({type:"Feature",geometry:f.geometry,properties:{istat:f.properties.istat,comune:COM[i][0],prov:COM[i][1],val:+v.toFixed(2),tip:tipChoro(i,a)}})});
   return{type:"FeatureCollection",features:feats};
 }
 var METRIC={tot:{cs:["#fbf3df","#dbe6f1","#b3cbe2","#7fa6cb","#4e7fae","#2c5f8a"],rg:[0,0.01,0.5,1,2,5,200],u:" M€",t:"Risorse per comune (M€)"},
@@ -414,14 +430,14 @@ function layer(geo){var m=METRIC[F.metric];
     .binding({geo:"geometry",id:"istat",value:"val",title:"comune"})
     .type("CHOROPLETH")
     .style({colorscheme:m.cs,ranges:m.rg,fillopacity:0.8,linecolor:"#ffffff",linewidth:0.4,units:m.u,valuedecimals:F.metric==="tot"?1:0,showdata:"true"})
-    .meta({name:"cruscotto",tooltip:"<b>{{comune}}</b> ({{prov}})<br>Risorse: <b>{{tot}} M€</b><br>Opere concluse: {{pct}} %<br>Opere con SAL fermo: {{late}}",title:m.t})
+    .meta({name:"cruscotto",tooltip:"{{raw.tip}}",title:m.t})
     .title(m.t).define()}
 function pieRows(){
   var m={};
   R.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A")return;var c=COM[r[1]];if(c[4]==null)return;
-    var a=m[r[1]]||(m[r[1]]={istat:c[3],comune:c[0],prov:c[1],lat:c[4],lon:c[5],e0:0,e1:0,e2:0,e3:0,e4:0,A_n:0,A_meur:0,ids:{}});
-    a["e"+(4-it[5])]+=r[2]/1e6;a.A_meur+=r[2]/1e6;if(!a.ids[r[0]]){a.ids[r[0]]=1;a.A_n++}});
-  return Object.keys(m).map(function(k){var a=m[k];delete a.ids;["e0","e1","e2","e3","e4","A_meur"].forEach(function(x){a[x]=+a[x].toFixed(3)});return a});
+    var a=m[r[1]]||(m[r[1]]={istat:c[3],comune:c[0],prov:c[1],lat:c[4],lon:c[5],e0:0,e1:0,e2:0,e3:0,e4:0,A_n:0,A_meur:0,n:[0,0,0,0,0],ids:{}});
+    a["e"+(4-it[5])]+=r[2]/1e6;a.A_meur+=r[2]/1e6;a.n[it[5]]++;if(!a.ids[r[0]]){a.ids[r[0]]=1;a.A_n++}});
+  return Object.keys(m).map(function(k){var a=m[k];delete a.ids;["e0","e1","e2","e3","e4","A_meur"].forEach(function(x){a[x]=+a[x].toFixed(3)});a.tip=tipPie(+k,a);return a});
 }
 function pieLayer(rows){
   return ixmaps.layer("torte").data({obj:rows,type:"json"})
@@ -429,7 +445,7 @@ function pieLayer(rows){
     .type("CHART|PIE|SIZE|NOLEGEND")
     .style({colorscheme:ST.map(function(s){return s[1]}),label:ST.map(function(s){return s[0]}),
             normalsizevalue:"10",scale:0.8,units:" M€",valuedecimals:2,fillopacity:0.9,linecolor:"#ffffff",linewidth:0.5,showdata:"true"})
-    .meta({name:"torte",tooltip:"<b>{{comune}}</b> ({{prov}}) – opere pubbliche<br>{{A_n}} interventi, <b>{{A_meur}} M€</b> per stato<br>{{theme.item.chart}}<span style='color:#888'>Clic: filtra il cruscotto</span>"})
+    .meta({name:"torte",tooltip:"{{raw.tip}}"})
     .define();
 }
 function updatePies(api){
@@ -449,7 +465,7 @@ function updateMap(){
 function initMap(){
   if(typeof ixmaps==="undefined"){$("map").innerHTML="<div class='note' style='padding:20px'>Motore ixmaps-gl non raggiungibile (rete?).</div>";return}
   var geo=geoFor();
-  myMap=ixmaps.Map("map",{mapType:"OpenFreeMap - Positron",mode:"info",legend:"closed",tools:false},function(map){
+  myMap=ixmaps.Map("map",{mapType:"OpenFreeMap - Positron",mode:"info",legend:"closed"},function(map){
     map.view([42.7,13.3],7).options({objectscaling:"dynamic",normalSizeScale:"2000000"}).layer(layer(geo)).layer(pieLayer(pieRows()));
     map.on("click",function(e){var r=e&&e.record,ist=r&&r.istat;if(ist!=null&&comIdx[ist]!=null){var i=comIdx[ist];F.com=F.com===i?null:i;noZoom=true;refresh()}});
   });
