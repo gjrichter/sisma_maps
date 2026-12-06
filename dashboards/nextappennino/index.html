@@ -429,7 +429,7 @@ function layer(geo){var m=METRIC[F.metric];
   return ixmaps.layer("comuni").data({obj:geo,type:"geojson"})
     .binding({geo:"geometry",id:"istat",value:"val",title:"comune"})
     .type("CHOROPLETH")
-    .style({colorscheme:m.cs,ranges:m.rg,fillopacity:"auto",linecolor:"#ffffff",linewidth:0.4,units:m.u,valuedecimals:F.metric==="tot"?1:0,showdata:"true"})
+    .style({colorscheme:m.cs,ranges:m.rg,fillopacity:"auto",autoopacityzoom:8,autoopacityfloor:0.15,autoopacityhalf:2,linecolor:"#ffffff",linewidth:0.4,units:m.u,valuedecimals:F.metric==="tot"?1:0,showdata:"true"})
     .meta({name:"cruscotto",tooltip:"{{tip}}",title:m.t})
     .title(m.t).define()}
 function pieRows(){
