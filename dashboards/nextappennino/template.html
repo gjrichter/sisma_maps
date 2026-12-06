@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NextAppennino · cruscotto di monitoraggio</title>
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--fg:#1d2733;--mut:#66707c;--line:#e3e6ea;--link:#2c6fb0;--acc:#d7301f;--inc:#8c6bb1;
+ --s0:#1a9850;--s1:#91cf60;--s2:#fdae61;--s3:#9ecae1;--s4:#bdbdbd}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--link)}
+header.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;position:sticky;top:0;z-index:20}
+header.top h1{margin:0;font-size:19px}
+header.top .sub{color:var(--mut);font-size:12.5px}
+.filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
+.filters label{display:flex;gap:5px;align-items:center;font-size:13px;color:var(--mut)}
+.filters select,.filters input[type=search]{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--fg)}
+.filters input[type=search]{min-width:200px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:2px 10px;font-size:12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip i{width:10px;height:10px;border-radius:5px;display:inline-block}
+.chip.off{opacity:.4}
+.chip.active{background:#e8f0f9;border-color:var(--link)}
+button.reset{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 10px;cursor:pointer}
+main{max-width:1500px;margin:0 auto;padding:18px 24px 50px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.card h2{margin:0 0 2px;font-size:14px}
+.card .note{color:var(--mut);font-size:12px;margin-bottom:10px}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .v{font-size:25px;font-weight:700;letter-spacing:-.5px}
+.kpi .l{color:var(--mut);font-size:12px}
+.kpi .d{font-size:12px;color:var(--mut);margin-top:2px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:1/-1}
+@media(max-width:1100px){.c4,.c5,.c6,.c7,.c8{grid-column:1/-1}}
+#map{flex:1;min-height:520px;border-radius:6px;overflow:hidden;background:#e9edf1}
+.metric{display:flex;gap:6px;margin:0 0 8px}
+.metric button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 9px;cursor:pointer}
+.metric button.on{background:var(--link);border-color:var(--link);color:#fff}
+.bars .row{display:grid;grid-template-columns:120px 1fr 92px;gap:8px;align-items:center;margin:5px 0;cursor:pointer}
+.bars .row:hover .lab{color:var(--link)}
+.bars .lab{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .trk{height:16px;display:flex;border-radius:3px;overflow:hidden;background:#f0f2f4}
+.bars .trk span{display:block;height:100%}
+.bars .val{font-size:12px;text-align:right;color:var(--mut);white-space:nowrap}
+.bars .row.sel .lab{font-weight:700;color:var(--link)}
+.stack{height:30px;display:flex;border-radius:5px;overflow:hidden;margin:6px 0 10px}
+.stack span{display:block;height:100%}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:#f8f9fa;cursor:pointer;white-space:nowrap;font-weight:600}
+th.sorted::after{content:" ▾"}th.sorted.asc::after{content:" ▴"}
+td.num{text-align:right;white-space:nowrap}
+.badge{display:inline-block;padding:0 7px;border-radius:9px;font-weight:600;white-space:nowrap;font-size:11.5px;color:#1d2733}
+.badge.dk{color:#fff}
+.tbl-wrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.flag{color:var(--acc);font-weight:600;white-space:nowrap}
+.pager{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--mut)}
+.pager button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:5px;padding:2px 10px;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+.alerts .it{border-left:3px solid var(--acc);padding:4px 0 4px 9px;margin:6px 0;cursor:pointer}
+.alerts .it:hover{background:#faf3f2}
+.alerts .t{display:block;font-size:12.5px}.alerts .m{color:var(--mut);font-size:11.5px}
+svg text{font:11px system-ui,sans-serif;fill:var(--mut)}
+.tl rect{cursor:pointer}
+footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>NextAppennino · cruscotto di monitoraggio</h1>
+  <div class="sub">Fondo complementare PNC aree sisma 2009-2016 · <span id="snap"></span></div>
+  <div class="filters">
+    <label>Provincia <select id="fProv"></select></label>
+    <label>Tipo <select id="fTipo"><option value="">opere + incentivi</option><option value="A">solo opere pubbliche (A)</option><option value="B">solo incentivi a imprese (B)</option></select></label>
+    <label>Cratere <select id="fFuori"><option value="">tutti i comuni</option><option value="0">solo cratere sisma</option><option value="1">solo fuori cratere</option></select></label>
+    <label>Stato opere</label><div class="chips" id="chipsSt"></div>
+    <label>SAL fermo da oltre <select id="fSal"><option value="3">3 mesi</option><option value="6" selected>6 mesi</option><option value="12">12 mesi</option></select></label>
+    <input type="search" id="q" placeholder="cerca titolo, impresa, CUP, comune…">
+    <span class="chips" id="active"></span>
+    <button class="reset" id="reset">azzera filtri</button>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card c7" style="display:flex;flex-direction:column">
+    <h2>Mappa dei comuni</h2>
+    <div class="note">Clic su un comune per filtrare l'intero cruscotto.</div>
+    <div class="metric" id="metric">
+      <button data-m="tot" class="on">risorse (M€)</button>
+      <button data-m="pct">% completato</button>
+      <button data-m="late">opere ferme</button>
+    </div>
+    <div id="map"></div>
+  </section>
+
+  <div class="c5" style="display:grid;gap:16px;align-content:start">
+    <section class="card">
+      <h2>Stato delle opere pubbliche</h2>
+      <div class="note">Importo per stato (macro-misura A). Clic su una voce per filtrare.</div>
+      <div class="stack" id="stackSt"></div>
+      <div id="legSt"></div>
+    </section>
+    <section class="card alerts">
+      <h2>Da monitorare</h2>
+      <div class="note" id="alertNote"></div>
+      <div id="alerts"></div>
+    </section>
+  </div>
+
+  <section class="card c6">
+    <h2>Per provincia</h2>
+    <div class="note">Opere per stato; viola = incentivi a imprese. Clic per filtrare.</div>
+    <div class="bars" id="byProv"></div>
+  </section>
+
+  <section class="card c6">
+    <h2>Per misura</h2>
+    <div class="note">Linee di intervento (A = opere, B = incentivi). Clic per filtrare.</div>
+    <div class="bars" id="byMis"></div>
+  </section>
+
+  <section class="card c7">
+    <h2>Ultimo stato di avanzamento (SAL) per mese</h2>
+    <div class="note">Opere in corso e ultimate, per mese dell'ultimo SAL registrato. Barre piene: opere ancora in corso.</div>
+    <div id="timeline"></div>
+  </section>
+
+  <section class="card c5">
+    <h2>Primi 12 comuni per risorse</h2>
+    <div class="note">Clic per filtrare sul comune.</div>
+    <div class="bars" id="byCom"></div>
+  </section>
+
+  <section class="card c12">
+    <h2>Elenco progetti <span id="cnt" style="color:var(--mut);font-weight:400"></span></h2>
+    <div class="note"><a href="#" id="csv">scarica CSV dell'elenco filtrato</a> · intestazione di colonna = ordina</div>
+    <div class="tbl-wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <div class="pager"><button id="prev">‹</button><span id="pg"></span><button id="next">›</button></div>
+  </section>
+</main>
+<footer>Fonte: elaborazione di ANAC (SAL e collaudi), OpenCUP e dati PNC aree sisma, come nella mappa <i>NextAppennino – progetti per comune</i>. Lo stato è una fotografia: per aggiornare, rigenera i dati con <code>python3 build.py</code>. Un progetto che coinvolge più comuni conta una volta sola nei totali; l'importo è ripartito in parti uguali tra i comuni. “Opera ferma” = lavori in corso il cui ultimo SAL precede la data di riferimento (ultimo SAL presente nei dati) di più mesi della soglia scelta.</footer>
+
+<script>
+/*DATA*/
+</script>
+<script>
+(function(){
+"use strict";
+var ST=[["collaudato","#1a9850",1],["lavori ultimati","#91cf60",1],["lavori in corso (SAL)","#fdae61",0],["solo affidamenti","#9ecae1",0],["nessuna gara ANAC","#bdbdbd",0]];
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var fmt=function(v){return v>=1e6?(v/1e6).toFixed(1).replace(".",",")+" M€":v>=1e3?Math.round(v/1e3).toLocaleString("it-IT")+" k€":Math.round(v)+" €"};
+var fmtM=function(v){return (v/1e6).toFixed(2).replace(".",",")+" M€"};
+var pct=function(a,b){return b?Math.round(100*a/b):0};
+var mi=function(ym){var p=ym.split("-");return +p[0]*12+ +p[1]-1};
+var ymOf=function(i){var y=Math.floor(i/12),m=i%12+1;return y+"-"+(m<10?"0":"")+m};
+/* ITEMS: [tipo, misura, titolo, sub, importo, stato, sal, cup, ncomuni]; ROWS: [item, comune, quota] */
+var COM=DATA.comuni, IT=DATA.items, RW=DATA.rows, REF=mi(DATA.ref);
+var F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:"tot"};
+var sortK="imp",sortAsc=false,page=0,PAGE=50;
+$("snap").textContent="dati al "+DATA.generated+" · ultimo SAL registrato: "+DATA.ref;
+
+// ---------- filter ----------
+function late(it){return it[0]==="A"&&it[5]===2&&it[6]&&(REF-mi(it[6]))>F.sal}
+function passRow(r){
+  var it=IT[r[0]],c=COM[r[1]];
+  if(F.tipo&&it[0]!==F.tipo)return false;
+  if(F.prov&&c[1]!==F.prov)return false;
+  if(F.fuori!==""&&String(c[2])!==F.fuori)return false;
+  if(F.com&&r[1]!==F.com)return false;
+  if(F.mis&&it[1]!==F.mis)return false;
+  if(it[0]==="A"&&!F.st[it[5]])return false;
+  if(F.q){var t=(it[2]+" "+it[3]+" "+it[7]+" "+c[0]+" "+it[1]).toLowerCase();if(t.indexOf(F.q)<0)return false}
+  return true;
+}
+var R=[];
+function sum(rows,fn){var s=0;rows.forEach(function(r){s+=fn(r)});return s}
+function refresh(){
+  R=RW.filter(passRow);
+  drawKpis();drawStato();drawAlerts();drawBars();drawTimeline();drawActive();page=0;drawTable();updateMap();
+}
+
+// ---------- KPIs ----------
+function drawKpis(){
+  var A=R.filter(function(r){return IT[r[0]][0]==="A"}),B=R.filter(function(r){return IT[r[0]][0]==="B"});
+  var sA=sum(A,function(r){return r[2]}),sB=sum(B,function(r){return r[2]});
+  var done=sum(A,function(r){return IT[r[0]][5]<=1?r[2]:0});
+  var sal=sum(A,function(r){return IT[r[0]][5]===2?r[2]:0});
+  var aff=sum(A,function(r){return IT[r[0]][5]>=3?r[2]:0});
+  var nA=new Set(A.map(function(r){return r[0]})).size,nB=new Set(B.map(function(r){return r[0]})).size;
+  var nDone=new Set(A.filter(function(r){return IT[r[0]][5]<=1}).map(function(r){return r[0]})).size;
+  var lateIds=new Set(A.filter(function(r){return late(IT[r[0]])}).map(function(r){return r[0]}));
+  var lateImp=sum(A.filter(function(r){return lateIds.has(r[0])}),function(r){return r[2]});
+  var nCom=new Set(R.map(function(r){return r[1]})).size;
+  var k=[["Risorse totali",fmtM(sA+sB),nCom+" comuni"],
+   ["Opere pubbliche (A)",nA.toLocaleString("it-IT"),fmtM(sA)],
+   ["Incentivi a imprese (B)",nB.toLocaleString("it-IT"),fmtM(sB)],
+   ["Opere concluse",pct(done,sA)+"%",nDone+" opere · "+fmtM(done)],
+   ["Lavori in corso",pct(sal,sA)+"%",fmtM(sal)],
+   ["Solo affidate / senza gara",pct(aff,sA)+"%",fmtM(aff)],
+   ["Opere ferme (> "+F.sal+" mesi)",lateIds.size.toLocaleString("it-IT"),fmtM(lateImp)+" · SAL fermo"]];
+  $("kpis").innerHTML=k.map(function(x,i){return "<div class='kpi'><div class='l'>"+x[0]+"</div><div class='v'"+(i===6&&lateIds.size?" style='color:var(--acc)'":"")+">"+x[1]+"</div><div class='d'>"+x[2]+"</div></div>"}).join("");
+}
+
+// ---------- stato ----------
+function drawStato(){
+  var A=R.filter(function(r){return IT[r[0]][0]==="A"});
+  var tot=sum(A,function(r){return r[2]});
+  var by=[0,0,0,0,0],n=[new Set,new Set,new Set,new Set,new Set];
+  A.forEach(function(r){var s=IT[r[0]][5];by[s]+=r[2];n[s].add(r[0])});
+  $("stackSt").innerHTML=ST.map(function(s,i){return by[i]?"<span style='width:"+(100*by[i]/tot)+"%;background:"+s[1]+"' title='"+s[0]+"'></span>":""}).join("");
+  $("legSt").innerHTML=ST.map(function(s,i){
+    return "<div class='chip"+(F.st[i]?"":" off")+"' data-st='"+i+"' style='display:flex;margin:4px 0;justify-content:space-between'><span><i style='background:"+s[1]+"'></i> "+s[0]+"</span><span>"+n[i].size+" opere · "+fmtM(by[i])+" · "+pct(by[i],tot)+"%</span></div>";
+  }).join("");
+  $("legSt").querySelectorAll("[data-st]").forEach(function(e){e.onclick=function(){toggleSt(+e.dataset.st)}});
+}
+function toggleSt(i){F.st[i]=F.st[i]?0:1;if(!Object.keys(F.st).some(function(k){return F.st[k]}))F.st={0:1,1:1,2:1,3:1,4:1};buildChips();refresh()}
+function buildChips(){
+  $("chipsSt").innerHTML=ST.map(function(s,i){return "<span class='chip"+(F.st[i]?"":" off")+"' data-st='"+i+"'><i style='background:"+s[1]+"'></i>"+s[0]+"</span>"}).join("");
+  $("chipsSt").querySelectorAll("[data-st]").forEach(function(e){e.onclick=function(){toggleSt(+e.dataset.st)}});
+}
+
+// ---------- alerts ----------
+function drawAlerts(){
+  var seen={},L=[];
+  R.forEach(function(r){var it=IT[r[0]];if(late(it)&&!seen[r[0]]){seen[r[0]]=1;L.push(r)}});
+  L.sort(function(a,b){return IT[b[0]][4]-IT[a[0]][4]});
+  $("alertNote").textContent=L.length+" opere con lavori in corso e SAL fermo da oltre "+F.sal+" mesi (rispetto a "+DATA.ref+"). Prime 8 per importo.";
+  $("alerts").innerHTML=L.slice(0,8).map(function(r){var it=IT[r[0]],c=COM[r[1]];
+    return "<div class='it' data-q='"+esc(it[7])+"'><span class='t'>"+esc(it[2].slice(0,110))+"</span><span class='m'>"+esc(c[0])+" ("+c[1]+") · "+fmt(it[4])+" · ultimo SAL "+it[6]+" · "+(REF-mi(it[6]))+" mesi fa</span></div>"}).join("")||"<div class='note'>Nessuna opera ferma con i filtri attuali.</div>";
+  $("alerts").querySelectorAll("[data-q]").forEach(function(e){e.onclick=function(){$("q").value=e.dataset.q;F.q=e.dataset.q.toLowerCase();refresh();$("tbl").scrollIntoView({behavior:"smooth"})}});
+}
+
+// ---------- bars ----------
+function barRows(el,groups,selKey,onclick,limit){
+  // groups: [{key,label,tot,parts:[[color,val]],txt}]
+  var mx=Math.max.apply(null,groups.map(function(g){return g.tot}))||1;
+  el.innerHTML=groups.slice(0,limit||99).map(function(g){
+    return "<div class='row"+(selKey===g.key?" sel":"")+"' data-k='"+esc(g.key)+"'><div class='lab' title='"+esc(g.label)+"'>"+esc(g.label)+"</div><div class='trk'><div style='display:flex;width:"+(100*g.tot/mx)+"%'>"+
+      g.parts.map(function(p){return p[1]?"<span style='width:"+(100*p[1]/g.tot)+"%;background:"+p[0]+"'></span>":""}).join("")+"</div></div><div class='val'>"+g.txt+"</div></div>"}).join("");
+  el.querySelectorAll(".row").forEach(function(e){e.onclick=function(){onclick(e.dataset.k)}});
+}
+function groupBy(keyFn,labelFn){
+  var m={};
+  R.forEach(function(r){var it=IT[r[0]],k=keyFn(r);if(k==null)return;var g=m[k]||(m[k]={key:String(k),label:labelFn(k,r),tot:0,s:[0,0,0,0,0],b:0,ids:new Set});
+    g.tot+=r[2];g.ids.add(r[0]);if(it[0]==="A")g.s[it[5]]+=r[2];else g.b+=r[2]});
+  return Object.keys(m).map(function(k){var g=m[k];g.parts=ST.map(function(s,i){return[s[1],g.s[i]]}).concat([["#8c6bb1",g.b]]);g.txt=fmtM(g.tot)+" · "+g.ids.size;return g}).sort(function(a,b){return b.tot-a.tot});
+}
+function drawBars(){
+  barRows($("byProv"),groupBy(function(r){return COM[r[1]][1]},function(k){return k}),F.prov,function(k){F.prov=F.prov===k?"":k;$("fProv").value=F.prov;refresh()});
+  barRows($("byMis"),groupBy(function(r){return IT[r[0]][1]},function(k,r){return k+(IT[r[0]][0]==="A"?" · opere":" · incentivi")}).sort(function(a,b){return a.key<b.key?-1:1}),F.mis,function(k){F.mis=F.mis===k?null:k;refresh()});
+  barRows($("byCom"),groupBy(function(r){return r[1]},function(k){return COM[k][0]+" ("+COM[k][1]+")"}),F.com==null?null:String(F.com),function(k){F.com=F.com===+k?null:+k;refresh()},12);
+}
+
+// ---------- timeline ----------
+function drawTimeline(){
+  var m={},ids={};
+  R.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A"||!it[6]||it[5]>2||ids[r[0]])return;ids[r[0]]=1;var k=mi(it[6]);var g=m[k]||(m[k]=[0,0]);g[it[5]===2?0:1]++});
+  var ks=Object.keys(m).map(Number);
+  if(!ks.length){$("timeline").innerHTML="<div class='note'>Nessun SAL con i filtri attuali.</div>";return}
+  var a=Math.min.apply(null,ks),b=Math.max.apply(null,ks),W=760,H=210,pl=30,pb=22,n=b-a+1,bw=Math.max(3,Math.min(26,(W-pl)/n-2));
+  var mx=Math.max.apply(null,ks.map(function(k){return m[k][0]+m[k][1]}));
+  var sv="<svg viewBox='0 0 "+W+" "+H+"' width='100%' class='tl'>";
+  for(var t=0;t<=4;t++){var y=H-pb-(H-pb-8)*t/4;sv+="<line x1='"+pl+"' x2='"+W+"' y1='"+y+"' y2='"+y+"' stroke='#eef0f2'/><text x='"+(pl-4)+"' y='"+(y+3)+"' text-anchor='end'>"+Math.round(mx*t/4)+"</text>"}
+  for(var k=a;k<=b;k++){var g=m[k]||[0,0],x=pl+(k-a)*((W-pl)/n)+1,h1=(H-pb-8)*g[0]/mx,h2=(H-pb-8)*g[1]/mx;
+    var late_=(REF-k)>F.sal;
+    sv+="<rect x='"+x+"' y='"+(H-pb-h1)+"' width='"+bw+"' height='"+h1+"' fill='"+(late_?"#d7301f":"#fdae61")+"'><title>"+ymOf(k)+": "+g[0]+" in corso</title></rect>"+
+        "<rect x='"+x+"' y='"+(H-pb-h1-h2)+"' width='"+bw+"' height='"+h2+"' fill='#91cf60'><title>"+ymOf(k)+": "+g[1]+" ultimate</title></rect>";
+    if((k-a)%Math.ceil(n/12)===0&&(b-k>=Math.ceil(n/12)/2||k===b))sv+="<text x='"+(x+bw/2)+"' y='"+(H-6)+"' text-anchor='middle'>"+ymOf(k)+"</text>";
+  }
+  sv+="</svg><div class='note' style='margin:4px 0 0'><span class='chip' style='cursor:default'><i style='background:#fdae61'></i>in corso</span> <span class='chip' style='cursor:default'><i style='background:#d7301f'></i>in corso, SAL fermo</span> <span class='chip' style='cursor:default'><i style='background:#91cf60'></i>ultimate/collaudate</span></div>";
+  $("timeline").innerHTML=sv;
+}
+
+// ---------- table ----------
+var COLS=[["tipo","Tipo"],["mis","Misura"],["titolo","Progetto"],["com","Comune"],["imp","Importo"],["stato","Stato"],["sal","Ultimo SAL"],["cup","CUP"]];
+function tableRows(){
+  var seen={},L=[];
+  R.forEach(function(r){var it=IT[r[0]],c=COM[r[1]];
+    var key=r[0]; if(seen[key]){seen[key].coms.push(c[0]);return}
+    var o={tipo:it[0],mis:it[1],titolo:it[2],sub:it[3],imp:it[4],stato:it[0]==="A"?it[5]:-1,sal:it[6]||"",cup:it[7],n:it[8],com:c[0],coms:[c[0]],lt:late(it)};seen[key]=o;L.push(o)});
+  L.forEach(function(o){if(o.coms.length>1)o.com=o.coms[0]+" +"+(o.coms.length-1)});
+  var k=sortK,d=sortAsc?1:-1;
+  L.sort(function(a,b){var x=a[k],y=b[k];return (typeof x==="number"?x-y:String(x).localeCompare(String(y),"it"))*d});
+  return L;
+}
+function drawTable(){
+  var L=tableRows(),np=Math.max(1,Math.ceil(L.length/PAGE));if(page>=np)page=np-1;
+  $("cnt").textContent="· "+L.length.toLocaleString("it-IT")+" progetti";
+  $("tbl").tHead.innerHTML="<tr>"+COLS.map(function(c){return "<th data-k='"+c[0]+"' class='"+(sortK===c[0]?"sorted"+(sortAsc?" asc":""):"")+"'>"+c[1]+"</th>"}).join("")+"</tr>";
+  $("tbl").tHead.querySelectorAll("th").forEach(function(th){th.onclick=function(){var k=th.dataset.k;if(sortK===k)sortAsc=!sortAsc;else{sortK=k;sortAsc=(k==="titolo"||k==="com"||k==="tipo"||k==="mis")}drawTable()}});
+  $("tbl").tBodies[0].innerHTML=L.slice(page*PAGE,page*PAGE+PAGE).map(function(o){
+    var st=o.stato>=0?ST[o.stato]:null;
+    return "<tr><td>"+o.tipo+"</td><td>"+esc(o.mis)+"</td><td>"+(o.tipo==="B"?"<b>"+esc(o.titolo)+"</b> "+esc(o.sub):esc(o.titolo))+(o.n>1?" <span style='color:var(--mut)'>· su "+o.n+" comuni</span>":"")+"</td><td>"+esc(o.com)+"</td><td class='num'>"+fmt(o.imp)+"</td><td>"+(st?"<span class='badge"+(o.stato===0?" dk":"")+"' style='background:"+st[1]+"'>"+st[0]+"</span>":"—")+"</td><td class='num'>"+(o.sal?o.sal+(o.lt?" <span class='flag'>● fermo</span>":""):"")+"</td><td><a target='_blank' rel='noopener' href='https://www.opencup.gov.it/portale/web/opencup/home/progetto/-/cup/"+esc(o.cup)+"'>"+esc(o.cup)+"</a></td></tr>"}).join("");
+  $("pg").textContent="pagina "+(page+1)+" di "+np;$("prev").disabled=page===0;$("next").disabled=page>=np-1;
+}
+$("prev").onclick=function(){page--;drawTable()};$("next").onclick=function(){page++;drawTable()};
+$("csv").onclick=function(e){e.preventDefault();var L=tableRows();var q=function(s){return '"'+String(s).replace(/"/g,'""')+'"'};
+  var out=["tipo,misura,progetto,comuni,importo_eur,stato,ultimo_sal,cup"].concat(L.map(function(o){return [o.tipo,o.mis,q(o.tipo==="B"?o.titolo+" "+o.sub:o.titolo),q(o.coms.join("; ")),o.imp,o.stato>=0?ST[o.stato][0]:"",o.sal,o.cup].join(",")}));
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+out.join("\n")],{type:"text/csv"}));a.download="nextappennino_progetti.csv";a.click()};
+
+// ---------- active filter chips ----------
+function drawActive(){
+  var c=[];
+  if(F.com!=null)c.push(["com","comune: "+COM[F.com][0]]);if(F.mis)c.push(["mis","misura "+F.mis]);
+  $("active").innerHTML=c.map(function(x){return "<span class='chip active' data-x='"+x[0]+"'>"+esc(x[1])+" ✕</span>"}).join("");
+  $("active").querySelectorAll("[data-x]").forEach(function(e){e.onclick=function(){F[e.dataset.x]=null;refresh()}});
+}
+
+// ---------- controls ----------
+var provs=Array.from(new Set(COM.map(function(c){return c[1]}))).sort();
+$("fProv").innerHTML="<option value=''>tutte</option>"+provs.map(function(p){return "<option>"+p+"</option>"}).join("");
+$("fProv").onchange=function(){F.prov=this.value;refresh()};
+$("fTipo").onchange=function(){F.tipo=this.value;refresh()};
+$("fFuori").onchange=function(){F.fuori=this.value;refresh()};
+$("fSal").onchange=function(){F.sal=+this.value;refresh()};
+$("q").oninput=function(){F.q=this.value.trim().toLowerCase();clearTimeout(this._t);this._t=setTimeout(refresh,200)};
+$("reset").onclick=function(){F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:F.metric};
+  $("fProv").value="";$("fTipo").value="";$("fFuori").value="";$("fSal").value="6";$("q").value="";buildChips();refresh()};
+$("metric").querySelectorAll("button").forEach(function(b){b.onclick=function(){F.metric=b.dataset.m;$("metric").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});updateMap()}});
+buildChips();
+
+// ---------- map ----------
+var comIdx={};COM.forEach(function(c,i){comIdx[c[3]]=i});
+var mapApi=null,myMap=null;
+function geoFor(){
+  var agg={};
+  R.forEach(function(r){var it=IT[r[0]],a=agg[r[1]]||(agg[r[1]]={tot:0,A:0,done:0,late:0,ids:{}});
+    a.tot+=r[2];if(it[0]==="A"){a.A+=r[2];if(it[5]<=1)a.done+=r[2];if(late(it)&&!a.ids[r[0]]){a.ids[r[0]]=1;a.late++}}});
+  var feats=[];
+  DATA.geo.features.forEach(function(f){var i=comIdx[f.properties.istat],a=agg[i];if(!a)return;
+    var v=F.metric==="tot"?a.tot/1e6:F.metric==="pct"?(a.A?100*a.done/a.A:null):a.late;
+    if(v==null)return;
+    feats.push({type:"Feature",geometry:f.geometry,properties:{istat:f.properties.istat,comune:COM[i][0],prov:COM[i][1],val:+v.toFixed(2),tot:+(a.tot/1e6).toFixed(2),pct:a.A?Math.round(100*a.done/a.A):0,late:a.late}})});
+  return{type:"FeatureCollection",features:feats};
+}
+var METRIC={tot:{cs:["#fbf3df","#dbe6f1","#b3cbe2","#7fa6cb","#4e7fae","#2c5f8a"],rg:[0,0.01,0.5,1,2,5,200],u:" M€",t:"Risorse per comune (M€)"},
+ pct:{cs:["#d7301f","#fc8d59","#fee08b","#d9ef8b","#91cf60","#1a9850"],rg:[0,1,25,50,75,99.5,100.1],u:" %",t:"% opere concluse (in €)"},
+ late:{cs:["#fff5eb","#fdd0a2","#fd8d3c","#d94801","#8c2d04"],rg:[0,1,2,3,5,200],u:" opere",t:"Opere con SAL fermo"}};
+function layer(geo){var m=METRIC[F.metric];
+  return ixmaps.layer("comuni").data({obj:geo,type:"geojson"})
+    .binding({geo:"geometry",id:"istat",value:"val",title:"comune"})
+    .type("CHOROPLETH")
+    .style({colorscheme:m.cs,ranges:m.rg,fillopacity:0.8,linecolor:"#ffffff",linewidth:0.4,units:m.u,valuedecimals:F.metric==="tot"?1:0,showdata:"true"})
+    .meta({name:"cruscotto",tooltip:"<b>{{comune}}</b> ({{prov}})<br>Risorse: <b>{{tot}} M€</b><br>Opere concluse: {{pct}} %<br>Opere con SAL fermo: {{late}}",title:m.t})
+    .title(m.t).define()}
+function updateMap(){
+  if(!myMap)return;var geo=geoFor();
+  myMap.then(function(api){try{api.replace("cruscotto",layer(geo),"silent")}catch(e){}});
+}
+function initMap(){
+  if(typeof ixmaps==="undefined"){$("map").innerHTML="<div class='note' style='padding:20px'>Motore ixmaps-gl non raggiungibile (rete?).</div>";return}
+  var geo=geoFor();
+  myMap=ixmaps.Map("map",{mapType:"OpenFreeMap - Positron",mode:"info",legend:"closed",tools:false},function(map){
+    map.view([42.7,13.3],7).layer(layer(geo));
+    map.on("click",function(e){var r=e&&e.record,ist=r&&r.istat;if(ist!=null&&comIdx[ist]!=null){var i=comIdx[ist];F.com=F.com===i?null:i;refresh()}});
+  });
+  myMap.then(function(api){var ml=api&&api.map;if(ml)ml.fitBounds([[DATA.bbox[0],DATA.bbox[1]],[DATA.bbox[2],DATA.bbox[3]]],{padding:20,duration:0})});
+}
+refresh();
+initMap();
+})();
+</script>
+</body>
+</html>
