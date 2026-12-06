@@ -95,7 +95,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
       <button data-m="tot" class="on">risorse (M€)</button>
       <button data-m="pct">% completato</button>
       <button data-m="late">opere ferme</button>
-      <label style="margin-left:auto;display:flex;gap:5px;align-items:center;font-size:12.5px;color:var(--mut)"><input type="checkbox" id="pieOn" checked> torte: stato delle opere (M€)</label>
+      <label style="margin-left:auto;display:flex;gap:5px;align-items:center;font-size:12.5px;color:var(--mut)"><input type="checkbox" id="viewOn" checked> filtra per area visibile</label><label style="display:flex;gap:5px;align-items:center;font-size:12.5px;color:var(--mut)"><input type="checkbox" id="pieOn" checked> torte</label>
     </div>
     <div id="map"></div>
   </section>
@@ -163,7 +163,7 @@ var mi=function(ym){var p=ym.split("-");return +p[0]*12+ +p[1]-1};
 var ymOf=function(i){var y=Math.floor(i/12),m=i%12+1;return y+"-"+(m<10?"0":"")+m};
 /* ITEMS: [tipo, misura, titolo, sub, importo, stato, sal, cup, ncomuni]; ROWS: [item, comune, quota] */
 var COM=DATA.comuni, IT=DATA.items, RW=DATA.rows, REF=mi(DATA.ref);
-var F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:"tot"};
+var F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:"tot",view:true,vb:null};
 var sortK="imp",sortAsc=false,page=0,PAGE=50;
 $("snap").textContent="dati al "+DATA.generated+" · ultimo SAL registrato: "+DATA.ref;
 
@@ -180,11 +180,13 @@ function passRow(r){
   if(F.q){var t=(it[2]+" "+it[3]+" "+it[7]+" "+c[0]+" "+it[1]).toLowerCase();if(t.indexOf(F.q)<0)return false}
   return true;
 }
-var R=[];
+var R=[],RM=[];
+function inView(r){var vb=F.vb,c=COM[r[1]];if(!F.view||!vb||F.com!=null)return true;if(c[4]==null)return false;return c[4]>=vb[0]&&c[4]<=vb[2]&&c[5]>=vb[1]&&c[5]<=vb[3]}
 function sum(rows,fn){var s=0;rows.forEach(function(r){s+=fn(r)});return s}
-function refresh(){
-  R=RW.filter(passRow);
-  drawKpis();drawStato();drawAlerts();drawBars();drawTimeline();drawActive();page=0;drawTable();updateMap();
+function refresh(noMap){
+  RM=RW.filter(passRow);R=RM.filter(inView);
+  drawKpis();drawStato();drawAlerts();drawBars();drawTimeline();drawActive();page=0;drawTable();
+  if(noMap!==true)updateMap();
 }
 
 // ---------- KPIs ----------
@@ -309,9 +311,9 @@ $("csv").onclick=function(e){e.preventDefault();var L=tableRows();var q=function
 // ---------- active filter chips ----------
 function drawActive(){
   var c=[];
-  if(F.com!=null)c.push(["com","comune: "+COM[F.com][0]]);if(F.mis)c.push(["mis","misura "+F.mis]);
+  if(F.com!=null)c.push(["com","comune: "+COM[F.com][0]]);if(F.view&&F.vb&&F.com==null)c.push(["view","area visibile"]);if(F.mis)c.push(["mis","misura "+F.mis]);
   $("active").innerHTML=c.map(function(x){return "<span class='chip active' data-x='"+x[0]+"'>"+esc(x[1])+" ✕</span>"}).join("");
-  $("active").querySelectorAll("[data-x]").forEach(function(e){e.onclick=function(){F[e.dataset.x]=null;refresh()}});
+  $("active").querySelectorAll("[data-x]").forEach(function(e){e.onclick=function(){if(e.dataset.x==="view"){F.view=false;$("viewOn").checked=false;refresh(true)}else{F[e.dataset.x]=null;refresh()}}});
 }
 
 // ---------- controls ----------
@@ -322,7 +324,7 @@ $("fTipo").onchange=function(){F.tipo=this.value;refresh()};
 $("fFuori").onchange=function(){F.fuori=this.value;refresh()};
 $("fSal").onchange=function(){F.sal=+this.value;refresh()};
 $("q").oninput=function(){F.q=this.value.trim().toLowerCase();clearTimeout(this._t);this._t=setTimeout(refresh,200)};
-$("reset").onclick=function(){F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:F.metric};
+$("reset").onclick=function(){F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:F.metric,view:F.view,vb:F.vb};
   $("fProv").value="";$("fTipo").value="";$("fFuori").value="";$("fSal").value="6";$("q").value="";buildChips();refresh()};
 $("metric").querySelectorAll("button").forEach(function(b){b.onclick=function(){F.metric=b.dataset.m;$("metric").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});updateMap()}});
 buildChips();
@@ -332,7 +334,7 @@ var comIdx={};COM.forEach(function(c,i){comIdx[c[3]]=i});
 var mapApi=null,myMap=null;
 function geoFor(){
   var agg={};
-  R.forEach(function(r){var it=IT[r[0]],a=agg[r[1]]||(agg[r[1]]={tot:0,A:0,done:0,late:0,ids:{}});
+  RM.forEach(function(r){var it=IT[r[0]],a=agg[r[1]]||(agg[r[1]]={tot:0,A:0,done:0,late:0,ids:{}});
     a.tot+=r[2];if(it[0]==="A"){a.A+=r[2];if(it[5]<=1)a.done+=r[2];if(late(it)&&!a.ids[r[0]]){a.ids[r[0]]=1;a.late++}}});
   var feats=[];
   DATA.geo.features.forEach(function(f){var i=comIdx[f.properties.istat],a=agg[i];if(!a)return;
@@ -353,7 +355,7 @@ function layer(geo){var m=METRIC[F.metric];
     .title(m.t).define()}
 function pieRows(){
   var m={};
-  R.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A")return;var c=COM[r[1]];if(c[4]==null)return;
+  RM.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A")return;var c=COM[r[1]];if(c[4]==null)return;
     var a=m[r[1]]||(m[r[1]]={istat:c[3],comune:c[0],prov:c[1],lat:c[4],lon:c[5],e0:0,e1:0,e2:0,e3:0,e4:0,A_n:0,A_meur:0,ids:{}});
     a["e"+(4-it[5])]+=r[2]/1e6;a.A_meur+=r[2]/1e6;if(!a.ids[r[0]]){a.ids[r[0]]=1;a.A_n++}});
   return Object.keys(m).map(function(k){var a=m[k];delete a.ids;["e0","e1","e2","e3","e4","A_meur"].forEach(function(x){a[x]=+a[x].toFixed(3)});return a});
@@ -372,6 +374,9 @@ function updatePies(api){
   if(rows.length&&$("pieOn").checked){try{ixmaps.showTheme("torte")}catch(e){}api.replace("torte",pieLayer(rows),"silent")}
   else{try{ixmaps.hideTheme("torte")}catch(e){}}
 }
+$("viewOn").onchange=function(){F.view=this.checked;refresh(true)};
+var vbT=null;
+function syncView(ml){var b=ml.getBounds();F.vb=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()];clearTimeout(vbT);vbT=setTimeout(function(){if(F.view)refresh(true)},250)}
 $("pieOn").onchange=function(){if(myMap)myMap.then(updatePies)};
 function updateMap(){
   if(!myMap)return;var geo=geoFor();
@@ -384,7 +389,7 @@ function initMap(){
     map.view([42.7,13.3],7).options({objectscaling:"dynamic",normalSizeScale:"2000000"}).layer(layer(geo)).layer(pieLayer(pieRows()));
     map.on("click",function(e){var r=e&&e.record,ist=r&&r.istat;if(ist!=null&&comIdx[ist]!=null){var i=comIdx[ist];F.com=F.com===i?null:i;refresh()}});
   });
-  myMap.then(function(api){var ml=api&&api.map;if(ml)ml.fitBounds([[DATA.bbox[0],DATA.bbox[1]],[DATA.bbox[2],DATA.bbox[3]]],{padding:20,duration:0})});
+  myMap.then(function(api){var ml=api&&api.map;if(ml){ml.fitBounds([[DATA.bbox[0],DATA.bbox[1]],[DATA.bbox[2],DATA.bbox[3]]],{padding:20,duration:0});syncView(ml);ml.on("moveend",function(){syncView(ml)})}});
 }
 refresh();
 initMap();
