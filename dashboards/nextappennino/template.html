@@ -186,7 +186,7 @@ function sum(rows,fn){var s=0;rows.forEach(function(r){s+=fn(r)});return s}
 function refresh(noMap){
   RM=RW.filter(passRow);R=RM.filter(inView);
   drawKpis();drawStato();drawAlerts();drawBars();drawTimeline();drawActive();page=0;drawTable();
-  if(noMap!==true)updateMap();
+  if(noMap!==true)updateMap();else if(myMap)myMap.then(updatePies);
 }
 
 // ---------- KPIs ----------
@@ -355,7 +355,7 @@ function layer(geo){var m=METRIC[F.metric];
     .title(m.t).define()}
 function pieRows(){
   var m={};
-  RM.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A")return;var c=COM[r[1]];if(c[4]==null)return;
+  R.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A")return;var c=COM[r[1]];if(c[4]==null)return;
     var a=m[r[1]]||(m[r[1]]={istat:c[3],comune:c[0],prov:c[1],lat:c[4],lon:c[5],e0:0,e1:0,e2:0,e3:0,e4:0,A_n:0,A_meur:0,ids:{}});
     a["e"+(4-it[5])]+=r[2]/1e6;a.A_meur+=r[2]/1e6;if(!a.ids[r[0]]){a.ids[r[0]]=1;a.A_n++}});
   return Object.keys(m).map(function(k){var a=m[k];delete a.ids;["e0","e1","e2","e3","e4","A_meur"].forEach(function(x){a[x]=+a[x].toFixed(3)});return a});
