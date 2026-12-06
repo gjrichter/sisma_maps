@@ -341,12 +341,22 @@ $("fSal").onchange=function(){F.sal=+this.value;refresh()};
 $("q").oninput=function(){F.q=this.value.trim().toLowerCase();clearTimeout(this._t);this._t=setTimeout(refresh,200)};
 $("reset").onclick=function(){F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:F.metric,view:F.view,vb:F.vb};
   $("fProv").value="";$("fTipo").value="";$("fFuori").value="";$("fSal").value="6";$("q").value="";buildChips();refresh()};
-$("metric").querySelectorAll("button").forEach(function(b){b.onclick=function(){F.metric=b.dataset.m;$("metric").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});updateMap()}});
+$("metric").querySelectorAll("button").forEach(function(b){b.onclick=function(){F.metric=b.dataset.m;noZoom=true;$("metric").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});updateMap()}});
 buildChips();
 
 // ---------- map ----------
 var comIdx={};COM.forEach(function(c,i){comIdx[c[3]]=i});
-var mapApi=null,myMap=null;
+var mapApi=null,myMap=null,noZoom=false,firstFit=true;
+function bboxOf(geo){
+  var b=[Infinity,Infinity,-Infinity,-Infinity];
+  geo.features.forEach(function(f){(function walk(c){if(typeof c[0]==="number"){if(c[0]<b[0])b[0]=c[0];if(c[1]<b[1])b[1]=c[1];if(c[0]>b[2])b[2]=c[0];if(c[1]>b[3])b[3]=c[1]}else c.forEach(walk)})(f.geometry.coordinates)});
+  return b;
+}
+function fitTo(api,geo){
+  var ml=api&&api.map;if(!ml)return;
+  var b=geo.features.length?bboxOf(geo):[DATA.bbox[0],DATA.bbox[1],DATA.bbox[2],DATA.bbox[3]];
+  ml.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:30,maxZoom:11,duration:700});
+}
 function geoFor(){
   var agg={};
   RM.forEach(function(r){var it=IT[r[0]],a=agg[r[1]]||(agg[r[1]]={tot:0,A:0,done:0,late:0,ids:{}});
@@ -395,14 +405,15 @@ function syncView(ml){var b=ml.getBounds();F.vb=[b.getSouth(),b.getWest(),b.getN
 $("pieOn").onchange=function(){if(myMap)myMap.then(updatePies)};
 function updateMap(){
   if(!myMap)return;var geo=geoFor();
-  myMap.then(function(api){try{api.replace("cruscotto",layer(geo),"silent")}catch(e){}updatePies(api)});
+  var zoom=!noZoom;noZoom=false;
+  myMap.then(function(api){try{api.replace("cruscotto",layer(geo),"silent")}catch(e){}updatePies(api);if(zoom)fitTo(api,geo)});
 }
 function initMap(){
   if(typeof ixmaps==="undefined"){$("map").innerHTML="<div class='note' style='padding:20px'>Motore ixmaps-gl non raggiungibile (rete?).</div>";return}
   var geo=geoFor();
   myMap=ixmaps.Map("map",{mapType:"OpenFreeMap - Positron",mode:"info",legend:"closed",tools:false},function(map){
     map.view([42.7,13.3],7).options({objectscaling:"dynamic",normalSizeScale:"2000000"}).layer(layer(geo)).layer(pieLayer(pieRows()));
-    map.on("click",function(e){var r=e&&e.record,ist=r&&r.istat;if(ist!=null&&comIdx[ist]!=null){var i=comIdx[ist];F.com=F.com===i?null:i;refresh()}});
+    map.on("click",function(e){var r=e&&e.record,ist=r&&r.istat;if(ist!=null&&comIdx[ist]!=null){var i=comIdx[ist];F.com=F.com===i?null:i;noZoom=true;refresh()}});
   });
   myMap.then(function(api){var ml=api&&api.map;if(ml){ml.fitBounds([[DATA.bbox[0],DATA.bbox[1]],[DATA.bbox[2],DATA.bbox[3]]],{padding:20,duration:0});syncView(ml);ml.on("moveend",function(){syncView(ml)})}});
 }
