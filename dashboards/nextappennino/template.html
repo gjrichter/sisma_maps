@@ -124,7 +124,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     <ul>
       <li><b>Filtri in alto</b>: provincia, tipo (opere / incentivi), cratere sisma o fuori cratere, stato, soglia di SAL fermo, ricerca libera per titolo, impresa, CUP o comune. «azzera filtri» riparte da zero.</li>
       <li><b>Stati</b>: clic su uno stato = mostra solo quello; altri clic ne aggiungono o tolgono (se togli l'ultimo, tornano tutti).</li>
-      <li><b>Mappa</b>: scegli cosa colorare con <i>risorse</i>, <i>% completato</i> o <i>opere ferme</i> (quest'ultimo filtra tutto il cruscotto sulle opere ferme). Le <b>torte</b> mostrano la composizione per stato dei comuni; passa il mouse per il dettaglio.</li>
+      <li><b>Mappa</b>: scegli cosa colorare con <i>risorse</i>, <i>% completato</i> o <i>opere ferme</i> (quest'ultimo mette a confronto, in tutto il cruscotto, le opere in corso attive e quelle ferme; l'elenco progetti mostra solo le ferme). Le <b>torte</b> mostrano la composizione per stato dei comuni; passa il mouse per il dettaglio.</li>
       <li><b>Filtra per area visibile</b>: spostando o zoomando la mappa, KPI, grafici ed elenco si aggiornano sull'area che vedi. Viceversa, quando filtri per provincia, comune o altro, la mappa si adatta all'area filtrata.</li>
       <li><b>Clic su un comune</b> (mappa o elenco): il cruscotto si concentra su quel comune e la mappa vi si avvicina.</li>
       <li><b>Grafici</b>: ogni barra o stato è cliccabile e filtra; <i>Da monitorare</i> segnala le opere ferme.</li>
@@ -243,7 +243,7 @@ $("snap").textContent="dati al "+DATA.generated+" · ultimo SAL registrato: "+DA
 
 // ---------- filter ----------
 function late(it){return it[0]==="A"&&it[5]===2&&it[6]&&(REF-mi(it[6]))>F.sal}
-function passRow(r,keepLate){
+function passRow(r){
   var it=IT[r[0]],c=COM[r[1]];
   if(F.tipo&&it[0]!==F.tipo)return false;
   if(F.prov&&c[1]!==F.prov)return false;
@@ -251,15 +251,17 @@ function passRow(r,keepLate){
   if(F.com&&r[1]!==F.com)return false;
   if(F.mis&&it[1]!==F.mis)return false;
   if(it[0]==="A"&&!F.st[it[5]])return false;
-  if(F.metric==="late"&&!keepLate&&!late(it))return false;      // "opere ferme" filters the whole dashboard
+  if(F.metric==="late"&&F.tipo!=="B"&&!(it[0]==="A"&&it[5]===2))return false;   // "opere ferme": charts show works in progress (active + stalled)
   if(F.q){var t=(it[2]+" "+it[3]+" "+it[7]+" "+c[0]+" "+it[1]).toLowerCase();if(t.indexOf(F.q)<0)return false}
   return true;
 }
 var R=[],RM=[];
 function inView(r){var vb=F.vb,c=COM[r[1]];if(!F.view||!vb||F.com!=null)return true;if(c[4]==null)return false;return c[4]>=vb[0]&&c[4]<=vb[2]&&c[5]>=vb[1]&&c[5]<=vb[3]}
+function isLateView(){return F.metric==="late"&&F.tipo!=="B"}
+function rowsLate(){return R.filter(function(r){return late(IT[r[0]])})}
 function sum(rows,fn){var s=0;rows.forEach(function(r){s+=fn(r)});return s}
 function refresh(noMap){
-  RM=RW.filter(function(r){return passRow(r)});R=RM.filter(inView);adaptMode();
+  RM=RW.filter(passRow);R=RM.filter(inView);adaptMode();
   drawKpis();drawStato();drawAlerts();drawBars();drawTimeline();drawActive();page=0;drawTable();
   if(noMap!==true)updateMap();else if(myMap)myMap.then(updatePies);
 }
@@ -280,8 +282,24 @@ function adaptMode(){
   var noPie=B||F.metric==="pct";$("pieOn").disabled=noPie;$("pieOn").parentNode.style.opacity=noPie?".35":"";
   if(B&&F.metric!=="tot"){F.metric="tot";mb.forEach(function(x){x.classList.toggle("on",x.dataset.m==="tot")})}
 }
+function drawKpisLate(){
+  var P=R,L=rowsLate();
+  var ids=function(rows){return new Set(rows.map(function(r){return r[0]}))};
+  var nP=ids(P).size,nL=ids(L).size,sP=sum(P,function(r){return r[2]}),sL=sum(L,function(r){return r[2]});
+  var months=[];ids(L).forEach(function(id){months.push(REF-mi(IT[id][6]))});
+  var avg=months.length?Math.round(months.reduce(function(a,b){return a+b},0)/months.length):0;
+  var nCom=new Set(L.map(function(r){return r[1]})).size;
+  var k=[["Opere in corso",nP.toLocaleString("it-IT"),fmtM(sP)],
+   ["di cui attive",(nP-nL).toLocaleString("it-IT"),fmtM(sP-sL)+" · SAL recente"],
+   ["Opere ferme (> "+F.sal+" mesi)",nL.toLocaleString("it-IT"),fmtM(sL)+" · SAL fermo"],
+   ["Quota ferme sul in corso",pct(sL,sP)+"%","per importo · "+pct(nL,nP)+"% per numero"],
+   ["Fermo da (media)",avg+" mesi","dall'ultimo SAL registrato"],
+   ["Comuni con opere ferme",nCom.toLocaleString("it-IT"),"su "+new Set(P.map(function(r){return r[1]})).size+" con lavori in corso"]];
+  $("kpis").innerHTML=k.map(function(x,i){return "<div class='kpi'><div class='l'>"+x[0]+"</div><div class='v'"+(i===2&&nL?" style='color:var(--acc)'":"")+">"+x[1]+"</div><div class='d'>"+x[2]+"</div></div>"}).join("");
+}
 function drawKpis(){
   if(F.tipo==="B")return drawKpisB();
+  if(isLateView())return drawKpisLate();
   var A=R.filter(function(r){return IT[r[0]][0]==="A"}),B=R.filter(function(r){return IT[r[0]][0]==="B"});
   var sA=sum(A,function(r){return r[2]}),sB=sum(B,function(r){return r[2]});
   var done=sum(A,function(r){return IT[r[0]][5]<=1?r[2]:0});
@@ -330,6 +348,12 @@ function drawStato(){
   var tot=sum(A,function(r){return r[2]});
   var by=[0,0,0,0,0],n=[new Set,new Set,new Set,new Set,new Set];
   A.forEach(function(r){var s=IT[r[0]][5];by[s]+=r[2];n[s].add(r[0])});
+  if(isLateView()){
+    var fL=0,nf=new Set;A.forEach(function(r){if(late(IT[r[0]])){fL+=r[2];nf.add(r[0])}});
+    var parts=[["in corso, attive","#fdae61",by[2]-fL,n[2].size-nf.size],["in corso, SAL fermo","#d7301f",fL,nf.size]];
+    $("stackSt").innerHTML=parts.map(function(p){return p[2]?"<span style='width:"+(100*p[2]/tot)+"%;background:"+p[1]+"' title='"+p[0]+"'></span>":""}).join("");
+    $("legSt").innerHTML=parts.map(function(p){return "<div class='chip' style='display:flex;margin:4px 0;justify-content:space-between;cursor:default'><span><i style='background:"+p[1]+"'></i> "+p[0]+"</span><span>"+p[3]+" opere · "+fmtM(p[2])+" · "+pct(p[2],tot)+"%</span></div>"}).join("");
+    return}
   $("stackSt").innerHTML=ST.map(function(s,i){return by[i]?"<span style='width:"+(100*by[i]/tot)+"%;background:"+s[1]+"' title='"+s[0]+"'></span>":""}).join("");
   $("legSt").innerHTML=ST.map(function(s,i){
     return "<div class='chip"+(F.st[i]?"":" off")+"' data-st='"+i+"' style='display:flex;margin:4px 0;justify-content:space-between'><span><i style='background:"+s[1]+"'></i> "+s[0]+"</span><span>"+n[i].size+" opere · "+fmtM(by[i])+" · "+pct(by[i],tot)+"%</span></div>";
@@ -370,8 +394,8 @@ function barRows(el,groups,selKey,onclick,limit){
 function groupBy(keyFn,labelFn){
   var m={};
   R.forEach(function(r){var it=IT[r[0]],k=keyFn(r);if(k==null)return;var g=m[k]||(m[k]={key:String(k),label:labelFn(k,r),tot:0,s:[0,0,0,0,0],b:0,ids:new Set});
-    g.tot+=r[2];g.ids.add(r[0]);if(it[0]==="A")g.s[it[5]]+=r[2];else g.b+=r[2]});
-  return Object.keys(m).map(function(k){var g=m[k];g.parts=ST.map(function(s,i){return[s[1],g.s[i]]}).concat([["#8c6bb1",g.b]]);g.txt=fmtM(g.tot)+" · "+g.ids.size;return g}).sort(function(a,b){return b.tot-a.tot});
+    g.tot+=r[2];g.ids.add(r[0]);if(it[0]==="A"){g.s[it[5]]+=r[2];if(it[5]===2&&late(it))g.lt=(g.lt||0)+r[2]}else g.b+=r[2]});
+  return Object.keys(m).map(function(k){var g=m[k];g.parts=isLateView()?[["#fdae61",g.s[2]-(g.lt||0)],["#d7301f",g.lt||0]]:ST.map(function(s,i){return[s[1],g.s[i]]}).concat([["#8c6bb1",g.b]]);g.txt=fmtM(g.tot)+" · "+g.ids.size;return g}).sort(function(a,b){return b.tot-a.tot});
 }
 function drawBars(){
   barRows($("byProv"),groupBy(function(r){return COM[r[1]][1]},function(k){return k}),F.prov,function(k){F.prov=F.prov===k?"":k;$("fProv").value=F.prov;refresh()});
@@ -403,7 +427,7 @@ function drawTimeline(){
 var COLS=[["tipo","Tipo"],["mis","Misura"],["titolo","Progetto"],["com","Comune"],["imp","Importo"],["stato","Stato"],["sal","Ultimo SAL"],["cup","CUP"]];
 function tableRows(){
   var seen={},L=[];
-  R.forEach(function(r){var it=IT[r[0]],c=COM[r[1]];
+  (isLateView()?rowsLate():R).forEach(function(r){var it=IT[r[0]],c=COM[r[1]];
     var key=r[0]; if(seen[key]){seen[key].coms.push(c[0]);return}
     var o={tipo:it[0],mis:it[1],titolo:it[2],sub:it[3],imp:it[4],stato:it[0]==="A"?it[5]:-1,sal:it[6]||"",cup:it[7],n:it[8],com:c[0],coms:[c[0]],lt:late(it)};seen[key]=o;L.push(o)});
   L.forEach(function(o){if(o.coms.length>1)o.com=o.coms[0]+" +"+(o.coms.length-1)});
@@ -520,7 +544,7 @@ function pieRows(){
 // built from all in-progress works passing the other filters (the dashboard itself shows only stalled)
 function pieRowsLate(){
   var m={};
-  RW.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A"||it[5]!==2||!passRow(r,true)||!inView(r))return;var c=COM[r[1]];if(c[4]==null)return;
+  R.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A"||it[5]!==2)return;var c=COM[r[1]];if(c[4]==null)return;
     var a=m[r[1]]||(m[r[1]]={istat:c[3],comune:c[0],prov:c[1],lat:c[4],lon:c[5],ferme:0,attive:0,nf:0,na:0,ids:{}});
     var f=late(it);if(f){a.ferme+=r[2]/1e6;a.nf++}else{a.attive+=r[2]/1e6;a.na++}a.ids[r[0]]=1});
   return Object.keys(m).map(function(k){var a=m[k];a.A_n=Object.keys(a.ids).length;delete a.ids;a.ferme=+a.ferme.toFixed(3);a.attive=+a.attive.toFixed(3);
