@@ -1,0 +1,198 @@
+<!-- Parti della mappa con sidebar (inserite da make_map_cratere.py --sidebar) -->
+<!--CSS-->
+<style>
+  :root { --fg:#1d2733; --muted:#66707c; --line:#e3e6ea; --bg:#ffffff; --head:#f4f6f8; --accent:#d7301f; --link:#2c6fb0; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#e6e9ed; --muted:#9aa4af; --line:#2c3440; --bg:#14181d; --head:#1c2229; --link:#7fb2e5; } }
+  body { display:flex; }
+  #side { width:480px; min-width:280px; max-width:75vw; flex:none; height:100%; display:flex; flex-direction:column; background:var(--bg); color:var(--fg);
+          border-right:1px solid var(--line); font-size:13px; line-height:1.4; z-index:1000; }
+  #map { flex:1; width:auto; min-width:0; }
+  #splitter { flex:none; width:7px; cursor:col-resize; background:var(--line); position:relative; z-index:1001; touch-action:none; }
+  #splitter::after { content:""; position:absolute; left:2px; top:50%; width:3px; height:36px; margin-top:-18px; border-left:1px solid var(--muted); border-right:1px solid var(--muted); opacity:0.6; }
+  #splitter:hover, #splitter.drag { background:color-mix(in srgb, var(--link) 35%, var(--line)); }
+  body.resizing, body.resizing * { cursor:col-resize !important; user-select:none !important; }
+  #side header { padding:12px 14px 8px; border-bottom:1px solid var(--line); }
+  #side h1 { font-size:15px; margin:0 0 2px; } #side .sub { color:var(--muted); font-size:12px; }
+  #side .ctl { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; align-items:center; }
+  #side .ctl label { display:flex; gap:4px; align-items:center; white-space:nowrap; }
+  #side select { font:inherit; padding:3px 6px; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--fg); margin-left:4px; }
+  #side label.off { opacity:0.45; }
+  #side input[type=search] { flex:1; min-width:120px; padding:4px 8px; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--fg); font:inherit; }
+  #status { padding:7px 14px; background:var(--head); border-bottom:1px solid var(--line); font-size:12px; }
+  #status button { font:inherit; font-size:12px; margin-left:6px; padding:1px 8px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--fg); cursor:pointer; }
+  #status.sel { background:color-mix(in srgb, var(--link) 14%, var(--bg)); }
+  #status #all { display:block; width:100%; margin:6px 0 2px; padding:5px 8px; font-size:13px; font-weight:600; border-radius:5px;
+                 background:var(--link); color:#fff; border:0; text-align:center; }
+  #status #all:hover { filter:brightness(1.1); }
+  #status .hint { color:var(--muted); font-size:11px; }
+  #list { overflow-y:auto; flex:1; padding:0 14px 30px; }
+  .com { border-bottom:1px solid var(--line); padding:10px 0; }
+  .com h2 { font-size:14px; margin:0; cursor:pointer; } .com h2 small { color:var(--muted); font-weight:normal; }
+  .com h2:hover { color:var(--link); }
+  .com .sum { color:var(--fg); font-size:14px; font-weight:600; margin:3px 0 6px; }
+  .eur { color:#000; font-weight:600; white-space:nowrap; }
+  @media (prefers-color-scheme: dark) { .eur { color:#fff; } }
+  .st { display:inline-block; padding:0 7px; border-radius:9px; background:var(--sc); color:#1d2733; font-weight:600; white-space:nowrap; }
+  .st.dk { color:#fff; }
+  .it { padding:3px 0 3px 8px; border-left:3px solid var(--c, #ccc); margin:3px 0; }
+  .it .t { display:block; } .it .m { color:var(--muted); font-size:11.5px; }
+  .it a { color:var(--link); font-family:ui-monospace, monospace; font-size:11px; }
+  .multi { color:var(--muted); font-style:italic; }
+  details summary { cursor:pointer; color:var(--muted); font-size:12px; margin-top:4px; }
+  .empty { color:var(--muted); padding:20px 0; }
+  @media (max-width:760px) {
+    body { flex-direction:column-reverse; }
+    #side { width:100%; height:48%; border-right:0; border-top:1px solid var(--line); }
+    #map { height:52%; flex:none; }
+    #splitter { display:none; }
+  }
+</style>
+<!--HTML-->
+<aside id="side">
+  <header>
+    <h1>NextAppennino – progetti per comune</h1>
+    <div class="sub">Elenco dei comuni nell'area visibile della mappa. Clic su un comune (mappa o elenco) per vederne solo i progetti. La legenda si apre dal pulsante in alto a destra della mappa.</div>
+    <div class="ctl">
+      <label><input type="checkbox" id="fA" checked> opere pubbliche</label>
+      <label><input type="checkbox" id="fB" checked> incentivi</label>
+      <input type="search" id="q" placeholder="cerca titolo, impresa, comune…">
+      <label style="flex-basis:100%">stato opere
+        <select id="fS">
+          <option value="-1">tutti gli stati</option>
+          <option value="0">collaudato</option>
+          <option value="1">lavori ultimati</option>
+          <option value="2">lavori in corso (SAL)</option>
+          <option value="3">solo affidamenti</option>
+          <option value="4">nessuna gara ANAC</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <div id="status"></div>
+  <div id="list"></div>
+</aside>
+<div id="splitter" title="Trascina per allargare o restringere l'elenco" role="separator" aria-orientation="vertical"></div>
+<!--JS-->
+<script>
+(function () {
+  var ST = [["collaudato", "#1a9850"], ["lavori ultimati", "#91cf60"], ["lavori in corso (SAL)", "#fdae61"], ["solo affidamenti", "#9ecae1"], ["nessuna gara ANAC", "#bdbdbd"]];
+  var SEL = null, LAST = [], BOUNDS = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var eur = function (v) { return "<span class='eur'>" + (v >= 1e6 ? (v / 1e6).toFixed(2).replace(".", ",") + " M€" : Math.round(v / 1e3).toLocaleString("it-IT") + " k€") + "</span>"; };
+  var badge = function (s) { return "<span class='st" + (s[0] === "collaudato" ? " dk" : "") + "' style='--sc:" + s[1] + "'>" + s[0] + "</span>"; };
+  var cupA = function (c) { return "<a href='https://www.opencup.gov.it/portale/web/opencup/home/progetto/-/cup/" + c + "' target='_blank' rel='noopener'>" + c + "</a>"; };
+
+  function inView(ist) {
+    var c = CENTR[ist]; if (!c) return false; if (!BOUNDS) return true;
+    return c[0] >= BOUNDS[0] && c[0] <= BOUNDS[2] && c[1] >= BOUNDS[1] && c[1] <= BOUNDS[3];
+  }
+  function render() {
+    var S = +$("fS").value, showA = $("fA").checked || S >= 0, showB = $("fB").checked && S < 0, q = $("q").value.trim().toLowerCase();
+    var ids = SEL ? [SEL] : Object.keys(PROJ).filter(inView);
+    var html = [], nA = 0, nB = 0, sA = 0, sB = 0, nCom = 0;
+    ids.sort(function (a, b) { return PROJ[a].n.localeCompare(PROJ[b].n, "it"); });
+    ids.forEach(function (ist) {
+      var P = PROJ[ist], hitCom = !q || P.n.toLowerCase().indexOf(q) >= 0;
+      var A = showA ? P.A.filter(function (x) { return (S < 0 || x[3] === S) && (hitCom || x[1].toLowerCase().indexOf(q) >= 0); }) : [];
+      var B = showB ? P.B.filter(function (x) { return hitCom || (x[1] + " " + x[2]).toLowerCase().indexOf(q) >= 0; }) : [];
+      if (!A.length && !B.length && !SEL) return;
+      nCom++;
+      var own = function (L, k) { return L.filter(function (x) { return x[x.length - 1] === 1; }).reduce(function (s, x) { return s + x[k]; }, 0); };
+      var oa = own(A, 2), ob = own(B, 3);
+      nA += A.length; nB += B.length; sA += oa; sB += ob;
+      var h = "<div class='com'><h2 data-ist='" + ist + "'>" + esc(P.n) + " <small>(" + P.p + (P.f ? ", fuori cratere" : "") + ")</small></h2>" +
+              "<div class='sum'>" + A.length + " opere · " + eur(oa) + " &nbsp;|&nbsp; " + B.length + " incentivi · " + eur(ob) + "</div>";
+      A.forEach(function (x) {
+        var s = ST[x[3]] || ["?", "#ccc"];
+        h += "<div class='it' style='--c:" + s[1] + "'><span class='t'>" + esc(x[1]) + "</span><span class='m'>" + x[0] + " · " + eur(x[2]) +
+             " · " + badge(s) + (x[4] ? " (ultimo SAL " + x[4] + ")" : "") + " · " + cupA(x[5]) +
+             (x[6] > 1 ? " <span class='multi'>· su " + x[6] + " comuni</span>" : "") + "</span></div>";
+      });
+      if (B.length) {
+        var bh = B.map(function (x) {
+          return "<div class='it' style='--c:#8c6bb1'><span class='t'><b>" + esc(x[1]) + "</b> " + esc(x[2]) + "</span><span class='m'>" + x[0] + " · " + eur(x[3]) + " · " + cupA(x[4]) +
+                 (x[5] > 1 ? " <span class='multi'>· su " + x[5] + " comuni</span>" : "") + "</span></div>";
+        }).join("");
+        h += (SEL || B.length <= 3) ? bh : "<details><summary>" + B.length + " incentivi a imprese ed enti</summary>" + bh + "</details>";
+      }
+      if (SEL && !A.length && !B.length) h += "<div class='empty'>Nessun progetto con questi filtri.</div>";
+      html.push(h + "</div>");
+    });
+    $("list").innerHTML = html.join("") || "<div class='empty'>Nessun comune con progetti nell'area visibile. Sposta o rimpicciolisci la mappa.</div>";
+    $("status").className = SEL ? "sel" : "";
+    $("status").innerHTML = (SEL ? "Comune selezionato: <b>" + esc(PROJ[SEL].n) + "</b><button id='all'>✕ Torna a tutti i comuni dell'area visibile</button>" +
+                                   "<span class='hint'>oppure Esc, o clic sulla mappa fuori dai comuni del cratere</span>"
+                                 : "<b>" + nCom + "</b> comuni nell'area visibile") +
+                            "<br>" + nA + " opere pubbliche (" + eur(sA) + ") · " + nB + " incentivi (" + eur(sB) + ")";
+    if (SEL) $("all").onclick = unselect;
+  }
+  function unselect() { if (!SEL) return; SEL = null; try { ixmaps.clearHighlight(); } catch (e) {} updateBounds(); }
+  function select(ist) {
+    if (!PROJ[ist]) return;
+    SEL = String(ist); $("list").scrollTop = 0; render();
+    try { ixmaps.clearHighlight(); ixmaps.highlightThemeItems("risorse-pnc", "comuni::" + ist); } catch (e) {}
+  }
+  function updateBounds() {
+    try { var b = window.getViewBounds ? window.getViewBounds() : ixmaps.getBounds(); if (b && b.length === 4) BOUNDS = b; } catch (e) {}
+    if (!SEL) render();
+  }
+  var tmr = null;
+  function later() { clearTimeout(tmr); tmr = setTimeout(updateBounds, 250); }
+
+  var ftm = null;
+  function filterMap() {   // la mappa segue i filtri della lista (solo dove la pagina lo supporta)
+    if (!window.sbFilterMap) return;
+    var S = +$("fS").value;
+    clearTimeout(ftm); ftm = setTimeout(function () { window.sbFilterMap($("fA").checked || S >= 0, $("fB").checked && S < 0, $("q").value.trim().toLowerCase(), S); }, 350);
+  }
+  function syncS() {   // con uno stato scelto valgono solo le opere pubbliche (gli incentivi non hanno stato)
+    var on = +$("fS").value >= 0;
+    $("fA").disabled = $("fB").disabled = on;
+    $("fA").parentNode.classList.toggle("off", on); $("fB").parentNode.classList.toggle("off", on);
+  }
+  $("fS").onchange = function () { syncS(); $("list").scrollTop = 0; render(); filterMap(); };
+  $("fA").onchange = $("fB").onchange = function () { render(); filterMap(); };
+  $("q").oninput = function () { clearTimeout(tmr); tmr = setTimeout(render, 200); filterMap(); };
+  $("list").addEventListener("click", function (e) { var h = e.target.closest("h2[data-ist]"); if (h) select(h.dataset.ist); });
+  window.sbSelect = select; window.sbLater = later; window.sbUnselect = unselect;
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.activeElement !== $("q")) unselect(); });
+  // larghezza della sidebar regolabile trascinando il divisore (ricordata nel browser)
+  (function () {
+    var side = $("side"), sp = $("splitter"), KEY = "nextappennino-sidebar-w", raf = null;
+    try { var w0 = parseInt(localStorage.getItem(KEY), 10); if (w0 > 0) side.style.width = w0 + "px"; } catch (e) {}
+    var fire = function () { raf = null; window.dispatchEvent(new Event("resize")); };
+    var setW = function (x) {
+      var w = Math.max(280, Math.min(window.innerWidth * 0.75, x - side.getBoundingClientRect().left));
+      side.style.width = Math.round(w) + "px";
+      if (!raf) raf = requestAnimationFrame(fire);
+    };
+    sp.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); try { sp.setPointerCapture(e.pointerId); } catch (x) {} sp.classList.add("drag"); document.body.classList.add("resizing");
+      var move = function (ev) { setW(ev.clientX); };
+      var up = function () {
+        sp.removeEventListener("pointermove", move); sp.removeEventListener("pointerup", up); sp.removeEventListener("pointercancel", up);
+        sp.classList.remove("drag"); document.body.classList.remove("resizing");
+        try { localStorage.setItem(KEY, parseInt(side.style.width, 10)); } catch (e) {}
+        window.dispatchEvent(new Event("resize")); later();
+      };
+      sp.addEventListener("pointermove", move); sp.addEventListener("pointerup", up); sp.addEventListener("pointercancel", up);
+    });
+    sp.addEventListener("dblclick", function () { side.style.width = "480px"; try { localStorage.removeItem(KEY); } catch (e) {} window.dispatchEvent(new Event("resize")); later(); });
+  })();
+  if (typeof GL_MODE !== "undefined" && GL_MODE) { render(); return; }   // ixmaps-gl: agganci nella pagina
+  // clic sulla mappa: gli elementi ixmaps hanno id "...comuni::<ISTAT>..."
+  $("map").addEventListener("click", function (e) {
+    for (var el = e.target; el && el !== this; el = el.parentNode) {
+      var m = el.id && String(el.id).match(/::(\d+)/);
+      if (m && PROJ[m[1]]) { select(m[1]); return; }
+    }
+    if (e.target.closest && e.target.closest("svg")) unselect();   // clic sulla mappa fuori dai comuni
+  });
+  myMap.then(function () {
+    try { myMap.on("zoomend moveend", later); } catch (e) {}
+    setTimeout(updateBounds, 1500);
+  });
+  render();
+})();
+</script>

@@ -1,0 +1,184 @@
+istat,comune,prov_code,abitanti,sisma,nome_sito
+66001,Acciano,066,302,2009,Acciano
+66008,Barete,066,639,2009 e 2016,Barete
+66009,Barisciano,066,1718,2009,Barisciano
+66012,Bugnara,066,1069,2009,Bugnara
+66013,Cagnano Amiterno,066,1230,2009 e 2016,Cagnano Amiterno
+66016,Campotosto,066,484,2009 e 2016,Campotosto
+66019,Capestrano,066,866,2009,Capestrano
+66021,Capitignano,066,635,2009 e 2016,Capitignano
+66022,Caporciano,066,207,2009,Caporciano
+66024,Carapelle Calvisio,066,85,2009,Carapelle Calvisio
+66026,Castel del Monte,066,441,2009,Castel del Monte*
+66027,Castel di Ieri,066,302,2009,Castel di Ieri
+66030,Castelvecchio Calvisio,066,124,2009,Castelvecchio Calvisio
+66031,Castelvecchio Subequo,066,874,2009,Castelvecchio Subequo
+66037,Cocullo,066,212,2009,Cocullo
+66038,Collarmele,066,871,2009,Collarmele
+66042,Fagnano Alto,066,382,2009,Fagnano Alto
+66043,Fontecchio,066,311,2009,Fontecchio
+66044,Fossa,066,697,2009,Fossa*
+66045,Gagliano Aterno,066,247,2009,Gagliano Aterno
+66047,Goriano Sicoli,066,524,2009,Goriano Sicoli
+66049,L'Aquila,066,70019,2009,L'Aquila*
+66052,Lucoli,066,905,2009,Lucoli
+66056,Montereale,066,2321,2009 e 2016,Montereale
+66058,Navelli,066,519,2009,Navelli
+66059,Ocre,066,1121,2009,Ocre
+66060,Ofena,066,438,2009,Ofena
+66065,Ovindoli,066,1176,2009,Ovindoli*
+66072,Pizzoli,066,4246,2009 e 2016,Pizzoli
+66073,Poggio Picenze,066,1060,2009,Poggio Picenze
+66074,Prata d'Ansidonia,066,462,2009,Prata d'Ansidonia
+66081,Rocca di Cambio,066,480,2009,Rocca di Cambio*
+66082,Rocca di Mezzo,066,1448,2009,Rocca di Mezzo*
+66087,San Demetrio ne' Vestini,066,1910,2009,San Demetrio ne’ Vestini
+66088,San Pio delle Camere,066,671,2009,San Pio delle Camere
+66090,Sant'Eusanio Forconese,066,381,2009,Sant'Eusanio Forconese
+66091,Santo Stefano di Sessanio,066,115,2009,Santo Stefano*
+66095,Scoppito,066,3803,2009,Scoppito*
+66100,Tione degli Abruzzi,066,286,2009,Tione
+66101,Tornimparte,066,3009,2009,Tornimparte
+66105,Villa Sant'Angelo,066,461,2009,Villa Sant’Ang.
+66104,Villa Santa Lucia degli Abruzzi,066,93,2009,Villa Santa Lucia
+68004,Brittoli,068,265,2009,Brittoli
+68005,Bussi sul Tirino,068,2421,2009,Bussi*
+68014,Civitella Casanova,068,1709,2009,Civitella Casanova*
+68017,Cugnoli,068,1394,2009,Cugnoli
+68019,Farindola,068,1419,2016,Farindola*
+68023,Montebello di Bertona,068,937,2009,Montebello
+68033,Popoli,068,4874,2009,Popoli*
+67003,Arsita,067,802,2009,Arsita
+67008,Campli,067,6833,2016,Campli
+67010,Castel Castagna,067,454,2016,Castelcastagna
+67012,Castelli,067,1028,2009 e 2016,Castelli
+67017,Civitella del Tronto,067,4752,2016,Civitella del Tronto
+67018,Colledara,067,2148,2009 e 2016,Colledara
+67022,Cortino,067,602,2016,Cortino
+67023,Crognaleto,067,1166,2016,Crognaleto
+67024,Fano Adriano,067,272,2009 e 2016,Fano Adriano
+67026,Isola del Gran Sasso d'Italia,067,4590,2016,Isola del Gran Sasso
+67028,Montorio al Vomano,067,7821,2009 e 2016,Montorio al Vomano
+67033,Penna Sant'Andrea,067,1683,2009,Penna Sant'Andrea
+67034,Pietracamela,067,243,2009 e 2016,Pietracamela
+67036,Rocca Santa Maria,067,498,2016,Rocca Santa Maria
+67041,Teramo,067,53998,2016,Teramo*
+67043,Torricella Sicura,067,2564,2016,Torricella Sicura
+67045,Tossicia,067,1293,2009 e 2016,Tossicia
+67046,Valle Castellana,067,892,2016,Valle Castellana
+57001,Accumoli,057,576,2016,Accumoli*
+57002,Amatrice,057,2358,2016,Amatrice*
+57003,Antrodoco,057,2421,2016,Antrodoco*
+57006,Borbona,057,602,2016,Borbona*
+57008,Borgo Velino,057,940,2016,Borgo Velino*
+57009,Cantalice,057,2543,2016,Cantalice*
+57015,Castel Sant'Angelo,057,1247,2016,Castel Sant’Angelo*
+57016,Cittaducale,057,6595,2016,Cittaducale*
+57017,Cittareale,057,423,2016,Cittareale*
+57033,Leonessa,057,2209,2016,Leonessa*
+57037,Micigliano,057,113,2016,Micigliano*
+57051,Poggio Bustone,057,1959,2016,Poggio Bustone
+57057,Posta,057,602,2016,Posta*
+57059,Rieti,057,46604,2016,Rieti*
+57060,Rivodutri,057,1165,2016,Rivodutri
+42013,Cerreto d'Esi,042,3528,2016,Cerreto D’esi*
+42017,Fabriano,042,30328,2016,Fabriano*
+44001,Acquasanta Terme,044,2646,2016,Acquasanta Terme*
+44005,Appignano del Tronto,044,1711,2016,Appignano del Tronto*
+44006,Arquata del Tronto,044,1061,2016,Arquata del Tronto*
+44007,Ascoli Piceno,044,47404,2016,Ascoli Piceno*
+44011,Castel di Lama,044,8507,2016,Castel di Lama*
+44012,Castignano,044,2684,2016,Castignano*
+44013,Castorano,044,2300,2016,Castorano*
+44014,Colli del Tronto,044,3673,2016,Colli del Tronto*
+44015,Comunanza,044,3010,2016,Comunanza*
+44016,Cossignano,044,908,2016,Cossignano*
+44020,Folignano,044,9142,2016,Folignano*
+44021,Force,044,1235,2016,Force*
+44027,Maltignano,044,2322,2016,Maltignano*
+44032,Montalto delle Marche,044,1977,2016,Montalto delle Marche*
+44034,Montedinove,044,507,2016,Montedinove*
+44038,Montegallo,044,463,2016,Montegallo*
+44044,Montemonaco,044,558,2016,Montemonaco*
+44054,Offida,044,4895,2016,Offida*
+44056,Palmiano,044,171,2016,Palmiano*
+44064,Roccafluvione,044,1959,2016,Roccafluvione*
+44065,Rotella,044,846,2016,Rotella*
+44073,Venarotta,044,1977,2016,Venarotta*
+109002,Amandola,109,3443,2016,Amandola*
+109003,Belmonte Piceno,109,614,2016,Belmonte Piceno*
+109005,Falerone,109,3249,2016,Falerone*
+109011,Massa Fermana,109,908,2016,Massa Fermana*
+109012,Monsampietro Morico,109,632,2016,Monsapietro Morico*
+109013,Montappone,109,1638,2016,Montappone*
+109014,Montefalcone Appennino,109,395,2016,Montefalcone Appennino*
+109015,Montefortino,109,1114,2016,Montefortino*
+109017,Montegiorgio,109,6597,2016,Montegiorgio*
+109019,Monteleone di Fermo,109,366,2016,Monteleone di Fermo*
+109020,Montelparo,109,732,2016,Montelparo*
+109021,Monte Rinaldo,109,337,2016,Monte Rinaldo*
+109026,Monte Vidon Corrado,109,699,2016,Monte Vidon Corrado*
+109029,Ortezzano,109,742,2016,Ortezzano*
+109036,Santa Vittoria in Matenano,109,1286,2016,Santa Vittoria in Matenano*
+109038,Servigliano,109,2249,2016,Servigliano*
+109039,Smerillo,109,332,2016,Smerillo*
+43002,Apiro,043,2129,2016,Apiro*
+43004,Belforte del Chienti,043,1821,2016,Belforte del Chienti*
+43005,Bolognola,043,143,2016,Bolognola*
+43006,Caldarola,043,1705,2016,Caldarola*
+43007,Camerino,043,6692,2016,Camerino*
+43008,Camporotondo di Fiastrone,043,515,2016,Camporotondo di Fiastrone*
+43009,Castelraimondo,043,4442,2016,Castelraimondo*
+43010,Castelsantangelo sul Nera,043,248,2016,Castelsantangelo sul Nera*
+43011,Cessapalombo,043,457,2016,Cessapalombo*
+43012,Cingoli,043,9912,2016,Cingoli*
+43014,Colmurano,043,1222,2016,Colmurano*
+43015,Corridonia,043,15196,2016,Corridonia*
+43016,Esanatoglia,043,1934,2016,Esanatoglia*
+43017,Fiastra,043,646,2016,Fiastra* (Frazione Acquacanina)
+43019,Fiuminata,043,1311,2016,Fiuminata*
+43020,Gagliole,043,585,2016,Gagliole*
+43021,Gualdo,043,750,2016,Gualdo*
+43022,Loro Piceno,043,2277,2016,Loro Piceno*
+43023,Macerata,043,41047,2016,Macerata*
+43024,Matelica,043,9538,2016,Matelica*
+43025,Mogliano,043,4491,2016,Mogliano*
+43032,Monte San Martino,043,712,2016,Monte San Martino*
+43027,Monte Cavallo,043,111,2016,Montecavallo*
+43034,Muccia,043,863,2016,Muccia*
+43035,Penna San Giovanni,043,988,2016,Penna San Giovanni*
+43036,Petriolo,043,1881,2016,Petriolo*
+43038,Pieve Torina,043,1352,2016,Pieve Torina*
+43039,Pioraco,043,1031,2016,Pioraco*
+43040,Poggio San Vicino,043,232,2016,Poggio San Vicino*
+43041,Pollenza,043,6468,2016,Pollenza*
+43045,Ripe San Ginesio,043,840,2016,Ripe San Ginesio*
+43046,San Ginesio,043,3236,2016,San Ginesio*
+43047,San Severino Marche,043,12304,2016,San Severino Marche*
+43048,Sant'Angelo in Pontano,043,1331,2016,Sant’Angelo in Pontano*
+43049,Sarnano,043,3108,2016,Sarnano*
+43050,Sefro,043,430,2016,Sefro*
+43051,Serrapetrona,043,913,2016,Serrapetrona*
+43053,Tolentino,043,18772,2016,Tolentino*
+43054,Treia,043,9234,2016,Treia*
+43055,Urbisaglia,043,2525,2016,Urbisaglia*
+43056,Ussita,043,395,2016,Ussita*
+43058,Valfornace,043,956,2016,Valfornace* (frazioni Fiordimonte e Pievebovigliana)
+43057,Visso,043,1024,2016,Visso*
+54007,Cascia,054,3063,2016,Cascia*
+54010,Cerreto di Spoleto,054,1010,2016,Cerreto di Spoleto*
+54031,Monteleone di Spoleto,054,580,2016,Monteleone di Spoleto*
+54035,Norcia,054,4724,2016,Norcia*
+54042,Poggiodomo,054,94,2016,Poggiodomo*
+54043,Preci,054,706,2016,Preci*
+54045,Sant'Anatolia di Narco,054,543,2016,Sant’Anatolia di Narco*
+54047,Scheggino,054,462,2016,Scheggino*
+54048,Sellano,054,1037,2016,Sellano*
+54051,Spoleto,054,37389,2016,Spoleto*
+54058,Vallo di Nera,054,356,2016,Vallo di Nera*
+55005,Arrone,055,2696,2016,Arrone
+55012,Ferentillo,055,1833,2016,Ferentillo
+55019,Montefranco,055,1282,2016,Montefranco
+55027,Polino,055,223,2016,Polino
+68043,Torre de' Passeri,068,2972,2009,Torre dei Passeri
+43052,Serravalle di Chienti,043,,2016,Serravalle del Chienti*

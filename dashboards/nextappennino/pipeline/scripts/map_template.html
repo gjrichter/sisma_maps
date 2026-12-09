@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NextAppennino – interventi e stato di attuazione</title>
+<script src="https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-flat@1/ixmaps.js"></script>
+<style>
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; font-family: system-ui, sans-serif; }
+  #map { width: 100%; height: 100%; }
+  #tooltip li { margin: 1px 0; font-size: 11px; line-height: 1.3; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+// Un record per comune (codice ISTAT numerico). Generato da scripts/make_map.py.
+var COMUNI = /*__DATA__*/[];
+
+var GEO_URL = "https://raw.githubusercontent.com/gjrichter/geo/0153a0e14da5dae877b8c94d6deb11f210d4660a/italy/boundaries/italy_istat_municipalities_4326_500m.topojson";
+var MAP_MODE = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? "pan" : "info";
+
+var myMap = ixmaps.Map("map", { mapType: "VT_TONER_LITE", mode: MAP_MODE, legend: "open", tools: true })
+  .view({ center: { lat: 42.65, lng: 13.25 }, zoom: 8 })
+  .options({ objectscaling: "dynamic", normalSizeScale: "2000000", basemapopacity: 0.6,
+             flushChartDraw: 1000000, flushPaintShape: 1000000 });
+
+// 1. Confini comunali di Abruzzo, Lazio, Marche, Umbria (base per il join)
+myMap.layer("comuni")
+  .data({ url: GEO_URL, type: "topojson" })
+  .binding({ geo: "geometry", id: "com_istat_code_num", title: "name" })
+  .filter("WHERE reg_istat_code_num >= 10 AND reg_istat_code_num <= 13")
+  .type("FEATURE|NOLEGEND")
+  .style({ colorscheme: ["#f4f4f1"], fillopacity: 0.35, linecolor: "#b9b9b0", linewidth: 0.3, showdata: "true" })
+  .define();
+
+// 2. Risorse PNC assegnate per comune (Macro-misura A + B), milioni di euro
+myMap.layer("comuni")
+  .data({ obj: COMUNI, type: "json" })
+  .binding({ lookup: "istat", value: "tot_meur", title: "comune" })
+  .type("CHOROPLETH|QUANTILE")
+  .style({ colorscheme: ["5", "#e8eef5", "#2c5f8a"], fillopacity: 0.65, linecolor: "#ffffff", linewidth: 0.4,
+           units: " M€", valuedecimals: 1, showdata: "true" })
+  .meta({ name: "risorse-pnc",
+          tooltip: "<b>{{comune}}</b> ({{prov}})<br>Risorse PNC: <b>{{tot_meur}} M€</b><br>" +
+                   "Opere pubbliche (A): {{A_n}} interventi, {{A_meur}} M€<br>" +
+                   "Incentivi imprese (B): {{B_n}} progetti, {{B_meur}} M€{{lista}}",
+          snippet: "Fondo complementare PNC aree sisma 2009-2016 · risorse per comune e stato delle opere pubbliche",
+          description: "/*__PIELEGEND__*/Le <b>torte</b> mostrano gli interventi della Macro-misura A (opere pubbliche) per stato, " +
+                       "ricostruito dalle gare collegate al CUP nella banca dati ANAC: " +
+                       "SAL = stato di avanzamento lavori; ultimati = fine contratto; collaudato = certificato di collaudo/regolare esecuzione. " +
+                       "Il colore del comune indica le risorse totali PNC (A + B). " +
+                       "/*__NONLOC__*/" +
+                       "<div style='margin-top:0.6em;padding-top:0.5em;border-top:1px solid #e5e5e5;font-size:0.8em;color:#888'>" +
+                       "Fonti: ordinanze PNC del Commissario sisma 2016 nn. 6-11 e 15/2021, 18/2022, 40-41/2022, 43/2023 e decreti 36-37/2023 (elenchi e correzioni CUP Misura A); " +
+                       "decreti \"Dettaglio CUP\" Misura B (agg. ago 2026); OpenCUP (localizzazione); " +
+                       "ANAC BDNCP open data (CUP-CIG, SAL, fine contratto, collaudo, agg. nov 2026). " +
+                       "Indicatore di avanzamento, non dato ufficiale ReGiS.</div>" })
+  .title("NextAppennino – risorse PNC per comune")
+  .define();
+
+/*__HIGHLIGHT__*/
+// 3. Stato degli interventi di Macro-misura A per comune (conteggi)
+myMap.layer("comuni")
+  .data({ obj: COMUNI, type: "json" })
+  .binding({ lookup: "istat", value: "s4|s3|s2|s1|s0", title: "comune" })
+  .type("CHART|PIE|SIZE|VALUES|NOLEGEND")
+  .style({ colorscheme: ["#1a9850", "#91cf60", "#fdae61", "#9ecae1", "#bdbdbd"],
+           label: ["collaudato", "lavori ultimati", "lavori in corso (SAL)", "solo affidamenti", "nessuna gara ANAC"],
+           normalsizevalue: "20", scale: 0.8, fillopacity: 0.9, linecolor: "#ffffff", linewidth: 0.5, showdata: "true" })
+  .meta({ name: "stato-misura-a",
+          tooltip: "<b>{{comune}}</b> ({{prov}}) – opere pubbliche (Macro-misura A)<br>{{theme.item.chart}}{{lista}}" })
+  .title("Stato opere pubbliche (Macro-misura A)")
+  .define();
+
+/*__HIGHLIGHT_END__*/
+myMap.then(function () {
+  if (MAP_MODE === "info") { try { ixmaps.setMapTool("info"); } catch (e) {} }
+});
+</script>
+</body>
+</html>
