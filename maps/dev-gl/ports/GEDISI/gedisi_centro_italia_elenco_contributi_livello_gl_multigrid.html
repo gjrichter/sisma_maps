@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MUDE Centro Italia – elenco contributi GEDISI (ixmaps-gl)</title>
+<title>GEDISI Centro Italia – elenco contributi per livello operativo (ixmaps-gl)</title>
 <style>
   html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
   #map { width: 100%; height: 100%; }
@@ -49,15 +49,15 @@ myMap.layer("comuni")
     .meta({ name: "comuni-base" })
     .define();
 
-// 2. waffle ("torri") theme: one square per contributo, coloured by type of intervention
+// 2. waffle ("torri") theme: one square per contributo, coloured by livello operativo (L0-L4)
 myMap.layer("comuni")
-    .data({ url: "mude_elenco_contributi_sisma2016.csv", type: "csv" })
-    .binding({ lookup: "Comune", value: "intervento", title: "nome" })
+    .data({ url: "gedisi_elenco_contributi_sisma2016.csv", type: "csv" })
+    .binding({ lookup: "Comune", value: "livello_op", title: "nome" })
     .type("CHART|SYMBOL|CATEGORICAL|MULTIGRID|BOX|TITLE|DTEXT|VALUEBACKGROUND|COUNT|SIZEP4")
     .style({
-        colorscheme: ["#DB1C29","#2E75B6","#2CA02C","#C9A100","#999999"],
-        values: ["Demolizione e ricostruzione","Miglioramento sismico","Rafforzamento locale","Adeguamento sismico","Altro (demolizioni, messa in sicurezza, beni mobili)"],
-        label:  ["Demolizione e ricostruzione","Miglioramento sismico","Rafforzamento locale","Adeguamento sismico","Altro (demolizioni, messa in sicurezza, beni mobili)"],
+        colorscheme: ["#FDD49E","#FDBB84","#FC8D59","#E34A33","#7F0000","#999999"],
+        values: ["L0","L1","L2","L3","L4","n/d"],
+        label:  ["L0 (livello più lieve)","L1","L2","L3","L4 (livello più grave)","livello non indicato"],
         symbols: ["square"],
         fillopacity: "1",
         shadow: "false",
@@ -75,21 +75,21 @@ myMap.layer("comuni")
         showdata: "true"
     })
     .meta({
-        name: "mude-elenco-contributi",
+        name: "mude-elenco-contributi-livello",
         tooltip: "<div style='font:13px/1.35 system-ui,sans-serif;min-width:220px'>" +
                  "<div style='font-size:15px;font-weight:600;margin-bottom:2px'>{{nome}}</div>" +
                  "<div style='color:#666;margin-bottom:6px'><b style='color:#222'>{{intervento}}</b></div>" +
                  "<table style='border-collapse:collapse;width:100%'>" +
-                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>livello operativo</td><td style='text-align:right'>{{livello}}</td></tr>" +
+                 "<tr><td style='color:#888;padding:1px 12px 1px 0'>livello operativo</td><td style='text-align:right'><b>{{livello_op}}</b></td></tr>" +
                  "<tr><td style='color:#888;padding:1px 12px 1px 0'>importo lotto</td><td style='text-align:right'><b>&euro; {{importo_lotto}}</b></td></tr>" +
                  "<tr><td style='color:#888;padding:1px 12px 1px 0'>pubblicato</td><td style='text-align:right'>{{raw.anno}}</td></tr>" +
                  "<tr><td style='color:#888;padding:1px 12px 1px 0'>ufficio</td><td style='text-align:right'>{{regione}}</td></tr>" +
                  "<tr><td style='color:#888;padding:1px 12px 1px 0'>CUP</td><td style='text-align:right'>{{cup}}</td></tr>" +
                  "</table></div>",
-        snippet: "contributi per la ricostruzione privata, elenco GEDISI (dic 2026)",
-        description: "Dati: GEDISI &ndash; Gestione Digitale Sisma Centro Italia, Commissario straordinario ricostruzione sisma 2016 (elenco contributi pubblicati, 13.913 lotti). Tipo di intervento ricavato dall'oggetto del lotto."
+        snippet: "contributi per livello operativo dell'edificio (L0\u2013L4), elenco GEDISI (dic 2026)",
+        description: "Dati: GEDISI &ndash; Gestione Digitale Sisma Centro Italia, Commissario straordinario ricostruzione sisma 2016 (elenco contributi pubblicati, 13.913 lotti). Livello operativo (L0\u2013L4) ricavato dall'oggetto del lotto; 165 lotti senza livello indicato."
     })
-    .title("Contributi ricostruzione sisma 2016")
+    .title("Contributi sisma 2016 per livello operativo")
     .define();
 
 myMap.then(function () {

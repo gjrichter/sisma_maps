@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MUDE Centro Italia – elenco contributi GEDISI per livello operativo + statistiche (ixmaps-gl)</title>
+<title>GEDISI Centro Italia – elenco contributi per livello operativo + statistiche (ixmaps-gl)</title>
 <style>
   html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
   body { display: flex; font: 13px/1.35 system-ui, sans-serif; }
@@ -71,7 +71,7 @@ myMap.layer("comuni")
 
 // 2. waffle ("torri") theme: one square per contributo, coloured by livello operativo (L0-L4)
 myMap.layer("comuni")
-    .data({ url: "mude_elenco_contributi_sisma2016.csv", type: "csv" })
+    .data({ url: "gedisi_elenco_contributi_sisma2016.csv", type: "csv" })
     .binding({ lookup: "Comune", value: "livello_op", title: "nome" })
     .type("CHART|SYMBOL|CATEGORICAL|MULTIGRID|BOX|TITLE|DTEXT|VALUEBACKGROUND|COUNT|SIZEP4")
     .style({
@@ -189,7 +189,7 @@ function lock(name) { lockedComune = name; applyFilter(); render(); }
 function unlock() { lockedComune = null; hoverComune = null; applyFilter(); render(); }
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && lockedComune) unlock(); });
 
-fetch("mude_elenco_contributi_sisma2016.csv").then(function (r) { return r.text(); }).then(function (t) {
+fetch("gedisi_elenco_contributi_sisma2016.csv").then(function (r) { return r.text(); }).then(function (t) {
     var p = parseCSV(t), h = p[0], iN = h.indexOf("nome"), iL = h.indexOf("livello_op"), iI = h.indexOf("importo_lotto");
     for (var i = 1; i < p.length; i++) if (p[i].length > iI) ROWS.push({ nome: p[i][iN], cat: p[i][iL], imp: +p[i][iI] || 0 });
     render();
