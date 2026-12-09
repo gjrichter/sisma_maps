@@ -17,7 +17,7 @@ node scripts/refresh_anac.mjs --upto 202611   # ignora i file mensili dopo quel 
 Richiede Node e Playwright (`PLAYWRIGHT_PATH` = cartella del modulo, di default `~/.claude/skills/playwright/node_modules/playwright`).
 
 Tutto in un comando: `./run.sh` (prova) e `./run.sh --apply` (applica l'aggiornamento ANAC e rigenera dataset, mappe gl/cratere/sidebar
-e cruscotto; non fa commit). Serve anche Python 3. La mappa e l'elenco CRISMAT non sono rigenerati.
+e cruscotto; non fa commit). Serve anche Python 3. Anche la mappa e l'elenco CRISMAT sono aggiornati, ma le copie pubblicate sono porting a mano (motore gl): per questo vi si applica solo la differenza rispetto all'ultima pagina generata (`baseline/`), invece di sovrascriverle.
 Gli elenchi CUP (`data_cup_list_v2.csv`, `data_correzioni_misura_A.csv`) e gli estratti OpenCUP (`data_opencup/`) cambiano solo con nuove ordinanze: aggiornarli a mano.
 
 Regola di stato: collaudato (4) > lavori ultimati (3, fine contratto su un CIG con SAL) > lavori in corso (2, SAL) > solo affidamenti (1).
