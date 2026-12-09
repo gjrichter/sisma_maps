@@ -135,7 +135,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     <div class="note">Clic su un comune per filtrare l'intero cruscotto.</div>
     <div class="metric" id="metric">
       <button data-m="tot" class="on">contributi (M€)</button><button data-m="dem">% demolizione e ricostruzione</button>
-      <label style="margin-left:auto"><input type="checkbox" id="viewOn" checked> filtra per area visibile</label><label><input type="checkbox" id="pieOn" checked> torte</label><label title="un quadrato per lotto, impilati per comune"><input type="checkbox" id="towOn"> multigrid (1 quadrato = 1 lotto)</label>
+      <label style="margin-left:auto"><input type="checkbox" id="viewOn" checked> filtra per area visibile</label><label><input type="checkbox" id="pieOn" checked> torte</label><label title="percentuale dell'importo con danni gravi (livello L4)"><input type="checkbox" id="l4On"> % danni gravi (L4)</label><label title="un quadrato per lotto, impilati per comune"><input type="checkbox" id="towOn"> multigrid (1 quadrato = 1 lotto)</label>
     </div>
     <div id="map"></div>
   </section>
@@ -317,8 +317,8 @@ function layer(geo){var m=METRIC[F.metric];
     .meta({name:"cruscotto",tooltip:"{{tip}}",title:m.t}).title(m.t).define()}
 function pieRows(){var agg=aggCom(R);return Object.keys(agg).map(function(k){var a=agg[k],c=COM[a.i];if(c[3]==null)return null;
   return{istat:c[2],comune:c[0],lat:c[3],lon:c[4],e0:+(a.t[0]/1e6).toFixed(3),e1:+(a.t[1]/1e6).toFixed(3),e2:+(a.t[2]/1e6).toFixed(3),e3:+(a.t[3]/1e6).toFixed(3),e4:+(a.t[4]/1e6).toFixed(3),tip:tipFor(a)}}).filter(Boolean)}
-function pieLayer(rows){return ixmaps.layer("torte").data({obj:rows,type:"json"}).binding({geo:"lat|lon",value:"e0|e1|e2|e3|e4",title:"comune"}).type("CHART|PIE|SIZE|NOLEGEND")
-  .style({colorscheme:TC,label:TS,normalsizevalue:"300",scale:0.8,units:" M€",valuedecimals:1,fillopacity:0.9,linecolor:"#ffffff",linewidth:0.5,showdata:"true"}).meta({name:"torte",tooltip:"{{tip}}"}).define()}
+function pieLayer(rows){return ixmaps.layer("torte").data({obj:rows,type:"json"}).binding({geo:"lat|lon",value:"e0|e1|e2|e3|e4",title:"comune"}).type("CHART|PIE|SIZE")
+  .style({colorscheme:TC,label:TS,normalsizevalue:"300",scale:0.8,units:" M€",valuedecimals:1,fillopacity:0.9,linecolor:"#ffffff",linewidth:0.5,showdata:"true"}).meta({name:"torte",tooltip:"{{tip}}",title:"Contributi per tipo di intervento",snippet:"dimensione = importo concesso nel comune"}).title("Contributi per tipo di intervento").define()}
 function updatePies(api){var rows=pieRows();if(rows.length&&$("pieOn").checked){try{ixmaps.showTheme("torte")}catch(e){}api.replace("torte",pieLayer(rows),"silent")}else{try{ixmaps.hideTheme("torte")}catch(e){}}}
 var TOWCOL=TC.slice(),TIPIN=DATA.tipi;
 function towRows(){var o=[];R.forEach(function(l){var c=COM[l[0]];if(c[3]==null)return;
@@ -326,23 +326,30 @@ function towRows(){var o=[];R.forEach(function(l){var c=COM[l[0]];if(c[3]==null)
 function towLayer(rows){return ixmaps.layer("torri").data({obj:rows,type:"json"}).binding({geo:"lat|lon",value:"tipo",title:"comune"})
   .type("CHART|SYMBOL|CATEGORICAL|MULTIGRID|BOX|TITLE|DTEXT|VALUEBACKGROUND|COUNT|SIZEP4")
   .style({colorscheme:TOWCOL,values:TIPIN,label:TIPIN,symbols:["square"],fillopacity:"1",shadow:"false",legendunits:"   lotti",normalsizevalue:"1000000",scale:"0.07",bordercolor:"black",borderwidth:"1",boxopacity:"0.8",boxmargin:"10",titleupper:"1:80000",titlefield:"comune",valuescale:"1",valuedecimals:"0",showdata:"true"})
-  .meta({name:"torri",tooltip:"{{tip}}"}).define()}
+  .meta({name:"torri",tooltip:"{{tip}}",title:"Lotti per tipo di intervento"}).title("Lotti per tipo di intervento").define()}
 function updateTowers(api){if(!$("towOn").checked){try{ixmaps.hideTheme("torri")}catch(e){}return}
   var rows=towRows();if(!rows.length){try{ixmaps.hideTheme("torri")}catch(e){}return}
   try{ixmaps.showTheme("torri")}catch(e){}api.replace("torri",towLayer(rows),"silent")}
-$("towOn").onchange=function(){if(this.checked)$("pieOn").checked=false;if(myMap)myMap.then(function(api){updatePies(api);updateTowers(api)})};
+function l4Rows(){var m={};R.forEach(function(l){var c=COM[l[0]];if(c[3]==null)return;var a=m[l[0]]||(m[l[0]]={c:c,t:0,l4:0});a.t+=l[5];if(l[2]===4)a.l4+=l[5]});
+  return Object.keys(m).map(function(k){var a=m[k];return{lat:a.c[3],lon:a.c[4],comune:a.c[0],pl4:Math.round(100*a.l4/a.t),tot:+(a.t/1e6).toFixed(3)}}).filter(function(r){return r.pl4>0}).sort(function(x,y){return x.tot-y.tot})}
+function l4Layer(rows){return ixmaps.layer("danni").data({obj:rows,type:"json"}).binding({geo:"lat|lon",value:"pl4",size:"tot",title:"comune"}).type("CHART|LABEL|VALUES|SIZE")
+  .style({colorscheme:["#ffffff"],fillopacity:0.75,linecolor:"#d9d9d9",linewidth:0.5,textcolor:"#7a1210",units:"%",valuedecimals:0,scale:1.2,normalsizevalue:"500",showdata:"true"}).meta({name:"danni",tooltip:"{{comune}}: {{pl4}} % danni gravi (L4)",title:"% danni gravi (L4)",snippet:"quota dell'importo concesso con danni gravi; dimensione = contributi totali del comune"}).title("% danni gravi (L4)").define()}
+function updateL4(api){var rows=l4Rows();if(!$("l4On").checked||!rows.length){try{ixmaps.hideTheme("danni")}catch(e){}return}
+  try{ixmaps.showTheme("danni")}catch(e){}api.replace("danni",l4Layer(rows),"silent")}
+$("l4On").onchange=function(){if(this.checked){$("pieOn").checked=false;$("towOn").checked=false}if(myMap)myMap.then(function(api){updatePies(api);updateTowers(api);updateL4(api)})};
+$("towOn").onchange=function(){if(this.checked){$("pieOn").checked=false;$("l4On").checked=false}if(myMap)myMap.then(function(api){updatePies(api);updateTowers(api);updateL4(api)})};
 $("viewOn").onchange=function(){F.view=this.checked;refresh(true)};
-$("pieOn").onchange=function(){if(this.checked)$("towOn").checked=false;if(myMap)myMap.then(function(api){updatePies(api);updateTowers(api)})};
+$("pieOn").onchange=function(){if(this.checked){$("towOn").checked=false;$("l4On").checked=false}if(myMap)myMap.then(function(api){updatePies(api);updateTowers(api);updateL4(api)})};
 var vbT=null;function syncView(ml){var b=ml.getBounds();F.vb=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()];clearTimeout(vbT);vbT=setTimeout(function(){if(F.view)refresh(true)},250)}
 function updateMap(fromMap){
   if(!myMap)return;var geo=geoFor(),zoom=!noZoom&&!fromMap;noZoom=false;
-  myMap.then(function(api){try{api.replace("cruscotto",layer(geo),"silent")}catch(e){}updatePies(api);updateTowers(api);if(zoom)fitTo(api,geo)});
+  myMap.then(function(api){try{api.replace("cruscotto",layer(geo),"silent")}catch(e){}updatePies(api);updateTowers(api);updateL4(api);if(zoom)fitTo(api,geo)});
 }
 function initMap(){
   if(typeof ixmaps==="undefined"){$("map").innerHTML="<div class='note' style='padding:20px'>Motore ixmaps-gl non raggiungibile (rete?).</div>";return}
   var geo=geoFor();
   myMap=ixmaps.Map("map",{mapType:"OpenFreeMap - Positron",mode:"info",legend:"closed"},function(map){
-    map.view([43.0,13.2],7).options({objectscaling:"dynamic",normalSizeScale:"2000000"}).layer(layer(geo)).layer(pieLayer(pieRows())).layer(towLayer(towRows().slice(0,1)));
+    map.view([43.0,13.2],7).options({objectscaling:"dynamic",normalSizeScale:"2000000"}).layer(layer(geo)).layer(pieLayer(pieRows())).layer(towLayer(towRows().slice(0,1))).layer(l4Layer(l4Rows()));try{ixmaps.hideTheme("danni")}catch(e){}
     map.on("click",function(e){var r=e&&e.record,ist=r&&r.istat;if(ist!=null&&comIdx[ist]!=null){var i=comIdx[ist];F.com=F.com===i?null:i;refresh()}});
   });
   myMap.then(function(api){var ml=api&&api.map;if(ml){ml.fitBounds([[DATA.bbox[0],DATA.bbox[1]],[DATA.bbox[2],DATA.bbox[3]]],{padding:20,duration:0});try{ixmaps.hideTheme("torri")}catch(e){}syncView(ml);ml.on("moveend",function(){syncView(ml)})}
