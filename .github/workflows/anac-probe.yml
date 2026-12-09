@@ -1,0 +1,25 @@
+name: ANAC reachability probe
+
+# Test only: can a GitHub runner reach the ANAC open-data downloads?
+# Fetches headers and the first KB of a few files, nothing else. No data is stored.
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe ANAC endpoints (plain client, no UA spoofing)
+        run: |
+          base=https://dati.anticorruzione.it/opendata
+          for u in \
+            "$base" \
+            "$base/download/dataset/stati-avanzamento/filesystem/20261101-stati-avanzamento_csv.zip" \
+            "$base/download/dataset/stati-avanzamento/filesystem/stati-avanzamento_csv.zip" \
+            "$base/download/dataset/cup/filesystem/cup_csv.zip" \
+            "$base/download/dataset/stati-avanzamento/filesystem/20261201-stati-avanzamento_csv.zip"; do
+            echo "== $u"
+            curl -sS -o /tmp/body -D /tmp/head --range 0-1023 --max-time 60 -w 'http=%{http_code} bytes=%{size_download} type=%{content_type}\n' "$u" || echo "curl failed: $?"
+            grep -iE '^(content-length|content-range|server|x-)' /tmp/head | head -5
+            head -c 4 /tmp/body | xxd -p | sed 's/^/first bytes: /'
+          done
