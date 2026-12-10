@@ -787,6 +787,7 @@ function applyIso(redraw){
   isoVisible("cdc-programmate", CDC_ON && CDC_SCOPE==="tutte");
   document.getElementById("cdc-opts").classList.toggle("off", !CDC_ON);
   isoVisible("comuni-profilo", !(ISO_ON || NIDO_ON || RSA_ON || CDC_ON));   // comune shapes only when no isochrones are shown
+  basemapBW(ISO_ON || NIDO_ON || RSA_ON || CDC_ON);   // any theme of «Accessibilità ai servizi»: black-and-white basemap
   document.getElementById("iso-opts").classList.toggle("off", !ISO_ON);
   document.getElementById("nido-opts").classList.toggle("off", !NIDO_ON);
   document.getElementById("rsa-opts").classList.toggle("off", !RSA_ON);
@@ -1223,31 +1224,15 @@ setIndicator("prof", true);
 
 </script>
 <script>
-// ---------------- Census arrows follow the fabbisogni indicator ----------------
-// The census theme of all comuni (chart_procom_all, variazione 2011-2021) switches to the census variable that
-// measures the same group as the indicator in the sidebar: children under 5 for nurseries and the 0-4 shares,
-// 75+ for old age and elderly residences, education levels, foreigners, and the % change of the residents for
-// the % population indicators. Any other indicator: the change of the residents in absolute numbers.
+// ---------------- Census arrows: only with the territorial profile ----------------
+// The census theme of all comuni (chart_procom_all, variazione 2011-2021 of the residents, n° totali) is shown
+// only for the indicator «Profilo territoriale» (k "prof"); every other indicator, the «Serie storiche»
+// indicators and the tab itself hide it.
 var CENSUS_DEFAULT = "__procom_2011_2021_arrow_user";   // variazione della popolazione, n° totali
-var CENSUS_OF = {
-  // post-sisma (2016-2026): no census theme — the censuses 2011-2021 straddle the earthquake
-  v1626:null, d1626:null,
-  v0226:"__procom_2011_2021_arrow_user_relative",
-  vecch:"__procom_2011_2021_arrow_user_relative_piu_75", eta:"__procom_2011_2021_arrow_user_relative_piu_75",
-  p65s:"__procom_2011_2021_arrow_user_relative_piu_75", p65:"__procom_2011_2021_arrow_user_relative_piu_75",
-  rsa20:"__procom_2011_2021_arrow_user_relative_piu_75",
-  p04s:"__procom_2011_2021_arrow_user_relative_meno_5", p04:"__procom_2011_2021_arrow_user_relative_meno_5",
-  nidi100:"__procom_2011_2021_arrow_user_relative_meno_5", nidi:"__procom_2011_2021_arrow_user_relative_meno_5",
-  nido20:"__procom_2011_2021_arrow_user_relative_meno_5",
-  lowedu:"__procom_2011_2021_arrow_user_relative_educazione_media",   // al massimo la licenza media
-  terz:"__procom_2011_2021_arrow_user_relative_educazione_terzo",
-};
-// and none for the «Serie storiche» either: their indicators (group «Serie storiche (ISTAT)») and the tab itself
 var censusCur = CENSUS_DEFAULT, censusHidden = false;
 function syncCensus(k){
   if (!MAPREADY) return;
-  var ind = IND.filter(function(i){ return i.k===k; })[0];
-  var f = TS_ON || (ind && /^Serie storiche/.test(ind.g)) ? null : k in CENSUS_OF ? CENSUS_OF[k] : CENSUS_DEFAULT, api = ixmaps.map();
+  var f = !TS_ON && k==="prof" ? CENSUS_DEFAULT : null, api = ixmaps.map();
   try {
     if (f===null){ if (!censusHidden){ api.hide("chart_procom_all"); censusHidden = true; } return; }
     if (f!==censusCur && typeof window[f]==="function"){ censusCur = f; api.replace("chart_procom_all", window[f](), "silent"); }
@@ -1309,6 +1294,49 @@ var DRAPE = [];   // [{ id, src, type, paint, layout }]
   DRAPE.push({ id:"drape-comuni-line", src:"drape-comuni", type:"line", paint:{ "line-color":"#ffffff", "line-width":1 } });
   DRAPE.push({ id:"drape-regioni", src:"drape-regioni", type:"line", paint:{ "line-color":"#000000", "line-width":0.8 }, layout:{ "line-join":"round" } });
 })();
+// Black-and-white basemap while a theme of «Accessibilità ai servizi» is on, so the isochrone colors read.
+// As in cratere_fabbisogni_3d_liberty_bw.html: the colors of the Liberty style's own layers are converted to grey,
+// the page's native layers (drape-*, cratere-*, comune-sel-*) and the ixmaps/deck layers are left alone. Unlike
+// there it is reversible: the original value of every changed paint property is kept and put back on switching off.
+var BW_ON = false, BW_ORIG = {};   // layer id -> { prop: original value }
+var BW_PROPS = ["background-color","fill-color","fill-outline-color","line-color","text-color","text-halo-color",
+                "icon-color","icon-halo-color","fill-extrusion-color","circle-color","circle-stroke-color"];
+var bwCtx = document.createElement("canvas").getContext("2d");
+function bwColor(s){
+  if (typeof s !== "string" || !CSS.supports("color", s)) return null;
+  bwCtx.fillStyle = "#000"; bwCtx.fillStyle = s;
+  var c = bwCtx.fillStyle, r, g, b, a = 1, m;
+  if (c[0] === "#"){ r = parseInt(c.substr(1,2),16); g = parseInt(c.substr(3,2),16); b = parseInt(c.substr(5,2),16); }
+  else if ((m = c.match(/rgba?\(([^)]+)\)/))){ var p = m[1].split(",").map(parseFloat); r = p[0]; g = p[1]; b = p[2]; if (p.length > 3) a = p[3]; }
+  else return null;
+  var y = Math.round(0.299*r + 0.587*g + 0.114*b);
+  return "rgba("+y+","+y+","+y+","+a+")";
+}
+function bwValue(v){
+  if (Array.isArray(v)) return v.map(bwValue);
+  if (v && typeof v === "object" && v.stops) return Object.assign({}, v, { stops: v.stops.map(function(s){ return [s[0], bwValue(s[1])]; }) });
+  var g = bwColor(v); return g === null ? v : g;
+}
+function basemapBW(on){
+  on = !!on; if (on===BW_ON) return;
+  var ml = drapeML(); if (!ml) return;
+  BW_ON = on;
+  (ml.getStyle().layers || []).forEach(function(l){
+    if (/^(drape-|cratere|comune-sel|ixmaps-)/.test(l.id) || l.type==="custom") return;
+    BW_PROPS.forEach(function(prop){
+      try {
+        if (on){
+          var v = ml.getPaintProperty(l.id, prop); if (v===undefined || v===null) return;
+          (BW_ORIG[l.id] = BW_ORIG[l.id] || {})[prop] = v;
+          ml.setPaintProperty(l.id, prop, bwValue(v));
+        } else if (BW_ORIG[l.id] && prop in BW_ORIG[l.id]) ml.setPaintProperty(l.id, prop, BW_ORIG[l.id][prop]);
+      } catch(e){}
+    });
+  });
+  if (!on) BW_ORIG = {};
+  // the terrain's render-to-texture cache keeps the old frames: set the terrain again so the change shows
+  var t = ml.getTerrain && ml.getTerrain(); if (t){ ml.setTerrain(null); ml.setTerrain(t); }
+}
 function drapeData(name){   // the GeoJSON of a draped band, from the page's current scope
   var m = name.match(/^(isocrona|nido|rsa|cdc)-(\d+)$/); if (!m) return null;
   return m[1]==="isocrona" ? ISO_OSP.union[ISO_SCOPE][m[2]] : m[1]==="nido" ? ISO_NIDI.union[m[2]]
@@ -1454,7 +1482,9 @@ document.querySelectorAll('input[name="cdc-scope"], input[name="iso-scope"]').fo
   var STEPS = [
     { t:"Il cratere del sisma 2016", ind:"prof", iso:null, cam:{ center:[13.25,42.84], zoom:9.2, pitch:55, bearing:0 },
       x:"Undici comuni dell'Appennino centrale fra Marche, Umbria, Lazio e Abruzzo, in tre profili: "+A+" fragilità demografica estrema, "+
-        B+" contrazione + transizione, "+C+" maggiore tenuta relativa. Le frecce rosse e viola su tutti i comuni: variazione 2011-2021 dai censimenti ISTAT, della stessa popolazione dell'indicatore scelto (qui i residenti)." },
+        B+" contrazione + transizione, "+C+" maggiore tenuta relativa." },
+    { t:"Censimenti 2011-2021", ind:"prof", iso:null, cam:{ center:[13.25,42.80], zoom:9.9, pitch:50, bearing:0 },
+      x:"Le frecce su tutti i comuni: variazione dei residenti tra i censimenti ISTAT 2011 e 2021, in numero di persone. Freccia verso il basso = calo, lunghezza e colore = intensità. Il decennio comprende il sisma del 2016." },
     { t:"Dopo il sisma", ind:"v1626", iso:null, cam:{ center:[13.27,42.71], zoom:10.1, pitch:60, bearing:-15 },
       x:"Nel decennio 2016-2026 gli 11 comuni perdono il 12,7% dei residenti, contro il −1,8% del Centro Italia e il −2,0% dell'Italia. I cali più forti: Accumoli (−26,1%) e Arquata del Tronto (−22,8%)." },
     { t:"Invecchiamento", ind:"vecch", iso:null, cam:{ center:[13.45,42.75], zoom:10.1, pitch:60, bearing:20 },
