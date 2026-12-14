@@ -9,7 +9,7 @@ Come nextappennino_mappa_sidebar.html (ixmaps-flat), ma:
 Uso: python3 scripts/make_map_gl.py <comuni.topojson ISTAT 500m, commit 0153a0e>
 Input: cratere_comuni.csv, nextappennino_comuni.csv, nextappennino_interventi.csv, nextappennino_progetti_cratere.json
 """
-import csv, json, html, os, sys
+import datetime, csv, json, html, os, sys
 from collections import defaultdict, Counter
 D = os.path.dirname(os.path.abspath(__file__)) + '/..'
 TOPO = sys.argv[1]
@@ -19,6 +19,11 @@ PROV_CONFINANTI = {41, 69, 58, 56, 60, 51, 52, 94}   # PU, CH, RM, VT, FR, AR, S
 SHOW_PROV_LINES = False   # confini provinciali disegnati o no
 SHOW_SFONDO = False       # comuni delle province confinanti come sfondo grigio
 OUT = 'nextappennino_mappa_gl.html'
+# Data are kept out of the page: one file shared by this map and the dashboard, in dashboards/nextappennino/data/.
+# A refresh rewrites only that file; the page changes only when its code or design changes.
+DATA_DIR = os.path.join(D, '..', 'data')
+DATA_FILE = 'nextappennino_mappa_data.js'
+DATA_SRC = '../data/' + DATA_FILE   # as seen from pipeline/; run.sh rewrites it for the published copy in maps/
 INFO_SCALE = 70000    # infobubble visibili da questa scala in su (1:70.000, circa zoom 12)
 cr = {int(r['istat']): r for r in csv.DictReader(open(f'{D}/cratere_comuni.csv'))}
 
@@ -147,14 +152,10 @@ page = f"""<!DOCTYPE html>
 <body>
 {body}
 <div id="map"></div>
+<script src="{DATA_SRC}"></script>
 <script>
-var PROJ = {json.dumps(PROJ, ensure_ascii=False, separators=(',', ':'))};
-var CENTR = {json.dumps({str(k2): v for k2, v in centr.items() if str(k2) in PROJ}, separators=(',', ':'))};
-var COMUNI_GEO = {json.dumps(FC(feat_data), ensure_ascii=False, separators=(',', ':'))};
-var PIES = {json.dumps(pies, ensure_ascii=False, separators=(',', ':'))};
-var LINES = {json.dumps(LINES, separators=(',', ':'))};
-var DESC = {json.dumps(desc, ensure_ascii=False)};
-var CRATER_BBOX = {json.dumps([min(c[0] for l in crater_lines for c in l), min(c[1] for l in crater_lines for c in l), max(c[0] for l in crater_lines for c in l), max(c[1] for l in crater_lines for c in l)])};
+var PROJ = NA_MAP.PROJ, CENTR = NA_MAP.CENTR, COMUNI_GEO = NA_MAP.COMUNI_GEO, PIES = NA_MAP.PIES,
+    LINES = NA_MAP.LINES, DESC = NA_MAP.DESC, CRATER_BBOX = NA_MAP.CRATER_BBOX;
 var MAP_MODE = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? "pan" : "info";
 
 function makeChoro(geo) {{ return ixmaps.layer("comuni")
@@ -343,6 +344,15 @@ myMap.then(function (api) {{
 {js}
 </body>
 </html>"""
+bbox = [min(c[0] for l in crater_lines for c in l), min(c[1] for l in crater_lines for c in l),
+        max(c[0] for l in crater_lines for c in l), max(c[1] for l in crater_lines for c in l)]
+NA_MAP = {'generated': datetime.date.today().isoformat(),
+          'PROJ': PROJ, 'CENTR': {str(k2): v for k2, v in centr.items() if str(k2) in PROJ},
+          'COMUNI_GEO': FC(feat_data), 'PIES': pies, 'LINES': LINES, 'DESC': desc, 'CRATER_BBOX': bbox}
+os.makedirs(DATA_DIR, exist_ok=True)
+open(os.path.join(DATA_DIR, DATA_FILE), 'w').write(
+    '// NextAppennino: dati della mappa e del cruscotto. Generato da pipeline/scripts/make_map_gl.py, non modificare a mano.\n'
+    'var NA_MAP = ' + json.dumps(NA_MAP, ensure_ascii=False, separators=(',', ':')) + ';\n')
 open(f'{D}/{OUT}', 'w').write(page)
 print(OUT, f'{os.path.getsize(f"{D}/{OUT}")/1e6:.1f} MB', 'comuni con dati', len(feat_data), 'sfondo', len(feat_bg), 'torte', len(pies),
       'linee cratere', len(crater_lines), 'prov', len(prov_lines))

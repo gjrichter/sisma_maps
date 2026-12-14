@@ -5,7 +5,8 @@ dai file mensili ANAC BDNCP (`stati-avanzamento`, `fine-contratto`, `collaudo`, 
 
 Il firewall ANAC rifiuta i client HTTP semplici (curl, runner GitHub Actions): i file vengono letti in un vero Chromium
 (Playwright) sull'origine del dataset; decompressione e filtro per CUP avvengono nella pagina, escono solo le righe filtrate.
-Per questo l'aggiornamento si lancia **in locale**, non da GitHub Actions.
+Per questo l'aggiornamento si lancia **in locale**, non da GitHub Actions: il 14/12/2026 anche Chromium headless sul runner
+GitHub ha ricevuto 403 da ANAC (`.github/workflows/anac-probe.yml`, job `probe-browser`), quindi il blocco è per indirizzo.
 
 ```bash
 cd dashboards/nextappennino/pipeline
@@ -24,6 +25,19 @@ Richiede Node e Playwright (`PLAYWRIGHT_PATH` = cartella del modulo, di default 
 Tutto in un comando: `./run.sh` (prova) e `./run.sh --apply` (applica l'aggiornamento ANAC e rigenera dataset, mappe gl/cratere/sidebar
 e cruscotto; non fa commit). Serve anche Python 3. Anche la mappa e l'elenco CRISMAT sono aggiornati, ma le copie pubblicate sono porting a mano (motore gl): per questo vi si applica solo la differenza rispetto all'ultima pagina generata (`baseline/`), invece di sovrascriverle.
 Gli elenchi CUP (`data_cup_list_v2.csv`, `data_correzioni_misura_A.csv`) e gli estratti OpenCUP (`data_opencup/`) cambiano solo con nuove ordinanze: aggiornarli a mano.
+
+**Dati separati dalle pagine** (dal 14/12/2026). Il cruscotto (`../index.html`) e la mappa gl
+(`maps/sisma-2016-ricostruzione/servizi-isocrone/nextappennino/nextappennino_mappa_gl.html`) non contengono più i dati:
+li leggono da due file in `../data/`, caricati con un normale `<script src>` (funziona anche aprendo le pagine da disco):
+
+| File | Scritto da | Contenuto |
+|---|---|---|
+| `nextappennino_mappa_data.js` | `scripts/make_map_gl.py` | `var NA_MAP`: progetti per comune, confini, torte, contorno del cratere, legenda |
+| `nextappennino_dashboard_data.js` | `../build.py` (legge il file sopra) | `var DATA`: comuni, progetti, righe, data dei dati |
+
+Un aggiornamento cambia quindi solo questi due file; le pagine cambiano solo quando cambia il loro codice. `index.html` non
+è più generato (non c'è più `template.html`): si modifica direttamente. Le mappe flat (cratere, sidebar) e quella CRISMAT
+hanno ancora i dati dentro la pagina.
 
 ## Ricostruire gli elenchi CUP e gli estratti OpenCUP (solo con nuove ordinanze o decreti)
 

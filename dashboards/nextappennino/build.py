@@ -1,26 +1,22 @@
 #!/usr/bin/env python3
-"""Build index.html of the NextAppennino monitoring dashboard.
+"""Build the data file of the NextAppennino monitoring dashboard.
 
-Reads the data embedded in the NextAppennino gl map (PROJ = projects per comune,
-COMUNI_GEO = comune polygons, CRATER_BBOX) and injects a compact, de-duplicated
-version into template.html.
+Reads the map data written by pipeline/scripts/make_map_gl.py (data/nextappennino_mappa_data.js:
+PROJ = projects per comune, COMUNI_GEO = comune polygons, CRATER_BBOX, CENTR) and writes a compact,
+de-duplicated version to data/nextappennino_dashboard_data.js, which index.html loads.
+index.html itself is not generated: a data refresh changes only the files in data/.
 
-Usage:  python3 build.py [path/to/nextappennino_mappa_gl.html]
-Refresh the data by regenerating the map first, then re-running this script.
+Usage:  python3 build.py [path/to/nextappennino_mappa_data.js]
+Refresh the data by regenerating the map first (pipeline/run.sh), then re-running this script.
 """
 import json, os, re, sys, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_SRC = os.path.join(HERE, '..', '..', 'maps', 'sisma-2016-ricostruzione',
-                           'servizi-isocrone', 'nextappennino', 'nextappennino_mappa_gl.html')
-src = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SRC
+DATA_DIR = os.path.join(HERE, 'data')
+src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(DATA_DIR, 'nextappennino_mappa_data.js')
 s = open(src, encoding='utf-8').read()
-
-def grab(name):
-    m = re.search(r'var %s = (.*?);\n' % name, s, re.S)
-    return json.loads(m.group(1))
-
-PROJ, GEO, BBOX, CENTR = grab('PROJ'), grab('COMUNI_GEO'), grab('CRATER_BBOX'), grab('CENTR')
+M = json.loads(re.search(r'^var NA_MAP = (.*);\s*$', s, re.S | re.M).group(1))
+PROJ, GEO, BBOX, CENTR = M['PROJ'], M['COMUNI_GEO'], M['CRATER_BBOX'], M['CENTR']
 
 comuni, cidx = [], {}
 for ist, p in PROJ.items():
@@ -57,9 +53,9 @@ data = {
     'comuni': comuni, 'items': items, 'rows': rows,
     'geo': GEO, 'bbox': BBOX,
 }
-tpl = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
-out = tpl.replace('/*DATA*/', 'var DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';')
-open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8').write(out)
+out = ('// NextAppennino: dati del cruscotto (index.html). Generato da build.py, non modificare a mano.\n'
+       'var DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
+open(os.path.join(DATA_DIR, 'nextappennino_dashboard_data.js'), 'w', encoding='utf-8').write(out)
 
 tot = sum(r[2] for r in rows)
 print('comuni', len(comuni), '| progetti', len(items), '| righe', len(rows),

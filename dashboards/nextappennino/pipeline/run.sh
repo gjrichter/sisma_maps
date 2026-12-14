@@ -2,6 +2,8 @@
 # Monthly refresh of the NextAppennino data, maps and dashboard.
 #   ./run.sh            dry run: show what the new ANAC files would change, rebuild nothing
 #   ./run.sh --apply    apply the ANAC refresh, rebuild dataset + maps (incl. CRISMAT) + dashboard (nothing is committed)
+# The gl map and the dashboard keep their data in ../data/ (nextappennino_mappa_data.js, nextappennino_dashboard_data.js):
+# a refresh rewrites those files; the pages change only when their code does.
 set -euo pipefail
 cd "$(dirname "$0")"
 MAPS=../../../maps/sisma-2016-ricostruzione/servizi-isocrone/nextappennino
@@ -16,7 +18,9 @@ python3 -I scripts/make_map_gl.py "$TOPO"
 python3 -I scripts/make_map_cratere.py "$TOPO"
 python3 -I scripts/make_map_cratere.py "$TOPO" --sidebar
 cp nextappennino_mappa_cratere.html nextappennino_mappa_sidebar.html "$MAPS"/
-sed 's#ixmaps-gl@0.2.60/#ixmaps-gl@0/#' nextappennino_mappa_gl.html > "$MAPS"/nextappennino_mappa_gl.html
+# published copy: engine on the @0 range, data file read from the dashboard's data/ folder
+sed -e 's#ixmaps-gl@0.2.60/#ixmaps-gl@0/#' -e 's#src="../data/#src="../../../../dashboards/nextappennino/data/#' \
+  nextappennino_mappa_gl.html > "$MAPS"/nextappennino_mappa_gl.html
 # CRISMAT map + list: the published copies are hand-edited ports (gl engine, own view/opacity), so the freshly generated
 # page is not copied over: only its difference from the previous generated page (baseline/) is patched into them.
 CR=../../../maps/ixmaps-gl/ports/borghi_e_territori_in_rete/nextappennino

@@ -1,6 +1,6 @@
 # Piano: separare dati e cruscotto, refresh dei dati con GitHub Actions
 
-Stato: proposta, 14/12/2026. Nessuno di questi passi è ancora fatto.
+Stato al 14/12/2026: **passi 1 e 2 fatti** (vedi gli esiti sotto); passi 3 e 4 da fare.
 
 ## Situazione oggi
 
@@ -18,7 +18,17 @@ Stato: proposta, 14/12/2026. Nessuno di questi passi è ancora fatto.
 2. **Refresh automatico** (mensile, ANAC pubblica i file il 1° del mese) che apre una PR con i dati nuovi, senza
    dover lanciare `run.sh` a mano.
 
-## Passo 1 – Dati come file (nessun cambio visibile)
+## Passo 1 – Dati come file (nessun cambio visibile) — FATTO
+
+Esito: fatto per il cruscotto e la mappa gl, con una differenza rispetto alla proposta qui sotto. I dati sono in
+`dashboards/nextappennino/data/` come file **`.js`** (`var NA_MAP = {...}`, `var DATA = {...}`) caricati con `<script src>`,
+non come `.json` con `fetch()`: così il codice di avvio delle pagine non va riscritto in forma asincrona e le pagine si
+aprono ancora da disco. I file sono scritti da `make_map_gl.py` e `build.py`; `index.html` è ora la pagina vera
+(`template.html` rimosso). Verificato: dati identici prima/dopo, codice delle pagine identico a parte il blocco dati,
+cruscotto e mappa caricano senza errori. Restano con i dati dentro: mappe flat cratere/sidebar e CRISMAT.
+Non fatto: l'esportazione "direttamente dai CSV" (i dati del cruscotto si ricavano ancora da quelli della mappa).
+
+Proposta originale:
 
 - Nuova cartella `dashboards/nextappennino/data/` (servita da GitHub Pages):
   - `progetti.json`: comuni, progetti, righe (oggi `DATA.comuni/items/rows`), più `generated` e `ref`;
@@ -30,7 +40,13 @@ Stato: proposta, 14/12/2026. Nessuno di questi passi è ancora fatto.
   il `fetch` non funziona: se serve, `build.py` resta come opzione per una copia "tutto in uno".
 - Verifica: cruscotto e mappe identici prima/dopo (stessi numeri, screenshot a confronto).
 
-## Passo 2 – Prova: un vero browser dal runner raggiunge ANAC?
+## Passo 2 – Prova: un vero browser dal runner raggiunge ANAC? — FATTO: NO
+
+Esito (14/12/2026, run 49401545092, branch `probe/anac-browser`): Chromium headless sul runner `ubuntu-latest` riceve
+**403** ("Error Page", server `volt-adc`) sia sulla pagina `/opendata` sia su tutti i file, come curl. Il blocco è per
+indirizzo (reti cloud), non per tipo di client. Per il passo 3 vale quindi **3b**.
+
+Proposta originale:
 
 - Estendere `anac-probe.yml`: installare Playwright Chromium sul runner e aprire `https://dati.anticorruzione.it/opendata`,
   poi scaricare 1 KB di un file mensile **come fa `refresh_anac.mjs`** (stesso browser, nessuno spoofing di user agent o
