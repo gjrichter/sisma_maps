@@ -1,6 +1,6 @@
 # Piano: separare dati e cruscotto, refresh dei dati con GitHub Actions
 
-Stato al 14/12/2026: **passi 1 e 2 fatti** (vedi gli esiti sotto); passi 3 e 4 da fare.
+Stato al 14/12/2026: **passi 1 e 2 fatti**, **passo 3 fatto nella variante Mac + GitHub Action** (vedi sotto); passo 4 da fare.
 
 ## Situazione oggi
 
@@ -52,6 +52,15 @@ Proposta originale:
   poi scaricare 1 KB di un file mensile **come fa `refresh_anac.mjs`** (stesso browser, nessuno spoofing di user agent o
   altri trucchi per aggirare il firewall).
 - Esito probabile: ancora 403, se il blocco è per indirizzo (reti cloud). Il passo 3 dipende da questo esito.
+
+## Passo 3 – Refresh automatico — FATTO (Mac + GitHub Action)
+
+Scelta (14/12/2026): né runner GitHub (bloccato da ANAC) né runner self-hosted (il repo è pubblico: una PR da un fork
+potrebbe eseguire codice sul Mac). Il Mac legge solo ANAC con un job launchd (`mac_refresh.sh`) e pubblica il CSV su un
+branch con una PR; la GitHub Action `nextappennino-data.yml` ricostruisce e controlla il resto su quel branch. Dettagli
+nel README della pipeline.
+
+Proposta originale:
 
 ## Passo 3 – Refresh automatico
 

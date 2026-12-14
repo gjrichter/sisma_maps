@@ -3,6 +3,7 @@
 //   node scripts/refresh_anac.mjs            -> writes data_anac_status.refreshed.csv and prints a diff vs the current one
 //   node scripts/refresh_anac.mjs --apply    -> also replaces data_anac_status.csv (backup .bak) and empties data_anac_status_new.csv
 //   node scripts/refresh_anac.mjs --upto 202611   -> ignore monthly files after that month (to reproduce an older state)
+//   node scripts/refresh_anac.mjs --apply --allow-regressions -> apply even with regressions (mac_refresh.sh: the PR review decides)
 //
 // Then:  python3 scripts/build_dataset.py . ; python3 scripts/make_map_gl.py <comuni.topojson> ; (dashboard) python3 -I build.py
 //
@@ -23,6 +24,7 @@ const { chromium } = require(PW);
 
 const args = process.argv.slice(2);
 const apply = args.includes('--apply');
+const allowRegressions = args.includes('--allow-regressions');
 const upto = args.includes('--upto') ? args[args.indexOf('--upto') + 1] : null;
 
 const csv = f => fs.readFileSync(path.join(D, f), 'utf8').trim().split('\n').map(l => l.split(','));
@@ -177,7 +179,7 @@ const lastSal = result.out.map(r => r[2]).sort().pop();
 console.log(`latest SAL month in refreshed data: ${lastSal}`);
 
 if (apply) {
-  if (down.length || gone.length) { console.error('\nNot applied: regressions/disappeared CUPs found; inspect first.'); process.exit(2); }
+  if ((down.length || gone.length) && !allowRegressions) { console.error('\nNot applied: regressions/disappeared CUPs found; inspect first.'); process.exit(2); }
   for (const f of ['data_anac_status.csv', 'data_anac_status_new.csv']) fs.copyFileSync(path.join(D, f), path.join(D, f + '.bak'));
   fs.copyFileSync(outF, path.join(D, 'data_anac_status.csv'));
   fs.writeFileSync(path.join(D, 'data_anac_status_new.csv'), 'cup,stato,ultimo_sal,importo_sal_k\n');

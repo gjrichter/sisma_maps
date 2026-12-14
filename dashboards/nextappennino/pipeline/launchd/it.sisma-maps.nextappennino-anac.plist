@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Monthly ANAC refresh for NextAppennino: runs mac_refresh.sh on the 3rd of each month at 09:00
+     (ANAC publishes its monthly files on the 1st). If the Mac is asleep at that time, launchd runs it on wake.
+     Install:   mkdir -p ~/Library/Logs/nextappennino
+                cp it.sisma-maps.nextappennino-anac.plist ~/Library/LaunchAgents/
+                launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/it.sisma-maps.nextappennino-anac.plist
+     Run now:   launchctl kickstart gui/$(id -u)/it.sisma-maps.nextappennino-anac
+     Remove:    launchctl bootout gui/$(id -u)/it.sisma-maps.nextappennino-anac
+     The paths below assume the repo at ~/Repositories/GitHub/sisma_maps and user gjrichter. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>it.sisma-maps.nextappennino-anac</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/gjrichter/Repositories/GitHub/sisma_maps/dashboards/nextappennino/pipeline/mac_refresh.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Day</key><integer>3</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
+  <key>StandardOutPath</key><string>/Users/gjrichter/Library/Logs/nextappennino/anac-refresh.log</string>
+  <key>StandardErrorPath</key><string>/Users/gjrichter/Library/Logs/nextappennino/anac-refresh.log</string>
+  <key>ProcessType</key><string>Background</string>
+</dict>
+</plist>

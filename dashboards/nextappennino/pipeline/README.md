@@ -39,6 +39,32 @@ Un aggiornamento cambia quindi solo questi due file; le pagine cambiano solo qua
 è più generato (non c'è più `template.html`): si modifica direttamente. Le mappe flat (cratere, sidebar) e quella CRISMAT
 hanno ancora i dati dentro la pagina.
 
+## Aggiornamento automatico mensile (Mac + GitHub Action)
+
+ANAC blocca i runner di GitHub, quindi il lavoro è diviso in due:
+
+1. **Mac** – `mac_refresh.sh`, lanciato da launchd il 3 di ogni mese alle 9 (`launchd/it.sisma-maps.nextappennino-anac.plist`;
+   se il Mac dorme parte al risveglio). Legge i file ANAC in un worktree temporaneo di `origin/main` (il checkout normale
+   non viene toccato), con un nuovo tentativo dopo 10 minuti se un file risulta incompleto. Se lo stato è cambiato,
+   pubblica `data_anac_status.csv` su un branch `data/anac-AAAAMMGG` e apre una PR con il riepilogo; altrimenti non fa
+   nulla. Le regressioni non bloccano: compaiono nel titolo e nel testo della PR. Log in
+   `~/Library/Logs/nextappennino/anac-refresh.log`; in caso di errore arriva una notifica di macOS.
+2. **GitHub** – `.github/workflows/nextappennino-data.yml` parte sul push del branch, esegue `./run.sh --rebuild`
+   (dataset, mappe, cruscotto, CRISMAT), controlla i dati (183 comuni, opere e risorse plausibili) e fa il commit dei file
+   ricostruiti sullo stesso branch, segnando il commit come controllato. Lanciato a mano su un altro branch ricostruisce
+   e controlla soltanto.
+
+L'unione della PR resta manuale. Comandi utili:
+
+```bash
+./mac_refresh.sh --dry-run                                        # legge ANAC e riporta, senza pubblicare nulla
+launchctl kickstart gui/$(id -u)/it.sisma-maps.nextappennino-anac   # esegue subito il job mensile
+launchctl bootout gui/$(id -u)/it.sisma-maps.nextappennino-anac     # disattiva il job
+```
+
+Installazione del job: vedi il commento in testa al file `.plist`. L'aggiornamento a mano con `./run.sh --apply` resta
+possibile.
+
 ## Ricostruire gli elenchi CUP e gli estratti OpenCUP (solo con nuove ordinanze o decreti)
 
 Gli script qui sotto servono solo quando escono nuovi atti; non fanno parte di `run.sh`. Lavorano sul testo dei PDF
