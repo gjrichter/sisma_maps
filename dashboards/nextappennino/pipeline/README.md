@@ -20,6 +20,21 @@ Tutto in un comando: `./run.sh` (prova) e `./run.sh --apply` (applica l'aggiorna
 e cruscotto; non fa commit). Serve anche Python 3. Anche la mappa e l'elenco CRISMAT sono aggiornati, ma le copie pubblicate sono porting a mano (motore gl): per questo vi si applica solo la differenza rispetto all'ultima pagina generata (`baseline/`), invece di sovrascriverle.
 Gli elenchi CUP (`data_cup_list_v2.csv`, `data_correzioni_misura_A.csv`) e gli estratti OpenCUP (`data_opencup/`) cambiano solo con nuove ordinanze: aggiornarli a mano.
 
+## Ricostruire gli elenchi CUP e gli estratti OpenCUP (solo con nuove ordinanze o decreti)
+
+Gli script qui sotto servono solo quando escono nuovi atti; non fanno parte di `run.sh`. Lavorano sul testo dei PDF
+(`pdftotext -layout`) scaricati da sisma2016.gov.it, che non sono nel repo: i nomi degli allegati sono scritti negli script.
+
+- `scripts/parse_lists.py <cartella testi> <out.csv>` – elenchi CUP: Misura A dagli allegati delle ordinanze PNC 6, 7, 8, 9, 11/2021
+  (sottocartella `ordA/`), Misura B dall'Allegato 1 dell'ultimo decreto "Dettaglio CUP" di ogni linea (sottocartella `decB/`;
+  i nomi dei decreti vanno aggiornati in `B` quando esce un decreto più recente). Scrive `data_cup_list.csv`.
+- `scripts/parse_master.py <testo all. ord. 15/2021> <out.csv>` – elenco della ricognizione CUP dell'ordinanza 15/2021 (`data_master_ord15.csv`).
+- `scripts/consolidate_A.py <cartella>` – elenco Misura A consolidato: `data_cup_list.csv` + `data_master_ord15.csv` + `data_ord40.csv`
+  + `data_correzioni_misura_A.csv` (correzioni da ord. 18/2022, 40-43/2022-23, decreti 36-37/2023, compilata a mano dagli atti). Scrive `data_cup_list_v2.csv`.
+- `scripts/filter_opencup.py <elenco CUP csv> <OpendataCsvCentro|Sud.zip> <out.csv>` – estrae dai file bulk OpenCUP (Centro e Sud:
+  l'Abruzzo è nel file Sud) le righe dei CUP dell'elenco; i risultati vanno in `data_opencup/`.
+- `scripts/merge_opencup.py` – unione elenco + OpenCUP della prima versione; oggi la fa `build_dataset.py`, tenuto per riferimento.
+
 Regola di stato: collaudato (4) > lavori ultimati (3, fine contratto su un CIG con SAL) > lavori in corso (2, SAL) > solo affidamenti (1).
 Solo gli stati ≥ 2 sono scritti; un CUP assente vale 1 (o 0 se elencato in `NO_CIG` di `build_dataset.py`).
 Input: `data_cup_list_v2.csv` (elenco CUP), `data_correzioni_misura_A.csv` (CUP sostituiti).
