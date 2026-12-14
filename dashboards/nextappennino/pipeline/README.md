@@ -14,6 +14,11 @@ node scripts/refresh_anac.mjs --apply    # applica (backup .bak); rifiuta se ci 
 node scripts/refresh_anac.mjs --upto 202611   # ignora i file mensili dopo quel mese
 ```
 
+Controllo di completezza: per ogni file letto il numero di righe deve coincidere con quello che ANAC dichiara nel suo
+`*_csv_logCsv.csv`; se un file risulta incompleto (lettura interrotta) lo script si ferma senza scrivere nulla (codice 3)
+e va rilanciato. Lo zip viene decompresso solo fino alla fine dei dati compressi indicata dal suo indice: prima della
+correzione del 14/12/2026 i file mensili piccoli venivano letti solo in parte (128 KiB).
+
 Richiede Node e Playwright (`PLAYWRIGHT_PATH` = cartella del modulo, di default `~/.claude/skills/playwright/node_modules/playwright`).
 
 Tutto in un comando: `./run.sh` (prova) e `./run.sh --apply` (applica l'aggiornamento ANAC e rigenera dataset, mappe gl/cratere/sidebar

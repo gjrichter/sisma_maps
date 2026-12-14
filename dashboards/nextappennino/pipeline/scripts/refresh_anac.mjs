@@ -46,27 +46,72 @@ await page.goto('https://dati.anticorruzione.it/opendata', { waitUntil: 'domcont
 
 const result = await page.evaluate(async ({ cups, months }) => {
   const CUPS = new Set(cups), log = [];
+  // Reads one zipped CSV and keeps the lines that pass `test`. The zip is streamed, but its last 64 KiB are held back:
+  // the central directory there gives the entry's exact compressed size, and only those bytes reach the deflate stream.
+  // (Feeding the trailing zip records to DecompressionStream makes it throw and drop the output it still holds: on the
+  // small monthly files, which arrive in one chunk, only the first 128 KiB were read.)
   async function zipGrep(url, test) {
     const res = await fetch(url); if (!res.ok) return { status: res.status };
     const reader = res.body.getReader();
-    let head = new Uint8Array(0);
-    while (head.length < 4096) { const { value, done } = await reader.read(); if (done) break; const n = new Uint8Array(head.length + value.length); n.set(head); n.set(value, head.length); head = n; }
-    const dv = new DataView(head.buffer);
-    if (dv.getUint32(0, true) !== 0x04034b50) return { err: 'not a zip' };
-    const nl = dv.getUint16(26, true), el = dv.getUint16(28, true), start = 30 + nl + el;
+    const TAIL = 1 << 16, cat = (a, b) => { const n = new Uint8Array(a.length + b.length); n.set(a); n.set(b, a.length); return n; };
+    let held = new Uint8Array(0), pos = 0, start = -1, written = 0;
     const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter();
-    (async () => { try { await w.write(head.slice(start)); while (true) { const { value, done } = await reader.read(); if (done) break; await w.write(value); } await w.close(); } catch (e) { } })();
+    const pump = (async () => {
+      while (true) {
+        const { value, done } = await reader.read(); if (done) break;
+        held = cat(held, value);
+        if (start < 0 && held.length >= 30) {
+          const dv = new DataView(held.buffer, held.byteOffset);
+          if (dv.getUint32(0, true) !== 0x04034b50) throw new Error('not a zip');
+          const nl = dv.getUint16(26, true), el = dv.getUint16(28, true); if (held.length < 30 + nl + el) continue;
+          start = written = 30 + nl + el;
+        }
+        if (start < 0) continue;
+        const end = pos + held.length - TAIL;
+        if (end > written) { await w.write(held.slice(written - pos, end - pos)); written = end; }
+        if (written - pos > TAIL * 4) { held = held.slice(written - pos); pos = written; }
+      }
+      const dv = new DataView(held.buffer, held.byteOffset); let e = -1;
+      for (let i = held.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+      if (e < 0) throw new Error('no end-of-central-directory record');
+      const cd = dv.getUint32(e + 16, true) - pos;
+      if (cd < 0 || cd >= held.length) throw new Error('central directory outside the held tail');
+      let csize = dv.getUint32(cd + 20, true);
+      if (csize === 0xFFFFFFFF) {   // zip64: sizes in the extra field
+        const fnl = dv.getUint16(cd + 28, true), xl = dv.getUint16(cd + 30, true), usz = dv.getUint32(cd + 24, true);
+        for (let x = cd + 46 + fnl; x < cd + 46 + fnl + xl; ) { const id = dv.getUint16(x, true), sz = dv.getUint16(x + 2, true);
+          if (id === 1) { csize = Number(dv.getBigUint64(x + 4 + (usz === 0xFFFFFFFF ? 8 : 0), true)); break; } x += 4 + sz; }
+      }
+      const dataEnd = start + csize;
+      if (dataEnd > written) await w.write(held.slice(written - pos, dataEnd - pos));
+      await w.close();
+    })();
     const tr = ds.readable.pipeThrough(new TextDecoderStream()).getReader();
     let buf = '', header = null, kept = [], lines = 0, err = null;
     try { while (true) { const { value, done } = await tr.read(); if (done) break; buf += value; let i;
       while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); lines++; if (header === null) { header = l; continue; } if (test(l)) kept.push(l); } } } catch (e) { err = String(e); }
-    if (buf && test(buf)) kept.push(buf);
-    return { header, lines, kept, err };
+    if (buf) { lines++; if (test(buf)) kept.push(buf); }
+    try { await pump; } catch (e) { err = err || String(e); }
+    return { header, lines, rows: lines - 1, kept, err };
+  }
+  // Row counts ANAC declares for each published csv (its *_csv_logCsv.csv): the latest entry per file name.
+  async function declared(d) {
+    const r = await fetch(`/opendata/download/dataset/${d}/filesystem/${d}_csv_logCsv.csv`); if (!r.ok) return {};
+    const m = {}; for (const l of (await r.text()).trim().split('\n').slice(1)) { const p = l.split(';'); if (p[4] === 'csv') m[p[2]] = +p[3]; }
+    return m;
+  }
+  const bad = [];   // files read with a row count different from the declared one
+  function check(d, f, r, decl) {
+    const name = `${f}${d}_csv.csv`, exp = decl[name];
+    if (r.err) bad.push(`${name}: ${r.err}`);
+    else if (exp === undefined) log.push(`${name}: no declared row count, not checked`);
+    else if (r.rows !== exp) bad.push(`${name}: read ${r.rows} rows, ANAC declares ${exp}`);
   }
   const sp = l => l.replace(/"/g, '').split(';');
   // 1. CUP -> CIG
   const rc = await zipGrep('/opendata/download/dataset/cup/filesystem/cup_csv.zip', l => CUPS.has(sp(l)[1]));
-  if (rc.status || rc.err && !/Junk/.test(rc.err)) return { fatal: 'cup file: ' + JSON.stringify(rc).slice(0, 200) };
+  if (rc.status) return { fatal: 'cup file: HTTP ' + rc.status };
+  check('cup', '', rc, await declared('cup'));
   const pairs = rc.kept.map(sp); const cigCup = {};
   for (const [cig, cup] of pairs) (cigCup[cig] = cigCup[cig] || []).push(cup);
   log.push(`cup file: ${rc.lines} lines, ${pairs.length} CIG-CUP pairs, ${new Set(pairs.map(p => p[1])).size} CUPs with a CIG`);
@@ -74,11 +119,11 @@ const result = await page.evaluate(async ({ cups, months }) => {
   const data = {}, H = {}, got = {};
   const test = l => { const i = l.indexOf(';'); return !!cigCup[l.slice(0, i).replace(/"/g, '')]; };
   for (const d of ['stati-avanzamento', 'fine-contratto', 'collaudo']) {
-    data[d] = []; got[d] = [];
+    data[d] = []; got[d] = []; const decl = await declared(d);
     for (const f of ['', ...months.map(m => m + '01-')]) {
       const r = await zipGrep(`/opendata/download/dataset/${d}/filesystem/${f}${d}_csv.zip`, test);
       if (r.status) { log.push(`${d} ${f || 'full'}: HTTP ${r.status} (skipped)`); continue; }
-      if (r.err && !/Junk/.test(r.err)) log.push(`${d} ${f || 'full'}: ${r.err}`);
+      check(d, f, r, decl);
       H[d] = r.header.replace(/"/g, '').split(';'); data[d].push(...r.kept); got[d].push(f ? f.slice(0, 6) : 'full');
     }
     log.push(`${d}: ${data[d].length} rows from ${got[d].join(',')}`);
@@ -98,12 +143,17 @@ const result = await page.evaluate(async ({ cups, months }) => {
     const s = wc ? 4 : wf ? 3 : b.sal.size ? 2 : 1;
     if (s >= 2) out.push([cup, s, b.last.slice(0, 7), Math.round(b.imp / 1000)]);
   }
-  return { out, log };
+  return { out, log, bad };
 }, { cups: [...cups], months });
 await browser.close();
 
 if (result.fatal) { console.error(result.fatal); process.exit(1); }
 console.log(result.log.join('\n'));
+if (result.bad.length) {   // an incomplete read silently loses progress records: never use such a result
+  console.error('\nIncomplete ANAC files, nothing written:\n  ' + result.bad.join('\n  ') + '\nRe-run later.');
+  process.exit(3);
+}
+console.log('row counts: every file matches the count ANAC declares');
 
 const lines = ['cup,stato,ultimo_sal,importo_sal_k', ...result.out.sort((a, b) => a[0].localeCompare(b[0])).map(r => r.join(','))];
 const outF = path.join(D, 'data_anac_status.refreshed.csv');
