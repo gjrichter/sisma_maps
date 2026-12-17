@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""selezione.json -> selezione.html (the curated gallery). Run: python3 -I build_selezione.py
+"""selezione.json -> index.html (the curated gallery, front page; the full one is index_all.html). Run: python3 -I build_selezione.py
 To add a map: append an item {href, img, title, desc, tags} to a section in selezione.json."""
 import json, html, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,9 +42,9 @@ h2 small{color:var(--mut);font-weight:400;font-size:13px;margin-left:8px}
 .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;margin-right:6px;background:#eee;color:#444}.tag.gl{background:#e3eefb;color:#1b4f8a}.tag.dashboard{background:#f9e3de;color:#8a2c1b}.tag.\\33 d{background:#e8f3e4;color:#2b6a1d}.tag.albo{background:#efe6f7;color:#5b2a86}
 footer{max-width:1280px;margin:40px auto;padding:0 32px 40px;color:var(--mut);font-size:13px}
 </style></head><body>
-<header><h1>%(t)s</h1><p>%(i)s</p><p><a class="all" href="index.html">→ tutte le mappe</a></p></header>
+<header><h1>%(t)s</h1><p>%(i)s</p><p><a class="all" href="index_all.html">→ tutte le mappe</a></p></header>
 <nav>%(nav)s</nav>
 %(secs)s<footer>Le mappe <b>gl</b> usano il motore ixmaps-gl da CDN (jsDelivr); i cruscotti incorporano i propri dati. Apri la pagina da un server locale (<code>python3 -m http.server</code>) o da GitHub Pages.</footer>
 </body></html>''' % {'t': e(S['title']), 'i': e(S['intro']), 'nav': nav, 'secs': secs}
-open(os.path.join(HERE, 'selezione.html'), 'w', encoding='utf-8').write(page)
-print('selezione.html', len(page) // 1024, 'kB,', sum(len(s['items']) for s in S['sections']), 'schede')
+open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8').write(page)
+print('index.html', len(page) // 1024, 'kB,', sum(len(s['items']) for s in S['sections']), 'schede')
