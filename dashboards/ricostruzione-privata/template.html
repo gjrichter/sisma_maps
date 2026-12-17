@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ricostruzione privata sisma 2016 · pratiche e liquidazioni</title>
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--fg:#1d2733;--mut:#66707c;--line:#e3e6ea;--link:#2c6fb0;--acc:#2c5f8a}
+*{box-sizing:border-box}
+html,body{margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--link)}
+.hero{background:#fff;padding:24px 24px 18px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.heroin{max-width:1500px;margin:0 auto;padding-left:64px}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:11.5px;font-weight:600;color:#8a6a1f;margin-bottom:6px}
+.hero h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.01em;color:#26302c}
+.hero h1 .nx{font-weight:800}.hero h1 .dot{color:#e0a43a;margin:0 .35em;font-weight:400}
+.hero h1 .sl{font-weight:300;font-size:.62em;color:#3a4a41}
+.sub{color:var(--mut);font-size:13.5px;margin-top:8px}
+.ribbon{position:absolute;top:26px;left:-50px;width:190px;transform:rotate(-45deg);background:#d7301f;color:#fff;text-align:center;font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;padding:4px 0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.herolinks{position:absolute;top:22px;right:24px;display:flex;gap:8px}
+.infobtn{display:inline-flex;gap:8px;align-items:center;font:inherit;font-size:13px;font-weight:600;color:#26302c;background:#fff;border:1px solid #d9cfae;border-radius:99px;padding:6px 14px;cursor:pointer;text-decoration:none}
+.infobtn:hover{background:#fff7e2;border-color:#e0a43a}
+.infobtn i{width:22px;height:22px;border-radius:50%;background:#e0a43a;color:#26302c;display:inline-flex;align-items:center;justify-content:center;font:italic 700 14px Georgia,serif}
+#infoBack{position:fixed;inset:0;background:rgba(20,26,23,.45);opacity:0;pointer-events:none;transition:opacity .35s;z-index:90}
+#infoBack.open{opacity:1;pointer-events:auto}
+#info{position:fixed;left:0;right:0;top:0;max-height:88vh;overflow:auto;background:#fff;z-index:100;border-bottom:4px solid #e0a43a;box-shadow:0 14px 40px rgba(0,0,0,.3);transform:translateY(-105%);transition:transform .4s;visibility:hidden}
+#info.open{transform:none;visibility:visible}
+#info .in{max-width:1100px;margin:0 auto;padding:26px 28px 30px;position:relative}
+#info h2{margin:0 0 4px;font-size:22px}
+#info h3{margin:18px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:#8a6a1f}
+#info p,#info li{font-size:14px;line-height:1.55;margin:4px 0}#info ul{padding-left:20px;margin:4px 0}
+#info .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 32px}
+#info .x{position:absolute;top:14px;right:20px;font-size:26px;line-height:1;border:0;background:none;cursor:pointer;color:var(--mut)}
+#info .civ{background:#faf5e8;border-left:4px solid #e0a43a;padding:8px 12px;margin-top:16px;font-size:13px}
+header.top{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;position:sticky;top:0;z-index:20}
+.filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.filters label{display:flex;gap:5px;align-items:center;font-size:13px;color:var(--mut)}
+.filters select,.filters input[type=search]{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--fg);max-width:200px}
+.filters input[type=search]{min-width:190px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:2px 10px;font-size:12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip i{width:10px;height:10px;border-radius:5px;display:inline-block}
+.chip.off{opacity:.4}.chip.active{background:#e8f0f9;border-color:var(--link)}
+button.reset{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 10px;cursor:pointer}
+main{max-width:1500px;margin:0 auto;padding:18px 24px 50px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.card h2{margin:0 0 2px;font-size:14px}.card .note{color:var(--mut);font-size:12px;margin-bottom:10px}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi .v{font-size:25px;font-weight:700;letter-spacing:-.5px}.kpi .l{color:var(--mut);font-size:12px}.kpi .d{font-size:12px;color:var(--mut);margin-top:2px}
+.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c12{grid-column:1/-1}
+@media(max-width:1100px){.c5,.c6,.c7{grid-column:1/-1}}
+#map{height:640px;border-radius:6px;overflow:hidden;background:#e9edf1}
+.metric{display:flex;gap:6px;margin:0 0 8px;align-items:center;flex-wrap:wrap}
+.metric button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 9px;cursor:pointer}
+.metric button.on{background:var(--link);border-color:var(--link);color:#fff}
+.metric label{display:flex;gap:5px;align-items:center;font-size:12.5px;color:var(--mut)}
+.bars .row{display:grid;grid-template-columns:130px 1fr 190px;gap:8px;align-items:center;margin:5px 0;cursor:pointer}
+.bars .row:hover .lab{color:var(--link)}
+.bars .lab{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .trk{height:16px;display:flex;border-radius:3px;overflow:hidden;background:#f0f2f4}.bars .trk span{display:block;height:100%}
+.bars .val{font-size:12px;text-align:right;color:var(--mut);white-space:nowrap}
+.bars .row.sel .lab{font-weight:700;color:var(--link)}
+.stack{height:30px;display:flex;border-radius:5px;overflow:hidden;margin:6px 0 10px}.stack span{display:block;height:100%}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:#f8f9fa;cursor:pointer;white-space:nowrap;font-weight:600}
+th.sorted::after{content:" ▾"}th.sorted.asc::after{content:" ▴"}
+td.num{text-align:right;white-space:nowrap}
+.tbl-wrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.badge{display:inline-block;padding:0 7px;border-radius:9px;font-weight:600;font-size:11.5px;color:#1d2733;white-space:nowrap}
+.badge.dk{color:#fff}
+svg text{font:11px system-ui,sans-serif;fill:var(--mut)}
+.rb rect{cursor:pointer}
+.datimetodo p,.datimetodo li{font-size:13.5px;line-height:1.55;margin:4px 0;max-width:980px}.datimetodo ul{padding-left:20px;margin:6px 0}
+.qlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 28px}
+.qlist li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.qlist li:hover{background:#f8f9fa}.qlist li.sel{background:#e8f0f9}
+.qlist .q{flex:1;font-size:13px}.qlist .q small{display:block;color:var(--mut);font-size:11.5px}
+.qlist .qn{font-weight:700;min-width:56px;text-align:right}.qlist .qv{color:var(--mut);min-width:90px;text-align:right;font-size:12px}
+footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="ribbon" title="Versione in sviluppo: dati e funzioni possono cambiare">bozza</div>
+  <div class="herolinks"><a class="infobtn" href="#dati">Dati e metodo ↓</a>
+  <button class="infobtn" id="infoOpen"><i>i</i>Info e guida</button></div>
+  <div class="heroin">
+    <div class="eyebrow">Sisma 2016 · ricostruzione privata · dati OnData / ActionAid</div>
+    <h1><span class="nx">Ricostruzione privata</span><span class="dot">·</span><span class="sl">pratiche e liquidazioni</span></h1>
+    <div class="sub">Elaborazione civica indipendente su dati pubblici (non un sito istituzionale) · pratiche con CUP della Struttura commissariale, ottenute via FOIA · <span id="snap"></span></div>
+  </div>
+</div>
+<div id="infoBack"></div>
+<aside id="info" role="dialog" aria-hidden="true"><div class="in">
+  <button class="x" id="infoClose" aria-label="Chiudi">×</button>
+  <h2>Cosa mostra questo cruscotto</h2>
+  <div class="cols">
+  <div>
+    <h3>I dati</h3>
+    <p>Le <b>pratiche di ricostruzione privata</b> del cratere sismico 2016 (Abruzzo, Lazio, Marche, Umbria), un record per ogni pratica con <b>CUP</b>: comune, stato, tipologia di intervento, tipologia di beneficiario, flag superbonus e tre importi: <b>richiesto</b>, <b>concesso</b> e <b>liquidato</b>.</p>
+    <p>I dati sono della Struttura commissariale per la ricostruzione, ottenuti con una richiesta FOIA di <b>ActionAid</b> e diffusi da <b>OnData</b> (aprile 2025). In questo cruscotto <b>indirizzo e numero di fascicolo non compaiono</b>: non sono stati pubblicati.</p>
+    <h3>Cose da sapere</h3>
+    <ul>
+      <li>A differenza del <a href="../gedisi/index.html">cruscotto GEDISI</a> (contributi <i>pubblicati</i>) qui ci sono anche gli importi <b>liquidati</b> e lo <b>stato</b> della pratica. I due elenchi sono fonti diverse e non sono stati riconciliati.</li>
+      <li>Le pratiche <b>archiviate</b> e <b>rigettate</b> non hanno importo richiesto né concesso, ma alcune riportano un liquidato: per questo il rapporto liquidato/concesso si calcola solo sulle pratiche con importo concesso.</li>
+      <li>Il campo <b>beneficiario</b> è vuoto in circa il 60% delle pratiche.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Come usarlo</h3>
+    <ul>
+      <li><b>Filtri in alto</b>: regione, tipo di intervento, stato, beneficiario, superbonus, anomalie dei dati, ricerca per comune o CUP.</li>
+      <li><b>Mappa</b>: colora i comuni per importo concesso, concesso pro capite, % liquidato o % di pratiche aperte; le torte mostrano il tipo di intervento, il multigrid una pratica per quadrato colorata per stato. Clic su un comune = il cruscotto si concentra su di esso.</li>
+      <li><b>Filtra per area visibile</b>: spostando o zoomando la mappa, KPI, grafici ed elenco si aggiornano.</li>
+      <li><b>Grafici e qualità dei dati</b>: tipi, stati, fasce di liquidato, comuni e anomalie sono cliccabili e filtrano.</li>
+      <li><b>Elenco</b>: scorri per caricarne altre; intestazione = ordina; il link scarica il CSV filtrato.</li>
+    </ul>
+  </div>
+  </div>
+  <div class="civ"><b>Lavoro civico, non ufficiale.</b> Elaborazione indipendente di dati pubblici, realizzata con <a href="https://www.ixmaps.com" target="_blank" rel="noopener">ixMaps</a>. Per i dati ufficiali vedi il sito del <a href="https://sisma2016.gov.it" target="_blank" rel="noopener">Commissario</a>.</div>
+</div></aside>
+<header class="top"><div class="filters">
+  <label>Regione <select id="fReg"></select></label>
+  <label>Tipo</label><div class="chips" id="chipsT"></div>
+  <label>Stato</label><div class="chips" id="chipsS"></div>
+  <label>Beneficiario <select id="fBen"></select></label>
+  <label>Superbonus <select id="fSb"><option value="">tutti</option><option value="1">sì</option><option value="0">no</option></select></label>
+  <label>Anomalie <select id="fAn"></select></label>
+  <input type="search" id="q" placeholder="cerca comune o CUP…">
+  <span class="chips" id="active"></span>
+  <button class="reset" id="reset">azzera filtri</button>
+</div></header>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="card c7" style="align-self:start">
+    <h2>Mappa dei comuni</h2>
+    <div class="note">Clic su un comune per filtrare l'intero cruscotto.</div>
+    <div class="metric" id="metric">
+      <button data-m="tot" class="on">concesso (M€)</button><button data-m="pc">concesso pro capite</button><button data-m="liq">% liquidato</button><button data-m="open">% pratiche aperte</button>
+      <label style="margin-left:auto"><input type="checkbox" id="viewOn" checked> filtra per area visibile</label><label><input type="checkbox" id="pieOn" checked> torte</label><label title="percentuale di pratiche ancora aperte; dimensione = importo concesso del comune"><input type="checkbox" id="opOn"> % aperte</label><label title="un quadrato per pratica, impilati per comune, colorati per stato"><input type="checkbox" id="towOn"> multigrid (1 quadrato = 1 pratica)</label>
+    </div>
+    <div id="map"></div>
+  </section>
+  <div class="c5" style="display:grid;gap:16px;align-content:start">
+    <section class="card"><h2>Per tipo di intervento</h2><div class="note">Importo concesso. Clic: mostra solo quel tipo; altri clic aggiungono o tolgono tipi.</div>
+      <div class="stack" id="stackT"></div><div id="legT"></div></section>
+    <section class="card"><h2>Per stato della pratica</h2><div class="note">Numero di pratiche e importo liquidato. Clic per filtrare.</div>
+      <div class="bars" id="byStato"></div></section>
+  </div>
+  <section class="card c7"><h2>Quanto è stato liquidato del concesso</h2><div class="note">Pratiche con importo concesso, per quota liquidata. Il 100% è il liquidato pari al concesso. Clic su una fascia per filtrare.</div><div id="ratio" class="rb"></div></section>
+  <section class="card c5"><h2>Primi 12 comuni</h2><div class="note">Importo concesso per tipo. Clic per filtrare sul comune.</div><div class="bars" id="byCom"></div></section>
+  <section class="card c12"><h2>Concentrazione</h2><div class="note" id="concNote"></div><div id="conc"></div></section>
+  <section class="card c12"><h2>Qualità dei dati</h2><div class="note">Righe da verificare nei filtri correnti. Clic per isolarle.</div><ul class="qlist" id="qlist"></ul></section>
+  <section class="card c12"><h2>Elenco pratiche <span id="cnt" style="color:var(--mut);font-weight:400"></span></h2>
+    <div class="note"><a href="#" id="csv">scarica CSV dell'elenco filtrato</a> · intestazione di colonna = ordina · il CUP apre la scheda su OpenCUP</div>
+    <div class="tbl-wrap" id="tblw"><table id="tbl"><thead></thead><tbody></tbody></table></div></section>
+  <section class="card c12 datimetodo" id="dati"><h2>Dati e metodo</h2>
+    <div class="note">Da dove vengono i dati e come sono stati trattati.</div>
+    <ul>
+      <li><b>Fonte</b>: dati della Struttura commissariale per la ricostruzione sisma 2016, ottenuti via FOIA da ActionAid e diffusi da OnData (aprile 2025). <span id="srcn"></span></li>
+      <li><b>Campi</b>: provincia, comune, regione, stato della pratica, CUP, tipologia di beneficiario, tipologia di intervento (<code>RCR-CI-L0</code> danni lievi, <code>RCR-CI-RES</code> residenziale, <code>RCR-CI-PROD</code> produttivo), importi richiesto, concesso e liquidato, flag superbonus. Nel file diffuso erano presenti anche indirizzo e numero di fascicolo: sono stati <b>rimossi</b> prima della pubblicazione.</li>
+      <li><b>Liquidato / concesso</b>: calcolato solo sulle pratiche con importo concesso. Il liquidato delle pratiche archiviate o rigettate, che non hanno importo concesso, è mostrato a parte e non entra nel rapporto.</li>
+      <li><b>Geometrie</b>: confini comunali ISTAT (500 m), repository <a href="https://github.com/gjrichter/geo" target="_blank" rel="noopener">gjrichter/geo</a>. I cerchi e le torte sono posti sul centroide del comune: la pratica non ha posizione.</li>
+      <li><b>Limiti</b>: il file non dice <i>perché</i> un liquidato superi il concesso (probabili integrazioni o varianti successive) né il perché di un liquidato su una pratica archiviata; l'elenco non ha date, quindi non si vede l'andamento nel tempo; il beneficiario manca in circa il 60% delle pratiche.</li>
+      <li><b>Verifica</b>: i totali non sono stati confrontati con una fonte ufficiale aggregata; per decisioni vale il dato del Commissario.</li>
+    </ul>
+  </section>
+</main>
+<footer>Dashboard civica indipendente, in versione bozza · realizzata con <a href="https://www.ixmaps.com" target="_blank" rel="noopener">ixMaps</a> · repository <a href="https://github.com/gjrichter/sisma_maps">sisma_maps</a>.</footer>
+<script>
+/*DATA*/
+(function(){
+var $=function(i){return document.getElementById(i)};
+var COM=DATA.comuni,LOTS=DATA.lots,REGS=DATA.regs,BENS=DATA.bens,ST=DATA.stati;
+var TS=["Danni lievi (L0)","Residenziale (RES)","Produttivo (PROD)"];
+var TC=["#9ecae1","#2c5f8a","#8c6bb1"];
+var SC=["#31a354","#fdae61","#bdbdbd","#d7301f"];
+var comIdx={};COM.forEach(function(c,i){comIdx[c[2]]=i});
+var NAMEQ=COM.map(function(c){return c[0].toLowerCase()});
+var HA=!!DATA.hasAddr;   // local build only: lot[10] = street address (never in the public index.html)
+if(HA){LOTS.forEach(function(l){l.aq=(l[10]||"").toLowerCase()})}
+var FL={liqgt:{bit:1,label:"Liquidato superiore al concesso",note:"pratiche con importo concesso"},archliq:{bit:2,label:"Liquidato senza importo concesso",note:"pratiche archiviate o rigettate"},conc0:{bit:4,label:"Importo concesso pari a zero",note:""},nocup:{bit:8,label:"CUP mancante",note:""},cupdup:{bit:16,label:"CUP ripetuto",note:"stesso CUP su più pratiche"},concric:{bit:32,label:"Concesso superiore al richiesto",note:""},noben:{bit:64,label:"Beneficiario non indicato",note:""}};
+var RBINS=[[0,.5,"<50%"],[.5,.9,"50–90%"],[.9,.99,"90–99%"],[.99,1.01,"≈100%"],[1.01,1.1,"101–110%"],[1.1,1.5,"110–150%"],[1.5,Infinity,">150%"]];
+var F={reg:-1,t:{0:1,1:1,2:1},s:{0:1,1:1,2:1,3:1},ben:"",sb:"",an:"",rb:-1,q:"",com:null,metric:"tot",view:true,vb:null};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function nf(n,d){return n.toLocaleString("it-IT",{maximumFractionDigits:d==null?0:d,minimumFractionDigits:d||0})}
+function fmtM(x){return x>=1e9?nf(x/1e9,2)+" mld €":x>=1e6?nf(x/1e6,x>=1e8?0:1)+" M€":x>=1e3?nf(x/1e3,0)+" k€":nf(x)+" €"}
+function sum(a,f){var s=0;for(var i=0;i<a.length;i++)s+=f(a[i]);return s}
+function pct(a,b){return b?Math.round(100*a/b):0}
+function pct1(a,b){return b?nf(100*a/b,1)+"%":"–"}
+function ratioBin(l){var c=l[7];if(!(c>0))return -1;var r=Math.max(0,(l[8]||0)/c);for(var i=0;i<RBINS.length;i++)if(r>=RBINS[i][0]&&r<RBINS[i][1])return i;return -1}
+$("snap").textContent="dati OnData, aprile 2025";
+if(HA){document.title+=" · LOCALE con indirizzi";document.querySelector(".ribbon").textContent="locale";document.querySelector(".ribbon").title="Versione locale con indirizzi: non pubblicare";
+  $("snap").innerHTML="dati OnData, aprile 2025 · <b style='color:#d7301f'>versione locale con indirizzi: non pubblicare</b>";
+  $("q").placeholder="cerca comune, indirizzo o CUP…";
+  var li=document.querySelectorAll("#dati li")[1];if(li)li.innerHTML="<b>Campi</b>: provincia, comune, <b>indirizzo</b>, regione, stato della pratica, CUP, tipologia di beneficiario, tipologia di intervento, importi richiesto, concesso e liquidato, flag superbonus. In questa versione <b>locale</b> l'indirizzo è presente (in alcuni casi con un nome di persona nel campo): il file con gli indirizzi non va pubblicato. Il numero di fascicolo non è incluso.";
+  var ip=document.querySelectorAll("#info .cols p")[1];if(ip)ip.innerHTML="Versione <b>locale</b> con l'<b>indirizzo</b> di ogni pratica (non nel dato pubblicato): non pubblicare questa pagina.";}
+$("srcn").textContent=nf(LOTS.length)+" pratiche in "+nf(COM.length)+" comuni.";
+
+// ---------- data-quality flags ----------
+var cupCount={};LOTS.forEach(function(l){if(l[9])cupCount[l[9]]=(cupCount[l[9]]||0)+1});
+var FLG=LOTS.map(function(l){var f=0,c=l[7],q=l[8],r=l[6];
+  if(c>0&&q>c*1.001)f|=1;if(c==null&&q>0)f|=2;if(c===0)f|=4;if(!l[9])f|=8;else if(cupCount[l[9]]>1)f|=16;if(c>0&&r!=null&&c>r*1.001)f|=32;if(l[3]<0)f|=64;return f});
+LOTS.forEach(function(l,i){l.f=FLG[i]});
+
+// ---------- filters ----------
+var allT=function(){return Object.keys(F.t).every(function(k){return F.t[k]})},allS=function(){return Object.keys(F.s).every(function(k){return F.s[k]})};
+var inView=function(l){if(!F.view||!F.vb)return true;var c=COM[l[0]];return c[3]==null||(c[3]>=F.vb[0]&&c[3]<=F.vb[2]&&c[4]>=F.vb[1]&&c[4]<=F.vb[3])};
+function passRow(l,skip){
+  if(F.reg>=0&&l[5]!==F.reg)return false;
+  if(!F.t[l[1]]||!F.s[l[2]])return false;
+  if(F.ben!==""){if(F.ben==="nd"?l[3]>=0:l[3]!==+F.ben)return false}
+  if(F.sb!==""&&l[4]!==+F.sb)return false;
+  if(F.an&&!(l.f&FL[F.an].bit))return false;
+  if(skip!=="rb"&&F.rb>=0&&ratioBin(l)!==F.rb)return false;
+  if(F.com!=null&&l[0]!==F.com)return false;
+  if(F.q&&NAMEQ[l[0]].indexOf(F.q)<0&&l[9].toLowerCase().indexOf(F.q)<0&&!(HA&&l.aq.indexOf(F.q)>=0))return false;
+  return true;
+}
+var RM=[],R=[];
+function refresh(fromMap){
+  RM=LOTS.filter(function(l){return passRow(l)});R=RM.filter(inView);
+  drawKpis();drawTipi();drawStato();drawRatio();drawCom();drawConc();drawQuality();drawTable();drawActive();
+  if(!fromMap){noZoom=false}updateMap(fromMap);
+}
+// ---------- KPIs ----------
+function median(a){if(!a.length)return 0;a=a.slice().sort(function(x,y){return x-y});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function drawKpis(){
+  var n=R.length,conc=sum(R,function(l){return l[7]||0}),ric=sum(R,function(l){return l[6]||0}),liq=sum(R,function(l){return l[8]||0});
+  var cp=R.filter(function(l){return l[7]>0}),liqc=sum(cp,function(l){return l[8]||0}),open=R.filter(function(l){return l[2]===1}).length;
+  var archLiq=sum(R.filter(function(l){return l[7]==null}),function(l){return l[8]||0});
+  var bc={};R.forEach(function(l){bc[l[0]]=(bc[l[0]]||0)+(l[7]||0)});var top=Object.keys(bc).sort(function(a,b){return bc[b]-bc[a]})[0];
+  var k=[["Contributi concessi",fmtM(conc),"su "+nf(n)+" pratiche · richiesto "+fmtM(ric)],
+   ["Pratiche aperte",pct1(open,n),nf(open)+" su "+nf(n)],
+   ["Liquidato",fmtM(liq),archLiq>0?"di cui "+fmtM(archLiq)+" su pratiche senza concesso":"sulle pratiche nei filtri"],
+   ["Liquidato / concesso",pct1(liqc,conc),"sulle pratiche con importo concesso"],
+   ["Pratica mediana",fmtM(median(cp.map(function(l){return l[7]}))),"media "+fmtM(cp.length?conc/cp.length:0)],
+   ["Primo comune",top!=null&&bc[top]>0?COM[top][0]:"–",top!=null&&bc[top]>0?fmtM(bc[top])+" · "+pct(bc[top],conc)+"% del totale":""]];
+  $("kpis").innerHTML=k.map(function(x){return "<div class='kpi'><div class='l'>"+x[0]+"</div><div class='v'>"+x[1]+"</div><div class='d'>"+x[2]+"</div></div>"}).join("");
+}
+// ---------- tipo / stato ----------
+function drawTipi(){
+  var by=[0,0,0],nn=[0,0,0];R.forEach(function(l){by[l[1]]+=l[7]||0;nn[l[1]]++});var tot=sum(by,function(x){return x})||1;
+  $("stackT").innerHTML=TS.map(function(s,i){return by[i]?"<span style='width:"+(100*by[i]/tot)+"%;background:"+TC[i]+"' title='"+s+"'></span>":""}).join("");
+  $("legT").innerHTML=TS.map(function(s,i){return "<div class='chip"+(F.t[i]?"":" off")+"' data-t='"+i+"' style='display:flex;margin:4px 0;justify-content:space-between'><span><i style='background:"+TC[i]+"'></i> "+s+"</span><span style='color:var(--mut)'>"+nf(nn[i])+" pratiche · "+fmtM(by[i])+" · "+pct(by[i],tot)+"%</span></div>"}).join("");
+  $("chipsT").innerHTML=TS.map(function(s,i){return "<span class='chip"+(F.t[i]?"":" off")+"' data-t='"+i+"'><i style='background:"+TC[i]+"'></i>"+s+"</span>"}).join("");
+}
+function drawStato(){
+  var nn=[0,0,0,0],lq=[0,0,0,0];R.forEach(function(l){nn[l[2]]++;lq[l[2]]+=l[8]||0});var mx=Math.max.apply(null,nn)||1;
+  $("byStato").innerHTML=ST.map(function(s,i){return "<div class='row"+(F.s[i]&&!allS()?" sel":"")+"' data-s='"+i+"'><div class='lab'>"+s+"</div><div class='trk'><span style='width:"+(100*nn[i]/mx)+"%;background:"+SC[i]+"'></span></div><div class='val'>"+nf(nn[i])+" pratiche · "+fmtM(lq[i])+"</div></div>"}).join("");
+  $("chipsS").innerHTML=ST.map(function(s,i){return "<span class='chip"+(F.s[i]?"":" off")+"' data-s='"+i+"'><i style='background:"+SC[i]+"'></i>"+s+"</span>"}).join("");
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-t]");if(t&&t.dataset.t!=null){var i=+t.dataset.t;
+    if(allT()){TS.forEach(function(_,k){F.t[k]=k===i?1:0})}else{F.t[i]=F.t[i]?0:1;if(!Object.keys(F.t).some(function(k){return F.t[k]}))TS.forEach(function(_,k){F.t[k]=1})}refresh();return}
+  var s=e.target.closest("[data-s]");if(s&&s.dataset.s!=null){var j=+s.dataset.s;
+    if(allS()){ST.forEach(function(_,k){F.s[k]=k===j?1:0})}else{F.s[j]=F.s[j]?0:1;if(!Object.keys(F.s).some(function(k){return F.s[k]}))ST.forEach(function(_,k){F.s[k]=1})}refresh();return}
+  var r=e.target.closest("[data-rb]");if(r){var b=+r.dataset.rb;F.rb=F.rb===b?-1:b;refresh();return}
+  var c=e.target.closest("[data-c]");if(c){F.com=+c.dataset.c;refresh();return}
+  var x=e.target.closest("[data-x]");if(x){clearFilter(x.dataset.x);return}
+  var q=e.target.closest("[data-an]");if(q){F.an=F.an===q.dataset.an?"":q.dataset.an;$("fAn").value=F.an;refresh();return}
+});
+// ---------- ratio / comuni / concentration ----------
+function drawRatio(){
+  var base=LOTS.filter(function(l){return passRow(l,"rb")&&inView(l)}),n=RBINS.length,cnt=[],cc=[];RBINS.forEach(function(){cnt.push(0);cc.push(0)});
+  base.forEach(function(l){var b=ratioBin(l);if(b>=0){cnt[b]++;cc[b]+=l[7]}});
+  var mx=Math.max.apply(null,cnt)||1,W=560,H=200,bw=W/n,out="",tot=sum(cnt,function(x){return x});
+  var rx=3*bw+bw/2;out+="<line x1='"+rx+"' x2='"+rx+"' y1='16' y2='"+(H-24)+"' stroke='#d7301f' stroke-width='1.2' stroke-dasharray='5 4'/><text x='"+rx+"' y='11' text-anchor='middle' style='fill:#d7301f'>liquidato = concesso</text>";
+  RBINS.forEach(function(b,i){var x=i*bw+8,h=(H-78)*cnt[i]/mx,y=H-24-h,w=bw-16;
+    if(cnt[i]>0)out+="<rect data-rb='"+i+"' x='"+x+"' y='"+y+"' width='"+w+"' height='"+Math.max(h,1.5)+"' rx='3' fill='#2c5f8a' opacity='"+(F.rb>=0&&F.rb!==i?.35:1)+"'><title>"+b[2]+" del concesso · "+nf(cnt[i])+" pratiche · "+fmtM(cc[i])+" concesso</title></rect>";
+    out+="<text x='"+(x+w/2)+"' y='"+(H-8)+"' text-anchor='middle'"+(F.rb===i?" style='font-weight:700;fill:#1d2733'":"")+">"+b[2]+"</text>";
+    if(cnt[i])out+="<text x='"+(x+w/2)+"' y='"+(y-5)+"' text-anchor='middle' style='paint-order:stroke;stroke:#fff;stroke-width:4px'>"+nf(cnt[i])+"</text>"});
+  $("ratio").innerHTML="<svg viewBox='0 0 "+W+" "+H+"' width='100%' style='max-height:250px'>"+out+"</svg>"+(tot?"<div class='note' style='margin:6px 0 0'>"+nf(cnt.slice(4).reduce(function(a,b){return a+b},0))+" pratiche ("+pct1(cnt.slice(4).reduce(function(a,b){return a+b},0),tot)+") risultano liquidate per più del concesso.</div>":"");
+}
+function comTotals(rows){var m={};rows.forEach(function(l){var a=m[l[0]]||(m[l[0]]={i:l[0],tot:0,n:0,t:[0,0,0]});a.tot+=l[7]||0;a.n++;a.t[l[1]]+=l[7]||0});return Object.keys(m).map(function(k){return m[k]}).filter(function(a){return a.tot>0}).sort(function(a,b){return b.tot-a.tot})}
+function drawCom(){
+  var L=comTotals(R).slice(0,12),mx=L.length?L[0].tot:1;
+  $("byCom").innerHTML=L.map(function(g){return "<div class='row"+(F.com===g.i?" sel":"")+"' data-c='"+g.i+"'><div class='lab'>"+esc(COM[g.i][0])+" <span style='color:var(--mut)'>("+COM[g.i][1]+")</span></div><div class='trk' style='width:"+(100*g.tot/mx)+"%;min-width:2px'>"+g.t.map(function(v,t){return v?"<span style='width:"+(100*v/g.tot)+"%;background:"+TC[t]+"'></span>":""}).join("")+"</div><div class='val'>"+fmtM(g.tot)+" · "+nf(g.n)+"</div></div>"}).join("");
+}
+function drawConc(){
+  var L=comTotals(R),tot=sum(L,function(g){return g.tot})||1,n=L.length,card=$("conc").parentNode;card.style.display=n<5?"none":"";if(n<5){$("conc").innerHTML="";return}
+  var cum=0,pts=[],W=900,H=200;
+  L.forEach(function(g,i){cum+=g.tot;pts.push([(i+1)/n,cum/tot])});
+  var px=function(v){return 40+v*(W-60)},py=function(v){return H-24-v*(H-44)};
+  var d="M"+px(0)+","+py(0)+pts.map(function(p){return "L"+px(p[0]).toFixed(1)+","+py(p[1]).toFixed(1)}).join("");
+  var grid=[0,.25,.5,.75,1].map(function(v){return "<line x1='40' x2='"+(W-20)+"' y1='"+py(v)+"' y2='"+py(v)+"' stroke='#e3e6ea'/><text x='34' y='"+(py(v)+4)+"' text-anchor='end'>"+Math.round(v*100)+"%</text>"}).join("");
+  var mk=function(k,lab){if(n<k)return "";var p=pts[k-1];return "<circle cx='"+px(p[0])+"' cy='"+py(p[1])+"' r='4' fill='#d7301f'/><text x='"+(px(p[0])+8)+"' y='"+(py(p[1])+14)+"'>"+lab+": "+Math.round(100*p[1])+"%</text>"};
+  $("conc").innerHTML="<svg viewBox='0 0 "+W+" "+H+"' width='100%' style='max-height:240px'>"+grid+"<path d='"+d+"' fill='none' stroke='#2c5f8a' stroke-width='2.5'/>"+mk(10,"primi 10 comuni")+mk(50,"primi 50")+"<text x='"+px(.5)+"' y='"+(H-4)+"' text-anchor='middle'>comuni in ordine di importo (da maggiore a minore) →</text></svg>";
+  $("concNote").textContent="Quota cumulata dell'importo concesso, "+nf(n)+" comuni con importi concessi nei filtri correnti.";
+}
+// ---------- data quality ----------
+function drawQuality(){
+  $("qlist").innerHTML=Object.keys(FL).map(function(k){var f=FL[k],n=0,v=0;
+    R.forEach(function(l){if(l.f&f.bit){n++;if(k==="liqgt")v+=l[8]-l[7];else if(k==="archliq")v+=l[8];else if(k==="concric")v+=l[7]-l[6]}});
+    return "<li data-an='"+k+"' class='"+(F.an===k?"sel":"")+"'><span class='q'>"+f.label+(f.note?"<small>"+f.note+"</small>":"")+"</span><span class='qn'>"+nf(n)+"</span><span class='qv'>"+(v?(k==="archliq"?"":"+")+fmtM(v):"")+"</span></li>"}).join("");
+}
+// ---------- table ----------
+var COLS=[["nome","Comune"],["ind","Indirizzo"],["tipo","Tipo di intervento"],["stato","Stato"],["ben","Beneficiario"],["ric","Richiesto"],["conc","Concesso"],["liq","Liquidato"],["cup","CUP"]];
+if(!HA)COLS=COLS.filter(function(c){return c[0]!=="ind"});
+var sortK="conc",sortAsc=false,TL=[],shown=0,PAGE=100;
+function lnk(c,base,t){return /^[0-9A-Z]{10,15}$/.test(c)?"<a href='"+base+c+"' target='_blank' rel='noopener' title='"+t+"' style='text-decoration:none'>"+c+"</a>":esc(c)}
+function money(v){return v==null?"–":nf(v)+" €"}
+function rowHtml(l){return "<tr><td><a href='#' data-c='"+l[0]+"' style='text-decoration:none'>"+esc(COM[l[0]][0])+"</a> <span style='color:var(--mut)'>"+COM[l[0]][1]+"</span></td>"+(HA?"<td>"+esc(l[10]||"")+"</td>":"")+"<td><span class='badge"+(l[1]===1?" dk":"")+"' style='background:"+TC[l[1]]+"'>"+TS[l[1]]+"</span></td><td><span class='badge' style='background:"+SC[l[2]]+"'>"+ST[l[2]]+"</span></td><td>"+(l[3]<0?"<span style='color:var(--mut)'>n.d.</span>":esc(BENS[l[3]]))+"</td><td class='num'>"+money(l[6])+"</td><td class='num'>"+money(l[7])+"</td><td class='num'>"+money(l[8])+"</td><td>"+lnk(l[9],"https://www.opencup.gov.it/portale/it/web/opencup/home/progetto/-/cup/","scheda OpenCUP")+"</td></tr>"}
+function drawTable(){
+  var key={nome:function(l){return NAMEQ[l[0]]},ind:function(l){return l.aq||""},tipo:function(l){return l[1]},stato:function(l){return l[2]},ben:function(l){return l[3]<0?"":BENS[l[3]]},ric:function(l){return l[6]==null?-1:l[6]},conc:function(l){return l[7]==null?-1:l[7]},liq:function(l){return l[8]==null?-1:l[8]},cup:function(l){return l[9]}}[sortK];
+  TL=R.slice().sort(function(a,b){var x=key(a),y=key(b);return(x<y?-1:x>y?1:0)*(sortAsc?1:-1)});
+  $("cnt").textContent="("+nf(TL.length)+")";shown=Math.min(PAGE,TL.length);
+  $("tbl").tHead.innerHTML="<tr>"+COLS.map(function(c){return "<th data-k='"+c[0]+"' class='"+(sortK===c[0]?"sorted"+(sortAsc?" asc":""):"")+"'>"+c[1]+"</th>"}).join("")+"</tr>";
+  $("tbl").tBodies[0].innerHTML=TL.slice(0,shown).map(rowHtml).join("");$("tblw").scrollTop=0;
+}
+$("tblw").addEventListener("scroll",function(){var w=this;if(w.scrollTop+w.clientHeight>w.scrollHeight-200&&shown<TL.length){var e=Math.min(shown+PAGE,TL.length);$("tbl").tBodies[0].insertAdjacentHTML("beforeend",TL.slice(shown,e).map(rowHtml).join(""));shown=e}});
+$("tbl").addEventListener("click",function(e){var th=e.target.closest("th");if(th){var k=th.dataset.k;if(sortK===k)sortAsc=!sortAsc;else{sortK=k;sortAsc=(k==="nome"||k==="cup"||k==="ben"||k==="ind")}drawTable()}});
+$("csv").onclick=function(e){e.preventDefault();var q=function(s){return '"'+String(s).replace(/"/g,'""')+'"'};
+  var out=["comune,provincia,regione,stato,tipo_intervento,beneficiario,importo_richiesto,importo_concesso,importo_liquidato,superbonus,cup"+(HA?",indirizzo":"")].concat(TL.map(function(l){return [q(COM[l[0]][0]),COM[l[0]][1],REGS[l[5]],ST[l[2]],DATA.tipi[l[1]],l[3]<0?"":q(BENS[l[3]]),l[6]==null?"":l[6],l[7]==null?"":l[7],l[8]==null?"":l[8],l[4]?"si":"no",l[9]].concat(HA?[q(l[10]||"")]:[]).join(",")})).join("\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+out],{type:"text/csv"}));a.download=HA?"ricostruzione_privata_filtrata_con_indirizzi_LOCALE.csv":"ricostruzione_privata_filtrata.csv";a.click()};
+// ---------- header controls ----------
+function drawActive(){
+  var c=[];if(F.reg>=0)c.push(["reg",REGS[F.reg]]);if(F.ben!=="")c.push(["ben",F.ben==="nd"?"beneficiario n.d.":BENS[+F.ben]]);if(F.sb!=="")c.push(["sb",F.sb==="1"?"superbonus":"senza superbonus"]);if(F.an)c.push(["an",FL[F.an].label]);if(F.rb>=0)c.push(["rb","liquidato "+RBINS[F.rb][2]]);if(F.com!=null)c.push(["com",COM[F.com][0]]);if(F.q)c.push(["q","«"+F.q+"»"]);
+  $("active").innerHTML=c.map(function(x){return "<span class='chip active' data-x='"+x[0]+"'>"+esc(x[1])+" ✕</span>"}).join("");
+}
+function clearFilter(k){if(k==="reg"){F.reg=-1;$("fReg").value="-1"}if(k==="ben"){F.ben="";$("fBen").value=""}if(k==="sb"){F.sb="";$("fSb").value=""}if(k==="an"){F.an="";$("fAn").value=""}if(k==="rb")F.rb=-1;if(k==="com")F.com=null;if(k==="q"){F.q="";$("q").value=""}refresh()}
+$("fReg").innerHTML="<option value='-1'>tutte</option>"+REGS.map(function(r,i){return "<option value='"+i+"'>"+r+"</option>"}).join("");
+$("fBen").innerHTML="<option value=''>tutti</option>"+BENS.map(function(b,i){return "<option value='"+i+"'>"+esc(b)+"</option>"}).join("")+"<option value='nd'>non indicato</option>";
+$("fAn").innerHTML="<option value=''>nessuna</option>"+Object.keys(FL).map(function(k){return "<option value='"+k+"'>"+FL[k].label+"</option>"}).join("");
+$("fReg").onchange=function(){F.reg=+this.value;refresh()};
+$("fBen").onchange=function(){F.ben=this.value;refresh()};
+$("fSb").onchange=function(){F.sb=this.value;refresh()};
+$("fAn").onchange=function(){F.an=this.value;refresh()};
+$("q").oninput=function(){F.q=this.value.trim().toLowerCase();clearTimeout(this._t);this._t=setTimeout(refresh,200)};
+$("reset").onclick=function(){F={reg:-1,t:{0:1,1:1,2:1},s:{0:1,1:1,2:1,3:1},ben:"",sb:"",an:"",rb:-1,q:"",com:null,metric:F.metric,view:F.view,vb:F.vb};$("fReg").value="-1";$("fBen").value="";$("fSb").value="";$("fAn").value="";$("q").value="";refresh()};
+$("metric").querySelectorAll("button").forEach(function(b){b.onclick=function(){F.metric=b.dataset.m;noZoom=true;$("metric").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});refresh()}});
+function openInfo(o){$("info").classList.toggle("open",o);$("infoBack").classList.toggle("open",o);$("info").setAttribute("aria-hidden",o?"false":"true")}
+$("infoOpen").onclick=function(){openInfo(true)};$("infoClose").onclick=$("infoBack").onclick=function(){openInfo(false)};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")openInfo(false)});
+
+// ---------- map ----------
+var myMap=null,noZoom=false;
+function bboxOf(geo){var b=[Infinity,Infinity,-Infinity,-Infinity];geo.features.forEach(function(f){(function walk(c){if(typeof c[0]==="number"){if(c[0]<b[0])b[0]=c[0];if(c[1]<b[1])b[1]=c[1];if(c[0]>b[2])b[2]=c[0];if(c[1]>b[3])b[3]=c[1]}else c.forEach(walk)})(f.geometry.coordinates)});return b}
+function fitTo(api,geo){var ml=api&&api.map;if(!ml)return;var b=geo.features.length?bboxOf(geo):DATA.bbox;ml.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:30,maxZoom:11,duration:700})}
+function tipRow(l,v,dot){return "<tr><td style='padding:1px 12px 1px 0;color:#667'>"+(dot?"<i style='display:inline-block;width:9px;height:9px;border-radius:5px;background:"+dot+";margin-right:6px'></i>":"")+l+"</td><td style='text-align:right;white-space:nowrap'>"+v+"</td></tr>"}
+function tipWrap(i,sub,rows,foot){return "<div style='min-width:240px;font:12px/1.4 system-ui,sans-serif'><div style='font-size:14px;font-weight:700;line-height:1.2'>"+esc(COM[i][0])+" <span style='font-weight:400;color:#889;font-size:12px'>("+COM[i][1]+")</span></div><div style='color:#889;font-size:11px'>"+sub+"</div><table style='border-collapse:collapse;width:100%;margin-top:5px;font:12px/1.4 system-ui,sans-serif'>"+rows+"</table><div style='margin-top:5px;padding-top:4px;border-top:1px solid #e3e6ea;color:#889;font-size:11px'>"+foot+"</div></div>"}
+function tipFor(a){var rows="";for(var t=0;t<3;t++)if(a.t[t]>0)rows+=tipRow(TS[t]+" ("+a.nt[t]+")","<b>"+fmtM(a.t[t])+"</b> · "+pct(a.t[t],a.conc)+" %",TC[t]);
+  rows+=tipRow("pratiche aperte",nf(a.open)+" su "+nf(a.n))+tipRow("liquidato",fmtM(a.liq)+(a.conc?" · "+pct(a.liqc,a.conc)+" %":""));
+  return tipWrap(a.i,nf(a.n)+(a.n===1?" pratica":" pratiche")+" · concesso "+fmtM(a.conc),rows,"Clic: filtra il cruscotto su questo comune")}
+function aggCom(rows){var m={};rows.forEach(function(l){var a=m[l[0]]||(m[l[0]]={i:l[0],n:0,conc:0,liq:0,liqc:0,open:0,t:[0,0,0],nt:[0,0,0]});var c=l[7]||0;a.n++;a.conc+=c;a.liq+=l[8]||0;if(c>0)a.liqc+=l[8]||0;if(l[2]===1)a.open++;a.t[l[1]]+=c;a.nt[l[1]]++});return m}
+var CS=["#eef3f8","#dbe6f1","#b3cbe2","#7fa6cb","#4e7fae","#2c5f8a"];
+var METRIC={tot:{cs:CS,rg:[0,.5,2,5,15,50,1000],u:" M€",t:"Contributi concessi per comune (M€)",d:1},
+ pc:{cs:CS,rg:[0,2000,5000,10000,20000,40000,1e6],u:" €/ab.",t:"Concesso pro capite (€ per abitante)",d:0},
+ liq:{cs:CS,rg:[0,70,85,95,100,105,1000],u:" %",t:"% liquidato / concesso",d:0},
+ open:{cs:CS,rg:[0,5,10,20,35,50,100.1],u:" %",t:"% pratiche aperte",d:0}};
+function metricVal(a,c){if(F.metric==="tot")return a.conc>0?a.conc/1e6:null;if(F.metric==="pc")return a.conc>0&&c[5]>=100?a.conc/c[5]:null;if(F.metric==="liq")return a.conc>0?100*a.liqc/a.conc:null;return 100*a.open/a.n}
+function geoFor(){
+  var agg=aggCom(RM),feats=[];
+  DATA.geo.features.forEach(function(f){var i=comIdx[f.properties.istat],a=agg[i];if(!a)return;var v=metricVal(a,COM[i]);if(v==null)return;
+    feats.push({type:"Feature",geometry:f.geometry,properties:{istat:f.properties.istat,comune:COM[i][0],val:+v.toFixed(2),tip:tipFor(a)}})});
+  return{type:"FeatureCollection",features:feats};
+}
+function layer(geo){var m=METRIC[F.metric];
+  return ixmaps.layer("comuni").data({obj:geo,type:"geojson"}).binding({geo:"geometry",id:"istat",value:"val",title:"comune"}).type("CHOROPLETH")
+    .style({colorscheme:m.cs,ranges:m.rg,fillopacity:0.22,linecolor:"#ffffff",linewidth:0.4,units:m.u,valuedecimals:m.d,showdata:"true"})
+    .meta({name:"cruscotto",tooltip:"{{tip}}",title:m.t}).title(m.t).define()}
+function pieRows(){var agg=aggCom(R);return Object.keys(agg).map(function(k){var a=agg[k],c=COM[a.i];if(c[3]==null||!(a.conc>0))return null;
+  return{istat:c[2],comune:c[0],lat:c[3],lon:c[4],e0:+(a.t[0]/1e6).toFixed(3),e1:+(a.t[1]/1e6).toFixed(3),e2:+(a.t[2]/1e6).toFixed(3),tip:tipFor(a)}}).filter(Boolean)}
+function pieLayer(rows){return ixmaps.layer("torte").data({obj:rows,type:"json"}).binding({geo:"lat|lon",value:"e0|e1|e2",title:"comune"}).type("CHART|PIE|SIZE")
+  .style({colorscheme:TC,label:TS,normalsizevalue:"120",scale:0.8,units:" M€",valuedecimals:1,fillopacity:0.9,linecolor:"#ffffff",linewidth:0.5,showdata:"true"}).meta({name:"torte",tooltip:"{{tip}}",title:"Contributi concessi per tipo di intervento",snippet:"dimensione = importo concesso nel comune"}).title("Contributi concessi per tipo di intervento").define()}
+function updatePies(api){var rows=pieRows();if(rows.length&&$("pieOn").checked){try{ixmaps.showTheme("torte")}catch(e){}api.replace("torte",pieLayer(rows),"silent")}else{try{ixmaps.hideTheme("torte")}catch(e){}}}
+function towRows(){var o=[];R.forEach(function(l){var c=COM[l[0]];if(c[3]==null)return;
+  o.push({lat:c[3],lon:c[4],comune:c[0],stato:ST[l[2]],tip:"<div style='font:12px/1.4 system-ui,sans-serif;min-width:230px'><div style='font-size:14px;font-weight:700'>"+esc(c[0])+" <span style='font-weight:400;color:#889'>("+c[1]+")</span></div><div style='color:#667;margin:2px 0 4px'><b style='color:#222'>"+esc(TS[l[1]])+"</b> · "+ST[l[2]]+"</div><table style='border-collapse:collapse;width:100%'><tr><td style='color:#889;padding-right:12px'>richiesto</td><td style='text-align:right'>"+money(l[6])+"</td></tr><tr><td style='color:#889'>concesso</td><td style='text-align:right'><b>"+money(l[7])+"</b></td></tr><tr><td style='color:#889'>liquidato</td><td style='text-align:right'>"+money(l[8])+"</td></tr><tr><td style='color:#889'>CUP</td><td style='text-align:right'>"+esc(l[9]||"–")+"</td></tr>"+(HA?"<tr><td style='color:#889'>indirizzo</td><td style='text-align:right'>"+esc(l[10]||"–")+"</td></tr>":"")+"</table></div>"})});return o}
+function towLayer(rows){return ixmaps.layer("torri").data({obj:rows,type:"json"}).binding({geo:"lat|lon",value:"stato",title:"comune"})
+  .type("CHART|SYMBOL|CATEGORICAL|MULTIGRID|BOX|TITLE|DTEXT|VALUEBACKGROUND|COUNT|SIZEP4")
+  .style({colorscheme:SC,values:ST,label:ST,symbols:["square"],fillopacity:"1",shadow:"false",legendunits:"   pratiche",normalsizevalue:"1000000",scale:"0.07",bordercolor:"black",borderwidth:"1",boxopacity:"0.8",boxmargin:"10",titleupper:"1:80000",titlefield:"comune",valuescale:"1",valuedecimals:"0",showdata:"true"})
+  .meta({name:"torri",tooltip:"{{tip}}",title:"Pratiche per stato"}).title("Pratiche per stato").define()}
+function updateTowers(api){if(!$("towOn").checked){try{ixmaps.hideTheme("torri")}catch(e){}return}
+  var rows=towRows();if(!rows.length){try{ixmaps.hideTheme("torri")}catch(e){}return}
+  try{ixmaps.showTheme("torri")}catch(e){}api.replace("torri",towLayer(rows),"silent")}
+function opRows(){var m=R.length?aggCom(R):{};
+  return Object.keys(m).map(function(k){var a=m[k],c=COM[a.i];return{lat:c[3],lon:c[4],comune:c[0],pop:Math.round(100*a.open/a.n),tot:+(a.conc/1e6).toFixed(3)}}).filter(function(r){return r.lat!=null&&r.pop>0&&r.tot>0}).sort(function(x,y){return x.tot-y.tot})}
+function opLayer(rows){return ixmaps.layer("aperte").data({obj:rows,type:"json"}).binding({geo:"lat|lon",value:"pop",size:"tot",title:"comune"}).type("CHART|LABEL|VALUES|SIZE")
+  .style({colorscheme:["#ffffff"],fillopacity:0.75,linecolor:"#d9d9d9",linewidth:0.5,textcolor:"#7a4a10",units:"%",valuedecimals:0,scale:1.2,normalsizevalue:"150",showdata:"true"}).meta({name:"aperte",tooltip:"{{comune}}: {{pop}} % pratiche aperte",title:"% pratiche aperte",snippet:"quota di pratiche ancora aperte; dimensione = importo concesso del comune"}).title("% pratiche aperte").define()}
+function updateOp(api){var rows=opRows();if(!$("opOn").checked||!rows.length){try{ixmaps.hideTheme("aperte")}catch(e){}return}
+  try{ixmaps.showTheme("aperte")}catch(e){}api.replace("aperte",opLayer(rows),"silent")}
+function others(except){["pieOn","towOn","opOn"].forEach(function(k){if(k!==except)$(k).checked=false})}
+function relayers(){if(myMap)myMap.then(function(api){updatePies(api);updateTowers(api);updateOp(api)})}
+$("opOn").onchange=function(){if(this.checked)others("opOn");relayers()};
+$("towOn").onchange=function(){if(this.checked)others("towOn");relayers()};
+$("pieOn").onchange=function(){if(this.checked)others("pieOn");relayers()};
+$("viewOn").onchange=function(){F.view=this.checked;refresh(true)};
+var vbT=null;function syncView(ml){var b=ml.getBounds();F.vb=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()];clearTimeout(vbT);vbT=setTimeout(function(){if(F.view)refresh(true)},250)}
+function updateMap(fromMap){
+  if(!myMap)return;var geo=geoFor(),zoom=!noZoom&&!fromMap;noZoom=false;
+  myMap.then(function(api){try{api.replace("cruscotto",layer(geo),"silent")}catch(e){}updatePies(api);updateTowers(api);updateOp(api);if(zoom)fitTo(api,geo)});
+}
+function initMap(){
+  if(typeof ixmaps==="undefined"){$("map").innerHTML="<div class='note' style='padding:20px'>Motore ixmaps-gl non raggiungibile (rete?).</div>";return}
+  var geo=geoFor();
+  myMap=ixmaps.Map("map",{mapType:"OpenFreeMap - Positron",mode:"info",legend:"closed"},function(map){
+    map.view([43.0,13.2],7).options({objectscaling:"dynamic",normalSizeScale:"2000000"}).layer(layer(geo)).layer(pieLayer(pieRows())).layer(towLayer(towRows().slice(0,1))).layer(opLayer(opRows()));try{ixmaps.hideTheme("aperte")}catch(e){}
+    map.on("click",function(e){var r=e&&e.record,ist=r&&r.istat;if(ist!=null&&comIdx[ist]!=null){var i=comIdx[ist];F.com=F.com===i?null:i;refresh()}});
+  });
+  myMap.then(function(api){var ml=api&&api.map;if(ml){ml.fitBounds([[DATA.bbox[0],DATA.bbox[1]],[DATA.bbox[2],DATA.bbox[3]]],{padding:20,duration:0});try{ixmaps.hideTheme("torri")}catch(e){}syncView(ml);ml.on("moveend",function(){syncView(ml)})}
+    var fix=function(){try{ml.resize()}catch(e){}};if(window.ResizeObserver)new ResizeObserver(fix).observe($("map"));[300,1200,3000].forEach(function(ms){setTimeout(fix,ms)});window.addEventListener("load",fix)});
+}
+refresh();initMap();
+})();
+</script>
+</body>
+</html>
