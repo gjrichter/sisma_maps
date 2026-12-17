@@ -89,3 +89,15 @@ Proposta originale:
 
 Passo 1 e passo 2 sono indipendenti e si possono fare insieme. Il passo 3 richiede il passo 1 (il workflow deve scrivere
 solo `data/`) e l'esito del passo 2 (3a o 3b). Il passo 4 viene alla fine.
+
+## Fonte da valutare – BDAP-MOP (17/12/2026)
+
+Per il Fondo complementare (PNC) il monitoraggio ufficiale è BDAP-MOP della Ragioneria generale dello Stato
+(art. 1, comma 7, DL 59/2021; ReGiS vale solo per gli interventi cofinanziati dal PNRR). Il catalogo open data BDAP
+pubblica i dataset MOP per CUP (licenza CC BY, API OData): MOP_PRG (progetti, iter procedurale con date di inizio/fine
+esecuzione), MOP_PGA (pagamenti), MOP_SAL, MOP_PDC (piano dei costi), MOP_GAR (gare), MOP_LOC, MOP_SOG.
+Nessuna etichetta PNC: l'elenco dei CUP resta quello dei decreti. Potrebbe integrare o sostituire ANAC per lo stato
+(pagamenti da SIOPE, fasi ufficiali) e forse è raggiungibile da GitHub.
+Prova non ancora fatta: il 17/12/2026 tutto il catalogo era in "manutenzione straordinaria" (anche l'API OData).
+Da fare quando torna: copertura degli 804 CUP della Misura A, campi di fase e pagamenti, confronto con lo stato ANAC.
+

@@ -127,7 +127,7 @@ desc = ("<div style='margin:0.3em 0 0.6em'><b>Stato opere pubbliche (Macro-misur
     "(SAL, fine contratto, collaudo). Il colore del comune indica le risorse PNC totali (A + B) in milioni di euro. "
     f"<i>{fuori_txt}Non in mappa gli interventi sovracomunali: {len(nlA)} opere pubbliche per {eur(nlA):.1f} M€ e {len(nlB)} progetti di imprese per {eur(nlB):.1f} M€.</i>"
     "<div style='margin-top:0.6em;padding-top:0.5em;border-top:1px solid #e5e5e5;font-size:0.8em;color:#888'>Fonti: ordinanze e decreti PNC del Commissario sisma 2016 (elenchi CUP); "
-    "elenco comuni nextappennino.gov.it; OpenCUP; ANAC BDNCP open data (agg. nov 2026). Indicatore di avanzamento, non dato ufficiale ReGiS.</div>")
+    "elenco comuni nextappennino.gov.it; OpenCUP; ANAC BDNCP open data (agg. nov 2026). Indicatore di avanzamento, non dato ufficiale BDAP-MOP.</div>")
 
 part = open(f'{D}/scripts/sidebar.html').read()
 css = part[part.index('<!--CSS-->') + 10:part.index('<!--HTML-->')]

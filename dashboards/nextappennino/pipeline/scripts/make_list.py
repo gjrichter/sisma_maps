@@ -135,7 +135,7 @@ td:last-child {{ white-space:nowrap; font-family:ui-monospace, monospace; font-s
 </style></head><body><main id="top">
 <h1>{TT[1]}</h1>
 <p class="lead">Interventi approvati del Fondo complementare PNC aree sisma 2009-2016 localizzati {TT[2]}. Per le opere pubbliche lo stato è ricostruito dalle gare collegate al CUP nella banca dati ANAC
-(SAL, fine contratto, collaudo, aggiornamento novembre 2026): è un indicatore, non il dato ufficiale ReGiS.
+(SAL, fine contratto, collaudo, aggiornamento novembre 2026): è un indicatore, non il dato ufficiale BDAP-MOP.
 Mappa: <a href="{TT[4]}">{TT[5]}</a>.</p>
 <p class="tot">{TT[3] + (f' ({len(ORDER)} comuni, di cui {len(FUORI)} fuori dal cratere con progetti localizzati)' if FUORI else '')}: <b>{tot['A']}</b> opere pubbliche per <b>{tot['sA']/1e6:,.1f} M€</b> e <b>{tot['B']}</b> progetti di imprese
 per <b>{tot['sB']/1e6:,.1f} M€</b> (esclusi gli interventi su più comuni, elencati sotto ciascun comune ma non sommati).
