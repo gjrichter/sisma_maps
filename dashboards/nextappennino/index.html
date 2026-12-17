@@ -230,21 +230,50 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
   </section>
 <section class="card c12 datimetodo" id="dati">
   <h2>Dati e metodo</h2>
-  <div class="note">Da dove vengono i dati e come è stato assegnato lo stato alle opere.</div>
-    
-    <p>Non esiste un dataset aperto con lo stato dei singoli progetti del PNC (non è in dati.gov.it né in OpenCoesione): i dati sono stati ricostruiti incrociando quattro fonti pubbliche.</p>
+  <div class="note">Da dove vengono i dati, come è stato assegnato lo stato alle opere, come si aggiornano e quali sono i limiti.</div>
+
+    <p>Non esiste un dataset aperto con lo stato dei singoli progetti del PNC (non è in dati.gov.it né in OpenCoesione). La base dati è ricostruita collegando, tramite il codice CUP di ogni progetto, fonti pubbliche: gli atti del Commissario dicono <b>quali</b> progetti sono finanziati, OpenCUP <b>dove</b> sono e <b>cosa</b> sono, ANAC <b>a che punto</b> sono i lavori.</p>
     <ul>
-      <li><b>Elenchi dei progetti (CUP)</b>: PDF pubblicati su sisma2016.gov.it. <i>Misura A</i>: allegati delle ordinanze PNC 6-11/2021, integrati dalla ricognizione dell'ordinanza 15/2021 e dall'elenco dell'ordinanza 40/2022, con le correzioni delle ordinanze e dei decreti successivi (CUP errati, lotti, accorpamenti, definanziamenti). <i>Misura B</i>: l'ultimo decreto «Dettaglio CUP» di ogni linea di intervento. Gli elenchi sono stati letti dai PDF e consolidati con script.</li>
-      <li><b>OpenCUP</b> (estrazioni complete Centro e Sud, l'Abruzzo è nel file «Sud»): comune, titolo, titolare e costo di ogni CUP. Il suo campo «stato progetto» è quasi sempre «attivo» e non dice nulla sull'avanzamento: non è usato.</li>
-      <li><b>ANAC · Banca dati nazionale dei contratti pubblici</b>: dal CUP si risale ai CIG (le gare), poi a stati di avanzamento (SAL), fine contratto e collaudo. Sono stati usati i file completi di gennaio 2026 più quelli mensili da aprile in poi; i mesi di febbraio e marzo 2026 non erano disponibili.</li>
-      <li><b>Comuni e confini</b>: elenco ufficiale dei 183 comuni del cratere 2009-2016 (nextappennino.gov.it) e confini comunali ISTAT.</li>
+      <li><b>Elenchi dei progetti (CUP)</b>: PDF pubblicati su sisma2016.gov.it, letti e consolidati con script. <i>Misura A</i> (opere pubbliche): allegati delle ordinanze PNC 6-11/2021, integrati dalla ricognizione dell'ordinanza 15/2021 e dall'elenco dell'ordinanza 40/2022, con le correzioni delle ordinanze e dei decreti successivi (CUP errati, lotti, accorpamenti, definanziamenti), registrate una per una con l'atto da cui vengono. <i>Misura B</i> (incentivi): l'Allegato 1 dell'ultimo decreto «Dettaglio CUP» di ogni linea di intervento, già senza i progetti revocati.</li>
+      <li><b>OpenCUP</b> (estrazioni complete Centro e Sud, l'Abruzzo è nel file «Sud»): comune con codice ISTAT, titolo, titolare e costo di ogni CUP; si trova il 99% dei CUP. Il suo campo «stato progetto» è quasi sempre «attivo» e non dice nulla sull'avanzamento: non è usato.</li>
+      <li><b>ANAC · Banca dati nazionale dei contratti pubblici</b>: dal CUP si risale ai CIG (le gare), poi a stati di avanzamento lavori (SAL), fine contratto e collaudo. Sono usati i file completi di gennaio 2026 più quelli mensili da aprile in poi (febbraio e marzo 2026 non sono disponibili); per ogni file il numero di righe lette è controllato con quello dichiarato da ANAC.</li>
+      <li><b>Comuni e confini</b>: elenco ufficiale dei 183 comuni del cratere 2009-2016 (nextappennino.gov.it) e confini comunali ISTAT. Gli interventi su più comuni (per esempio strade statali e ferrovia) compaiono in ogni comune interessato ma contano una volta sola nei totali; l'importo è ripartito in parti uguali tra i comuni.</li>
     </ul>
-    <p><b>Come si assegna lo stato</b> a ogni opera, in ordine di priorità: <i>collaudato</i> (collaudo ANAC) &gt; <i>lavori ultimati</i> (fine contratto su una gara con SAL) &gt; <i>lavori in corso</i> (almeno un SAL) &gt; <i>solo affidamenti</i> (gara senza SAL) &gt; <i>nessuna gara</i>. Per i CUP sostituiti vale il più avanzato fra vecchio e nuovo.</p>
+
+    <p><b>Come si assegna lo stato</b> a ogni opera: vale il più avanzato trovato fra le sue gare, in quest'ordine. Per i CUP sostituiti vale il più avanzato fra vecchio e nuovo, perché le gare a volte restano legate al CUP vecchio.</p>
+    <table id="stRules" style="max-width:640px;margin:6px 0 10px">
+      <thead><tr><th style="text-align:left">Stato</th><th style="text-align:left">Regola</th><th style="text-align:right">Opere</th></tr></thead>
+      <tbody>
+        <tr><td>collaudato</td><td>c'è un collaudo ANAC</td><td style="text-align:right" data-st="0"></td></tr>
+        <tr><td>lavori ultimati</td><td>fine contratto su una gara con SAL</td><td style="text-align:right" data-st="1"></td></tr>
+        <tr><td>lavori in corso</td><td>almeno un SAL</td><td style="text-align:right" data-st="2"></td></tr>
+        <tr><td>solo affidamenti</td><td>gara senza SAL</td><td style="text-align:right" data-st="3"></td></tr>
+        <tr><td>nessuna gara</td><td>nessun CIG collegato al CUP</td><td style="text-align:right" data-st="4"></td></tr>
+      </tbody>
+    </table>
+    <p>Le «opere ferme» non sono uno stato nei dati: il cruscotto le calcola dalla data dell'ultimo SAL, con la soglia scelta nei filtri (3, 6 o 12 mesi).</p>
+
+    <p><b>Come si aggiorna</b>: ogni mese, il 3, un computer locale rilegge i file ANAC (ANAC non risponde ai server di GitHub). Se lo stato è cambiato apre una proposta di modifica sul repository GitHub; una GitHub Action ricostruisce dati, mappe e cruscotto e controlla i risultati; la pubblicazione resta una scelta manuale. La data dei dati e il mese dell'ultimo SAL registrato sono indicati in cima alla pagina. Gli elenchi dei progetti e i dati OpenCUP cambiano solo con nuovi atti del Commissario e si aggiornano con gli script della pipeline.</p>
+
+    <p><b>Limiti</b></p>
+    <ul>
+      <li><b>Verificabile, non ufficiale</b>: ogni dato rimanda a una fonte pubblica, ma lo stato dei lavori è ricostruito e non è quello del sistema di monitoraggio ufficiale ReGiS, che non è pubblico.</li>
+      <li><b>Comunicazioni ad ANAC incomplete</b>: non tutti gli enti inviano i SAL, soprattutto per i lavori piccoli. Parte delle opere «solo affidamenti» potrebbe essere già in cantiere o conclusa, e un SAL vecchio può voler dire che l'ente ha smesso di comunicarli.</li>
+      <li><b>Incentivi senza avanzamento per progetto</b>: per le imprese (Misura B) c'è solo la concessione; l'avanzamento esiste solo come totale nei rapporti del Commissario.</li>
+      <li><b>Linee escluse</b>: A1, A2.2–A2.4, A4.3–A4.4 e B4 non hanno un elenco di CUP per comune.</li>
+      <li><b>Economie</b>: gli importi sono quelli originari; i decreti di utilizzo delle economie 2025-26 non sono applicati.</li>
+    </ul>
+    <p>Script, comandi e dettagli: <a href="https://github.com/gjrichter/sisma_maps/tree/main/dashboards/nextappennino/pipeline" target="_blank" rel="noopener">pipeline nel repository sisma_maps</a>.</p>
 </section>
 </main>
-<footer>Fonte: elaborazione di ANAC (SAL e collaudi), OpenCUP e dati PNC aree sisma, come nella mappa <i>NextAppennino – progetti per comune</i>. Lo stato è una fotografia: per aggiornare, rigenera i dati con <code>python3 build.py</code>. Un progetto che coinvolge più comuni conta una volta sola nei totali; l'importo è ripartito in parti uguali tra i comuni. “Opera ferma” = lavori in corso il cui ultimo SAL precede la data di riferimento (ultimo SAL presente nei dati) di più mesi della soglia scelta.</footer>
+<footer>Fonte: elaborazione di ANAC (SAL e collaudi), OpenCUP e dati PNC aree sisma, come nella mappa <i>NextAppennino – progetti per comune</i>. Lo stato è una fotografia, aggiornata ogni mese (vedi «Dati e metodo»). Un progetto che coinvolge più comuni conta una volta sola nei totali; l'importo è ripartito in parti uguali tra i comuni. “Opera ferma” = lavori in corso il cui ultimo SAL precede la data di riferimento (ultimo SAL presente nei dati) di più mesi della soglia scelta.</footer>
 
 <script src="data/nextappennino_dashboard_data.js"></script>
+<script>
+// «Dati e metodo»: number of works per status, from the same data as the dashboard
+(function(){var n=[0,0,0,0,0];DATA.items.forEach(function(it){if(it[0]==="A"&&it[5]>=0&&it[5]<5)n[it[5]]++});
+document.querySelectorAll("#stRules [data-st]").forEach(function(td){td.textContent=n[+td.getAttribute("data-st")].toLocaleString("it-IT")})})();
+</script>
 <script>
 (function(){var p=document.getElementById("info"),bk=document.getElementById("infoBack");
 function set(o){p.classList.toggle("open",o);bk.classList.toggle("open",o);p.setAttribute("aria-hidden",o?"false":"true");if(o)p.scrollTop=0}
