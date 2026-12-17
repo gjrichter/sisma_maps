@@ -1,0 +1,197 @@
+{
+ "title": "Sisma 2016 · mappe e cruscotti da vedere",
+ "intro": "Una selezione delle mappe e dei cruscotti più interessanti sul terremoto del Centro Italia 2016–2017 e sulla ricostruzione nel cratere. Per l'elenco completo c'è la galleria di tutte le mappe.",
+ "sections": [
+  {
+   "id": "Cruscotti",
+   "title": "Cruscotti",
+   "featured": true,
+   "items": [
+    {
+     "href": "dashboards/gedisi/index.html",
+     "img": "screenshots/dashboard__gedisi.jpg",
+     "title": "Ricostruzione privata · contributi GEDISI",
+     "desc": "Tutti i lotti del programma di ricostruzione con CUP e CIG: filtri che si incrociano, mappa dei comuni, multigrid ed elenco dei lotti.",
+     "tags": [
+      "dashboard",
+      "gl"
+     ]
+    },
+    {
+     "href": "dashboards/ricostruzione-privata/index.html",
+     "img": "screenshots/dashboard__ricostruzione-privata.jpg",
+     "title": "Ricostruzione privata · pratiche e liquidazioni",
+     "desc": "12.668 pratiche (dati FOIA distribuiti da OnData): richiesto, concesso e liquidato, mappa dei comuni e un pannello sulla qualità dei dati.",
+     "tags": [
+      "dashboard",
+      "gl"
+     ]
+    },
+    {
+     "href": "dashboards/nextappennino/index.html",
+     "img": "screenshots/dashboard__nextappennino.jpg",
+     "title": "NextAppennino · monitoraggio",
+     "desc": "Gli interventi del Fondo complementare con stato di attuazione: filtri, grafici ed elenco delle opere.",
+     "tags": [
+      "dashboard",
+      "gl"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Ricostruzione",
+   "title": "Ricostruzione",
+   "items": [
+    {
+     "href": "maps/dev-gl/ports/GEDISI/gedisi_centro_italia_elenco_contributi_sidebar_terrain_gl_multigrid.html",
+     "img": "screenshots/dev-gl__ports__GEDISI__gedisi_centro_italia_elenco_contributi_sidebar_terrain_gl_multigrid.jpg",
+     "title": "GEDISI in 3D · contributi per tipo di intervento",
+     "desc": "Colonne per comune sul rilievo, con le statistiche per tipo di intervento nella barra laterale.",
+     "tags": [
+      "gl",
+      "3D"
+     ]
+    },
+    {
+     "href": "maps/dev-gl/ports/MUDE/mude_centro_italia_contributi_gl_3d.html",
+     "img": "screenshots/dev-gl__ports__MUDE__mude_centro_italia_contributi_gl_3d.jpg",
+     "title": "MUDE in 3D · contributi",
+     "desc": "I contributi MUDE sul terreno, con telecamera orbitante e percorso animato.",
+     "tags": [
+      "gl",
+      "3D"
+     ]
+    },
+    {
+     "href": "maps/sisma-2016-ricostruzione/ricostruzione-privata-pubblica/mappa_ricostruzione_privata_pie_gl.html",
+     "img": "screenshots/sisma-2016-ricostruzione__ricostruzione-privata-pubblica__mappa_ricostruzione_privata_pie_gl.jpg",
+     "title": "Ricostruzione privata · stato delle pratiche",
+     "desc": "Le pratiche di ogni comune come torte per stato. I filtri (regione, provincia, comune) si combinano e le torte si ricalcolano.",
+     "tags": [
+      "gl"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Popolazione-e-territorio",
+   "title": "Popolazione e territorio",
+   "items": [
+    {
+     "href": "maps/dev-gl/stage/censimenti_sisma_2016/sisma_2016_italia_censimenti_compare_procom.html",
+     "img": "screenshots/dev-gl__stage__censimenti_sisma_2016__sisma_2016_italia_censimenti_compare_procom.jpg",
+     "title": "Censimenti 2011–2021",
+     "desc": "Come è cambiata la popolazione di ogni comune d'Italia tra i due censimenti. Ricerca per comune e, a richiesta, i progetti PNRR del cratere.",
+     "tags": [
+      "gl"
+     ]
+    },
+    {
+     "href": "maps/dev-gl/stage/censimenti_sisma_2016/sisma_2016_italia_censimenti_compare_procom_2023.html",
+     "img": "screenshots/dev-gl__stage__censimenti_sisma_2016__sisma_2016_italia_censimenti_compare_procom_2023.jpg",
+     "title": "Censimenti 2021–2023",
+     "desc": "Lo stesso confronto sui dati ISTAT più recenti, 2021–2023.",
+     "tags": [
+      "gl"
+     ]
+    },
+    {
+     "href": "maps/ixmaps-gl/stage/censimenti_sisma_2016/sisma_2016_italia_popolazione_2002_2026.html",
+     "img": "screenshots/ixmaps-gl__stage__censimenti_sisma_2016__sisma_2016_italia_popolazione_2002_2026.jpg",
+     "title": "Popolazione 2002–2026",
+     "desc": "I residenti di ogni comune italiano dal 2002 al 2026.",
+     "tags": [
+      "gl"
+     ]
+    },
+    {
+     "href": "maps/ixmaps-gl/stage/censimenti_sisma_2016/sisma_2016_italia_popolazione_2002_2026_curve_liberty_bw.html",
+     "img": "screenshots/ixmaps-gl__stage__censimenti_sisma_2016__sisma_2016_italia_popolazione_2002_2026_curve_liberty_bw.jpg",
+     "title": "Curve di popolazione 2002–2026",
+     "desc": "Per ogni comune la curva dei residenti rispetto al 2002, disegnata sulla mappa (base Liberty in bianco e nero).",
+     "tags": [
+      "gl"
+     ]
+    },
+    {
+     "href": "maps/dev-gl/stage/censimenti_sisma_2016/sisma_2016_rischi_comuni_sidebar.html",
+     "img": "screenshots/dev-gl__stage__censimenti_sisma_2016__sisma_2016_rischi_comuni_sidebar.jpg",
+     "title": "Mappa dei rischi dei comuni italiani",
+     "desc": "Indicatori di rischio ISTAT per tutti i comuni: vulnerabilità sociale e materiale, popolazione in zona sismica.",
+     "tags": [
+      "gl"
+     ]
+    },
+    {
+     "href": "maps/dev-gl/debug/sisma10-map-gl.html",
+     "img": "screenshots/dev-gl__debug__sisma10-map-gl.jpg",
+     "title": "SISMA10 · il cratere dieci anni dopo",
+     "desc": "Spopolamento 2015–2024 nei 138 comuni del cratere, con le sezioni su ricostruzione, fondi e lavoro dal report SISMA10.",
+     "tags": [
+      "gl"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Servizi-e-comunita",
+   "title": "Servizi e comunità",
+   "items": [
+    {
+     "href": "maps/ixmaps-gl/ports/camera_path/cratere_isocrone_3d_liberty_bw.html",
+     "img": "screenshots/ixmaps-gl__ports__camera_path__cratere_isocrone_3d_liberty_bw.jpg",
+     "title": "Isocrone dei servizi e progetti PNRR · 3D",
+     "desc": "Tempi di guida da ospedali, nidi, residenze per anziani e Case della Comunità sul terreno 3D, più i progetti PNRR del cratere per missione e misura.",
+     "tags": [
+      "gl",
+      "3D"
+     ]
+    },
+    {
+     "href": "maps/dev-gl/stage/censimenti_sisma_2016/sisma_2016_social_infrastructure.html",
+     "img": "screenshots/dev-gl__stage__censimenti_sisma_2016__sisma_2016_social_infrastructure.jpg",
+     "title": "Infrastrutture sociali nel cratere",
+     "desc": "730 punti di servizio da OpenStreetMap nei 138 comuni del cratere, per categoria.",
+     "tags": [
+      "gl"
+     ]
+    },
+    {
+     "href": "maps/dev-gl/stage/censimenti_sisma_2016/runts_salaria.html",
+     "img": "screenshots/dev-gl__stage__censimenti_sisma_2016__runts_salaria.jpg",
+     "title": "RUNTS lungo la Salaria",
+     "desc": "Gli enti del Terzo Settore iscritti al RUNTS lungo la Via Salaria e nei 138 comuni del cratere, per sezione.",
+     "tags": [
+      "gl"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Monitoraggio",
+   "title": "Monitoraggio",
+   "items": [
+    {
+     "href": "maps/sisma-2016-ricostruzione/servizi-isocrone/nextappennino/nextappennino_mappa_gl.html",
+     "img": "screenshots/sisma-2016-ricostruzione__servizi-isocrone__nextappennino__nextappennino_mappa_gl.jpg",
+     "title": "NextAppennino · mappa e progetti",
+     "desc": "I progetti per comune: opere pubbliche con stato di avanzamento ricavato dalle gare ANAC, e incentivi.",
+     "tags": [
+      "gl"
+     ]
+    },
+    {
+     "href": "https://gjrichter.github.io/albo-pretorio/?set=cratere",
+     "img": "screenshots/albo-pretorio__cratere.jpg",
+     "title": "Albo pretorio · comuni del cratere",
+     "desc": "Gli avvisi pubblicati negli albi dei comuni del cratere, con istogramma settimanale. Si aggiorna ogni giorno.",
+     "tags": [
+      "albo"
+     ],
+     "external": true
+    }
+   ]
+  }
+ ]
+}
