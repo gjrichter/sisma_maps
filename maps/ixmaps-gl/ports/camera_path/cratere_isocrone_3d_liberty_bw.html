@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isocrone dei servizi – cratere sisma 2016, terreno 3D (Liberty, B/N)</title>
+<!-- ixmaps-gl, released line 0.x -->
+<script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
+<!-- drive-time isochrones: hospitals (ISO_OSP), nurseries (ISO_NIDI), elderly residences (ISO_RSA), Case della Comunità (ISO_CDC) -->
+<script src="../borghi_e_territori_in_rete/data/isocrone_ospedali.js"></script>
+<script src="../borghi_e_territori_in_rete/data/isocrone_nidi.js"></script>
+<script src="../borghi_e_territori_in_rete/data/isocrone_rsa.js"></script>
+<script src="../borghi_e_territori_in_rete/data/isocrone_cdc.js"></script>
+<!-- outline of the 2016-2017 crater (global CRATERE) -->
+<script src="../borghi_e_territori_in_rete/data/cratere_sisma_2016.js"></script>
+<style>
+  html, body { width:100%; height:100%; margin:0; overflow:hidden;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:#222; background:#fff; }
+  #map { position:absolute; inset:0; }
+  #panel { position:absolute; z-index:10; top:14px; left:14px; width:290px; box-sizing:border-box; padding:12px 14px 12px;
+    background:rgba(255,255,255,.95); border-radius:6px; box-shadow:0 1px 8px rgba(0,0,0,.3); }
+  h1 { font-size:15px; line-height:1.25; margin:0 0 2px; }
+  .sub { font-size:11.5px; color:#666; margin:0 0 9px; line-height:1.35; }
+  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:0 0 10px; }
+  .tabs button { border:1px solid #ccc; background:#fff; padding:6px 4px; font-size:12px; cursor:pointer; border-radius:4px; color:#222; }
+  .tabs button:hover { background:#f4f1ec; }
+  .tabs button.on { background:#2f4b7c; border-color:#2f4b7c; color:#fff; }
+  #lg-title { font-size:12.5px; font-weight:600; margin:0 0 6px; line-height:1.3; }
+  .row { display:flex; align-items:center; gap:8px; font-size:12px; margin:3px 0; }
+  .sw { flex:0 0 auto; width:22px; height:12px; border-radius:2px; opacity:.8; border:1px solid rgba(0,0,0,.15); }
+  .dot { flex:0 0 auto; width:14px; height:14px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.25); margin:0 4px; }
+  .muted { color:#888; }
+  .sep { border-top:1px solid #e6e1d9; margin:8px 0 6px; }
+  #src { font-size:10.5px; color:#777; line-height:1.35; margin-top:8px; }
+  @media (max-width:640px) { #panel { width:auto; right:10px; left:10px; top:10px; } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h1>Isocrone dei servizi</h1>
+  <p class="sub">Tempo di guida in auto dai servizi di base, cratere sisma 2016 e dintorni</p>
+  <div class="tabs" id="tabs"></div>
+  <div id="lg-title"></div>
+  <div id="lg-bands"></div>
+  <div class="sep"></div>
+  <div id="lg-site"></div>
+  <div id="src"></div>
+</div>
+
+<script>
+// ---------------- the four sets of isochrones ----------------
+// bands are listed from the largest to the smallest area (drawn in this order); colours and opacities as in
+// cratere_fabbisogni_3d_liberty_bw.html
+var SETS = [
+  { k:"osp", tab:"Ospedali", title:"Tempo di guida all'ospedale più vicino", pre:"isocrona", op:0.4,
+    bands:[ { min:60, color:"#fc8d59" }, { min:45, color:"#fee08b" }, { min:30, color:"#91cf60" }, { min:15, color:"#1a9850" } ],
+    data:function(m){ return ISO_OSP.union["in"][m]; },
+    theme:"ospedali-in", site:{ color:"#d7191c", text:"Ospedale nel cratere (simbolo = posti letto)" },
+    src:"Isocrone Valhalla su OpenStreetMap; ospedali: Ministero della Salute, 2019" },
+  { k:"nido", tab:"Nidi", title:"Tempo di guida al comune più vicino con posti nido", pre:"nido", op:0.45,
+    bands:[ { min:30, color:"#fee08b" }, { min:20, color:"#91cf60" }, { min:10, color:"#1a9850" } ],
+    data:function(m){ return ISO_NIDI.union[m]; },
+    theme:"nidi-sedi", site:{ color:"#2b6cb0", text:"Comune con posti nido autorizzati" },
+    src:"Isocrone Valhalla su OpenStreetMap; nidi: ISTAT 2024" },
+  { k:"rsa", tab:"Residenze per anziani", title:"Tempo di guida alla residenza per anziani più vicina", pre:"rsa", op:0.45,
+    bands:[ { min:30, color:"#fee08b" }, { min:20, color:"#91cf60" }, { min:10, color:"#1a9850" } ],
+    data:function(m){ return ISO_RSA.union[m]; },
+    theme:"rsa-sedi", site:{ color:"#7b3294", text:"Comune con RSA o residenza protetta" },
+    src:"Isocrone Valhalla su OpenStreetMap; residenze per anziani: elenchi AST e regionali verificati a nov. 2026" },
+  { k:"cdc", tab:"Case della Comunità", title:"Tempo di guida alla Casa della Comunità aperta più vicina", pre:"cdc", op:0.45,
+    bands:[ { min:30, color:"#fee08b" }, { min:20, color:"#91cf60" }, { min:10, color:"#1a9850" } ],
+    data:function(m){ return ISO_CDC.union.attive[m]; },
+    theme:"cdc-aperte", site:{ color:"#0b6e69", text:"Casa della Comunità aperta" },
+    src:"Isocrone Valhalla su OpenStreetMap; Case della Comunità: fonti regionali e ASL, stato a nov. 2026" }
+];
+var CUR = SETS[0].k;
+function setByKey(k){ return SETS.filter(function(s){ return s.k===k; })[0]; }
+function bandId(s, b){ return s.pre+"-"+b.min; }
+
+// ---------------- the site themes (ixmaps-gl): the places the isochrones are measured from ----------------
+var HOSP_ICON = function(c){ return "data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="'+c+'" stroke="#fff" stroke-width="3"/><path fill="#fff" d="M27 15h10v12h12v10H37v12H27V37H15V27h12z"/></svg>'); };
+function hospitalTheme(){
+  var c = "#d7191c";
+  return ixmaps.layer("ospedali_in", function(l){ return l
+    .data({ obj:ISO_OSP.hospitalsIn, type:"geojson" })
+    .binding({ geo:"geometry", value:"cat", title:"name", size:"size_beds" })
+    .type("CHART|SYMBOL|SIZE|CATEGORICAL")
+    .style({ colorscheme:[c], symbols:[HOSP_ICON(c)], sizefield:"size_beds", normalsizevalue:"12000", sizepow:"3",
+             scale:"1.4", minvaluesize:"0", valuedecimals:"0", values:["Ospedale"], label:["Ospedale nel cratere"],
+             fillopacity:"1", showdata:"true", visible:String(CUR==="osp") })
+    .meta({ name:"ospedali-in", title:"Ospedali nel cratere sisma 2016",
+            tooltip:"<b>{{name}}</b><br>{{tipo}} &middot; {{comune}} ({{prov}})<br>Posti letto (2019): <b>{{posti_letto_txt}}</b>" }); });
+}
+function nidoSitesTheme(){
+  return ixmaps.layer("nidi_sedi", function(l){ return l
+    .data({ obj:ISO_NIDI.sites, type:"geojson" })
+    .binding({ geo:"geometry", value:"cat", title:"comune", size:"posti" })
+    .type("CHART|BUBBLE|SIZE|CATEGORICAL")
+    .style({ colorscheme:["#2b6cb0"], values:["Nido"], label:["Comune con posti nido"], sizefield:"posti",
+             normalsizevalue:"400", scale:"0.6", fillopacity:"0.9", linecolor:"#ffffff", linewidth:"1", showdata:"true", valuedecimals:"0",
+             visible:String(CUR==="nido") })
+    .meta({ name:"nidi-sedi", title:"Nidi (posti autorizzati 2024)",
+            tooltip:"<b>{{comune}}</b><br>Posti nido autorizzati (2024): <b>{{posti_txt}}</b>" }); });
+}
+function rsaSitesTheme(){
+  return ixmaps.layer("rsa_sedi", function(l){ return l
+    .data({ obj:ISO_RSA.sites, type:"geojson" })
+    .binding({ geo:"geometry", value:"cat", title:"comune", size:"n" })
+    .type("CHART|BUBBLE|SIZE|CATEGORICAL")
+    .style({ colorscheme:["#7b3294"], values:["Residenza"], label:["Comune con RSA o residenza protetta"], sizefield:"n",
+             normalsizevalue:"3", scale:"0.6", fillopacity:"0.9", linecolor:"#ffffff", linewidth:"1", showdata:"true", valuedecimals:"0",
+             visible:String(CUR==="rsa") })
+    .meta({ name:"rsa-sedi", title:"Residenze per anziani non autosufficienti",
+            tooltip:"<b>{{comune}}</b><br>{{strutture}}<br>Tipo: {{tipi}}<br>Posti convenzionati/autorizzati noti: <b>{{posti_txt}}</b><br><i>{{nota}}</i>" }); });
+}
+function cdcSitesTheme(){
+  return ixmaps.layer("cdc_aperte", function(l){ return l
+    .data({ obj:ISO_CDC.sitesActive, type:"geojson" })
+    .binding({ geo:"geometry", value:"cat", title:"comune" })
+    .type("CHART|SYMBOL|CATEGORICAL")
+    .style({ colorscheme:["#0b6e69"], symbols:["circle"], values:["Attiva"], label:["Casa della Comunità aperta"],
+             scale:"0.45", fillopacity:"1", linecolor:"#ffffff", linewidth:"1.5", showdata:"true", valuedecimals:"0",
+             visible:String(CUR==="cdc") })
+    .meta({ name:"cdc-aperte", title:"Case della Comunità aperte",
+            tooltip:"<b>{{comune}}</b><br>{{nome}}<br>Stato (nov. 2026): <b>{{stato}}</b>" }); });
+}
+
+// ---------------- map ----------------
+// no `legend` option: the engine's own legend stack stays off, the panel above is the legend
+var myMap = ixmaps.Map("map", { mapType:"OpenFreeMap - Liberty", mode:"info" }, function(map){
+  map.view([42.88, 13.25], 9.3)
+     .options({ objectscaling:"dynamic", normalSizeScale:"1000000" })
+     .layer(hospitalTheme())
+     .layer(nidoSitesTheme())
+     .layer(rsaSitesTheme())
+     .layer(cdcSitesTheme());
+});
+
+// ---------------- 3D terrain + draped native layers ----------------
+// ixmaps (deck.gl) layers draw at sea level and do not follow the terrain, so the isochrone bands are native
+// MapLibre fill layers draped on it. Bottom → top: hillshade, bands, region borders, crater outline; all below
+// the first ixmaps (deck) layer, so the site symbols stay on top.
+var REGIONI_URL = "https://cdn.jsdelivr.net/gh/gjrichter/ixmaps-data@7bc0a88/by-project/sisma-2016-cratere/cratere_sisma_2016_regions.geojson";
+var DEM_TILES = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];
+var CRATERE_COL = "#2f4b7c";
+var DRAPE = [];   // [{ id, src, type, paint, layout, hidden }]
+(function(){
+  DRAPE.push({ id:"drape-hillshade", src:"drape-dem", type:"hillshade",
+    paint:{ "hillshade-exaggeration":0.45, "hillshade-illumination-anchor":"map", "hillshade-shadow-color":"#5a5a5a",
+            "hillshade-highlight-color":"#ffffff", "hillshade-accent-color":"#6e6e6e" } });
+  SETS.forEach(function(s){ s.bands.forEach(function(b){
+    DRAPE.push({ id:"drape-"+bandId(s,b), src:"drape-src-"+bandId(s,b), type:"fill", set:s.k, band:b, hidden:s.k!==CUR,
+      paint:{ "fill-color":b.color, "fill-opacity":s.op, "fill-outline-color":"#ffffff" } }); }); });
+  DRAPE.push({ id:"drape-regioni", src:"drape-regioni", type:"line", paint:{ "line-color":"#000000", "line-width":0.8 }, layout:{ "line-join":"round" } });
+  DRAPE.push({ id:"drape-cratere", src:"drape-cratere", type:"line", paint:{ "line-color":CRATERE_COL, "line-width":2.5, "line-opacity":0.9 } });
+})();
+var DRAPE_VIS = {};   // layer id -> visible (kept across style reloads)
+function drapeML(){ var api = ixmaps.map(); return api && api.getMapLibre && api.getMapLibre(); }
+function drapeArrange(ml){
+  if (!ml.getStyle()) return;
+  if (!ml.getSource("drape-dem")) ml.addSource("drape-dem", { type:"raster-dem", encoding:"terrarium", tileSize:256, maxzoom:14, tiles:DEM_TILES });
+  if (!ml.getSource("drape-regioni")) ml.addSource("drape-regioni", { type:"geojson", data:REGIONI_URL });
+  if (!ml.getSource("drape-cratere")) ml.addSource("drape-cratere", { type:"geojson", data:CRATERE });
+  DRAPE.forEach(function(d){ if (d.set && !ml.getSource(d.src)) ml.addSource(d.src, { type:"geojson", data:setByKey(d.set).data(String(d.band.min)) }); });
+  // below the first ixmaps layer (deck.gl draws interleaved, as custom layers) or label layer
+  var first = ml.getStyle().layers.find(function(l){ return l.type==="custom" || l.type==="symbol"; });
+  DRAPE.forEach(function(d){
+    if (!ml.getLayer(d.id)){
+      var def = { id:d.id, type:d.type, source:d.src, paint:d.paint, layout:Object.assign({}, d.layout||{}) };
+      var vis = d.id in DRAPE_VIS ? DRAPE_VIS[d.id] : !d.hidden;
+      def.layout.visibility = vis ? "visible" : "none";
+      ml.addLayer(def, first && first.id);
+    }
+    // the engine's basemap-opacity pass may set every native fill/line opacity: keep our own
+    if (d.type!=="fill" && d.type!=="line") return;
+    var prop = d.type+"-opacity", want = d.paint[prop]!=null ? d.paint[prop] : 1;
+    if (ml.getPaintProperty(d.id, prop)!==want) ml.setPaintProperty(d.id, prop, want);
+  });
+}
+function drapeSetVisible(id, on){
+  DRAPE_VIS[id] = !!on;
+  var ml = drapeML(); if (ml && ml.getLayer(id)) ml.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+}
+(function(){
+  var DEM = "ixmaps-dem", EXAGGERATION = 1.5, pitched = false;
+  function addTerrain(ml){
+    if (!ml.getStyle()) return;
+    if (!ml.getSource(DEM)) ml.addSource(DEM, { type:"raster-dem", encoding:"terrarium", tileSize:256, maxzoom:14, tiles:DEM_TILES,
+      attribution:"Terrain: Mapzen terrarium (AWS Open Data)" });
+    var t = ml.getTerrain && ml.getTerrain();
+    if (!t || t.source!==DEM) ml.setTerrain({ source:DEM, exaggeration:EXAGGERATION });
+  }
+  var wait = setInterval(function(){
+    var ml = drapeML(); if (!ml) return;
+    clearInterval(wait);
+    var go = function(){ try { addTerrain(ml); drapeArrange(ml); } catch(e){ /* style not loaded yet */ }
+                         if (!pitched && ml.getTerrain && ml.getTerrain()){ pitched = true; ml.easeTo({ pitch:50, duration:0 }); } };
+    go(); ml.on("styledata", go); ml.on("load", go);
+  }, 200);
+})();
+
+// ---------------- panel: choose a set, simple legend ----------------
+function setVisibleTheme(name, on){ try { ixmaps.map().setThemeVisible(name, !!on); } catch(e){} }
+function showSet(k){
+  CUR = k;
+  var s = setByKey(k);
+  SETS.forEach(function(o){
+    o.bands.forEach(function(b){ drapeSetVisible("drape-"+bandId(o,b), o.k===k); });
+    setVisibleTheme(o.theme, o.k===k);
+  });
+  document.querySelectorAll("#tabs button").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
+  document.getElementById("lg-title").textContent = s.title;
+  var smallest = s.bands[s.bands.length-1].min, largest = s.bands[0].min;
+  document.getElementById("lg-bands").innerHTML = s.bands.slice().reverse().map(function(b){
+    return '<div class="row"><span class="sw" style="background:'+b.color+'"></span>entro '+b.min+' min</div>'; }).join("") +
+    '<div class="row muted"><span class="sw" style="background:#fff"></span>oltre '+largest+' min: nessun colore</div>';
+  document.getElementById("lg-site").innerHTML = '<div class="row"><span class="dot" style="background:'+s.site.color+'"></span>'+s.site.text+'</div>';
+  document.getElementById("src").textContent = s.src;
+}
+(function(){
+  var t = document.getElementById("tabs");
+  SETS.forEach(function(s){
+    var b = document.createElement("button"); b.textContent = s.tab; b.dataset.k = s.k;
+    b.onclick = function(){ showSet(s.k); }; t.appendChild(b); });
+  showSet(CUR);
+})();
+
+// ---------------- black & white basemap ----------------
+// (as ports/PAI_terrain_gray.html) converts the colours of every layer of the Liberty style to grey, so the
+// isochrones stand out. The page's own native layers (drape-*) keep their colours.
+(function(){
+  var GRAY_PROPS = ["background-color","fill-color","fill-outline-color","line-color","text-color","text-halo-color",
+                    "icon-color","icon-halo-color","fill-extrusion-color","circle-color","circle-stroke-color"];
+  var cv = document.createElement("canvas").getContext("2d");
+  function grayColor(s){
+    if (typeof s !== "string" || !CSS.supports("color", s)) return null;
+    cv.fillStyle = "#000"; cv.fillStyle = s;
+    var c = cv.fillStyle, r, g, b, a = 1, m;
+    if (c[0] === "#"){ r = parseInt(c.substr(1,2),16); g = parseInt(c.substr(3,2),16); b = parseInt(c.substr(5,2),16); }
+    else if ((m = c.match(/rgba?\(([^)]+)\)/))){ var p = m[1].split(",").map(parseFloat); r = p[0]; g = p[1]; b = p[2]; if (p.length > 3) a = p[3]; }
+    else return null;
+    var y = Math.round(0.299*r + 0.587*g + 0.114*b);
+    return "rgba("+y+","+y+","+y+","+a+")";
+  }
+  function grayValue(v){
+    if (Array.isArray(v)) return v.map(grayValue);
+    if (v && typeof v === "object" && v.stops) return Object.assign({}, v, { stops: v.stops.map(function(s){ return [s[0], grayValue(s[1])]; }) });
+    var g = grayColor(v); return g === null ? v : g;
+  }
+  function own(id){ return /^(drape-|ixmaps-)/.test(id); }
+  function grayBase(ml){
+    (ml.getStyle().layers || []).forEach(function(l){
+      if (own(l.id) || l.type === "custom") return;
+      GRAY_PROPS.forEach(function(prop){
+        var v; try { v = ml.getPaintProperty(l.id, prop); } catch(e){ return; }
+        if (v === undefined || v === null) return;
+        try { ml.setPaintProperty(l.id, prop, grayValue(v)); } catch(e){}
+      });
+    });
+  }
+  var w = setInterval(function(){
+    var api = ixmaps.map(), ml = api && api.getMapLibre && api.getMapLibre(); if (!ml) return;
+    clearInterval(w);
+    var gb = function(){
+      try { grayBase(ml); } catch(e){}
+      // the terrain's render-to-texture cache keeps the coloured frames: set the terrain again so the grey shows
+      var t = ml.getTerrain && ml.getTerrain(); if (t){ ml.setTerrain(null); ml.setTerrain(t); }
+    };
+    if (ml.isStyleLoaded()) gb(); else ml.once("idle", gb);
+    setTimeout(gb, 2500); setTimeout(gb, 6000);
+  }, 200);
+})();
+</script>
+</body>
+</html>
