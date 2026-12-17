@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Isocrone dei servizi – cratere sisma 2016, terreno 3D (Liberty, B/N)</title>
+<title>Isocrone dei servizi e progetti PNRR – cratere sisma 2016, terreno 3D (Liberty, B/N)</title>
 <!-- ixmaps-gl, released line 0.x -->
 <script src="https://cdn.jsdelivr.net/npm/ixmaps-gl@0/ixmaps-gl.js"></script>
 <!-- drive-time isochrones: hospitals (ISO_OSP), nurseries (ISO_NIDI), elderly residences (ISO_RSA), Case della Comunità (ISO_CDC) -->
@@ -11,13 +11,15 @@
 <script src="../borghi_e_territori_in_rete/data/isocrone_nidi.js"></script>
 <script src="../borghi_e_territori_in_rete/data/isocrone_rsa.js"></script>
 <script src="../borghi_e_territori_in_rete/data/isocrone_cdc.js"></script>
+<!-- PNRR projects in the 138 crater comuni (ixmaps.pnrr): stars per comune, single projects from close up -->
+<script src="../../../dev-gl/stage/censimenti_sisma_2016/js/layer_pnrr.js"></script>
 <!-- outline of the 2016-2017 crater (global CRATERE) -->
 <script src="../borghi_e_territori_in_rete/data/cratere_sisma_2016.js"></script>
 <style>
   html, body { width:100%; height:100%; margin:0; overflow:hidden;
     font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:#222; background:#fff; }
   #map { position:absolute; inset:0; }
-  #panel { position:absolute; z-index:10; top:14px; left:14px; width:290px; box-sizing:border-box; padding:12px 14px 12px;
+  #panel { position:absolute; z-index:10; top:14px; left:14px; width:290px; max-height:calc(100% - 28px); overflow-y:auto; box-sizing:border-box; padding:12px 14px 12px;
     background:rgba(255,255,255,.95); border-radius:6px; box-shadow:0 1px 8px rgba(0,0,0,.3); }
   h1 { font-size:15px; line-height:1.25; margin:0 0 2px; }
   .sub { font-size:11.5px; color:#666; margin:0 0 9px; line-height:1.35; }
@@ -32,6 +34,11 @@
   .muted { color:#888; }
   .sep { border-top:1px solid #e6e1d9; margin:8px 0 6px; }
   #src { font-size:10.5px; color:#777; line-height:1.35; margin-top:8px; }
+  .switch-row { display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; cursor:pointer; }
+  #pnrr-opts { margin-top:7px; } #pnrr-opts.off { display:none; }
+  #pnrr-opts select { width:100%; font-size:12px; padding:4px; margin:0 0 7px; }
+  #pnrr-keys .row { margin:2px 0; font-size:11.5px; } #pnrr-keys .dot { width:11px; height:11px; margin:0 5px; border-width:1px; }
+  .hint { font-size:10.5px; color:#777; line-height:1.35; margin:4px 0 0; }
   @media (max-width:640px) { #panel { width:auto; right:10px; left:10px; top:10px; } }
 </style>
 </head>
@@ -46,6 +53,14 @@
   <div class="sep"></div>
   <div id="lg-site"></div>
   <div id="src"></div>
+  <div class="sep"></div>
+  <label class="switch-row"><input type="checkbox" id="pnrr-on"> Aggiungi i progetti PNRR</label>
+  <div id="pnrr-opts" class="off">
+    <select id="pnrr-missione" aria-label="Missione PNRR"></select>
+    <div id="pnrr-keys"></div>
+    <label class="hint" style="display:flex;align-items:center;gap:8px;margin:6px 0 0">Grandezza <input type="range" id="pnrr-size" min="0.3" max="3" step="0.05" value="1" style="flex:1" aria-label="Grandezza dei simboli PNRR"></label>
+    <p class="hint">Un simbolo per comune, colorato per missione, grandezza = importo; avvicinandosi compaiono i singoli progetti. 5.044 progetti nei 138 comuni del cratere (Universo REGIS v13, 06.2026).</p>
+  </div>
 </div>
 
 <script>
@@ -224,6 +239,41 @@ function showSet(k){
     var b = document.createElement("button"); b.textContent = s.tab; b.dataset.k = s.k;
     b.onclick = function(){ showSet(s.k); }; t.appendChild(b); });
   showSet(CUR);
+})();
+
+// ---------------- PNRR overlay (ixmaps.pnrr, js/layer_pnrr.js of the census pages) ----------------
+// the shared layer draws the stars with a glow halo (GLOW, glowlower) and a thin white edge; on the isochrones the
+// halos bury the bands, so here (this page only: the census pages keep theirs) the glow goes and the stars get a dark outline
+(function(){
+  var chart = ixmaps.pnrr.chart;
+  ixmaps.pnrr.chart = function(){
+    return chart.apply(this, arguments)
+      .type("CHART|SYMBOL|SEQUENCE|STAR|DOPACITY|SORT|DOWN|SIZE|CATEGORICAL|ORDER|AGGREGATE|SUM|VALUES|INLINETEXT|TITLE|BOX|COMPACTLEGEND")
+      .style({ linecolor:"#1f1f1f", linewidth:"2", fillopacity:"0.9", glowlower:"" });
+  };
+})();
+// stars per comune by mission, the single projects from close up; defined on the first switch-on, then shown/hidden.
+// short mission names and project counts: the 5,044 projects of the extract (pnrr_progetti_cratere.csv)
+var MISSIONI = { M1:["Digitalizzazione e cultura",1841], M2:["Transizione verde",783], M3:["Mobilità sostenibile",19],
+                 M4:["Istruzione e ricerca",1290], M5:["Inclusione e coesione",934], M6:["Salute",117], M7:["REPowerEU",60] };
+(function(){
+  var sel = document.getElementById("pnrr-missione"), keys = document.getElementById("pnrr-keys");
+  var nf = function(n){ return n.toLocaleString("it-IT"); };
+  sel.innerHTML = '<option value="">Tutte le missioni (5.044 progetti)</option>' + Object.keys(MISSIONI).map(function(k){
+    return '<option value="'+k+'">'+k+' – '+MISSIONI[k][0]+' ('+nf(MISSIONI[k][1])+')</option>'; }).join("");
+  keys.innerHTML = ixmaps.pnrr.missioni.map(function(m){
+    return '<div class="row"><span class="dot" style="background:'+m.color+'"></span>'+m.code+' '+MISSIONI[m.code][0]+'</div>'; }).join("");
+  // the layer's own symbol size (scale 1.2) buries the isochrones at this zoom: start at 0.35, the slider scales that
+  var BASE = 0.35, factor = 1, first = true, timer = null;
+  function setSize(){ try { ixmaps.map().changeThemeStyle("pnrr_chart", "scale:" + (BASE * factor), "set"); } catch(e){} }
+  document.getElementById("pnrr-on").onchange = function(){
+    document.getElementById("pnrr-opts").classList.toggle("off", !this.checked);
+    ixmaps.pnrr.set(this.checked);
+    // the themes are defined ~4 s after the data arrives (layer_pnrr.js): size them once they exist
+    if (this.checked && first){ first = false; setTimeout(setSize, 9000); }
+  };
+  sel.onchange = function(){ ixmaps.pnrr.setMissione(sel.value); };
+  document.getElementById("pnrr-size").oninput = function(){ factor = +this.value; clearTimeout(timer); timer = setTimeout(setSize, 60); };
 })();
 
 // ---------------- black & white basemap ----------------
