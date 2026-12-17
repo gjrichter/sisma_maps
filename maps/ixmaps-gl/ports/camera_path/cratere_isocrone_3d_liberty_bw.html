@@ -38,6 +38,10 @@
   #pnrr-opts { margin-top:7px; } #pnrr-opts.off { display:none; }
   #pnrr-opts select { width:100%; font-size:12px; padding:4px; margin:0 0 7px; }
   #pnrr-keys .row { margin:2px 0; font-size:11.5px; } #pnrr-keys .dot { width:11px; height:11px; margin:0 5px; border-width:1px; }
+  #pnrr-facets { display:none; margin:0 0 7px; max-height:150px; overflow-y:auto; border:1px solid #ddd; border-radius:5px; }
+  .facet { padding:5px 8px; font-size:11.5px; line-height:1.3; cursor:pointer; border-bottom:1px solid #eee; }
+  .facet:last-child { border-bottom:none; } .facet:hover { background:#f6f5f1; } .facet.active { background:#2f4b7c; color:#fff; }
+  .facet .fv { display:block; font-size:10.5px; color:#777; } .facet.active .fv { color:#d8e0ee; }
   .hint { font-size:10.5px; color:#777; line-height:1.35; margin:4px 0 0; }
   @media (max-width:640px) { #panel { width:auto; right:10px; left:10px; top:10px; } }
 </style>
@@ -57,6 +61,7 @@
   <label class="switch-row"><input type="checkbox" id="pnrr-on"> Aggiungi i progetti PNRR</label>
   <div id="pnrr-opts" class="off">
     <select id="pnrr-missione" aria-label="Missione PNRR"></select>
+    <div id="pnrr-facets"></div>
     <div id="pnrr-keys"></div>
     <label class="hint" style="display:flex;align-items:center;gap:8px;margin:6px 0 0">Grandezza <input type="range" id="pnrr-size" min="0.3" max="3" step="0.05" value="1" style="flex:1" aria-label="Grandezza dei simboli PNRR"></label>
     <p class="hint">Un simbolo per comune, colorato per missione, grandezza = importo; avvicinandosi compaiono i singoli progetti. 5.044 progetti nei 138 comuni del cratere (Universo REGIS v13, 06.2026).</p>
@@ -272,7 +277,35 @@ var MISSIONI = { M1:["Digitalizzazione e cultura",1841], M2:["Transizione verde"
     // the themes are defined ~4 s after the data arrives (layer_pnrr.js): size them once they exist
     if (this.checked && first){ first = false; setTimeout(setSize, 9000); }
   };
-  sel.onchange = function(){ ixmaps.pnrr.setMissione(sel.value); };
+  // the measures ("sotto misura") of the chosen mission, with project count and amount, following the map view;
+  // a click selects one (click again: all measures of the mission)
+  var facets = document.getElementById("pnrr-facets"), misura = "";
+  var eur = function(v){ return v >= 1e6 ? (v/1e6).toLocaleString("it", { maximumFractionDigits:1 })+" M€" : Math.round(v/1e3).toLocaleString("it")+" k€"; };
+  function showFacets(){
+    var code = sel.value;
+    if (!code){ facets.style.display = "none"; facets.innerHTML = ""; return; }
+    ixmaps.pnrr.facets(code, function(list){
+      if (sel.value !== code) return;   // the choice changed while the list was computed
+      facets.innerHTML = "";
+      list.forEach(function(f){
+        var d = document.createElement("div");
+        d.className = "facet" + (f.misura === misura ? " active" : ""); d.title = f.misura;
+        d.innerHTML = '<span class="fn"></span><span class="fv">'+f.n.toLocaleString("it")+(f.n===1?' progetto':' progetti')+' · '+eur(f.sum)+'</span>';
+        d.firstChild.textContent = f.misura;
+        d.onclick = function(){
+          misura = d.classList.contains("active") ? "" : f.misura;
+          facets.querySelectorAll(".facet").forEach(function(e){ e.classList.remove("active"); });
+          if (misura) d.classList.add("active");
+          ixmaps.pnrr.setMisura(misura);
+        };
+        facets.appendChild(d);
+      });
+      if (!list.length) facets.innerHTML = '<div class="facet" style="cursor:default;color:#888">Nessun progetto in questa vista</div>';
+      facets.style.display = "block";
+    });
+  }
+  sel.onchange = function(){ misura = ""; ixmaps.pnrr.setMissione(sel.value); showFacets(); };
+  ixmaps.pnrr.onViewChange(showFacets);   // the list follows the map view
   document.getElementById("pnrr-size").oninput = function(){ factor = +this.value; clearTimeout(timer); timer = setTimeout(setSize, 60); };
 })();
 
