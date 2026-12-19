@@ -81,5 +81,5 @@ Gli script qui sotto servono solo quando escono nuovi atti; non fanno parte di `
 - `scripts/merge_opencup.py` – unione elenco + OpenCUP della prima versione; oggi la fa `build_dataset.py`, tenuto per riferimento.
 
 Regola di stato: collaudato (4) > lavori ultimati (3, fine contratto su un CIG con SAL) > lavori in corso (2, SAL) > solo affidamenti (1).
-Solo gli stati ≥ 2 sono scritti; un CUP assente vale 1 (o 0 se elencato in `NO_CIG` di `build_dataset.py`).
+Sono scritti tutti i CUP con almeno un CIG (stati 1-4); un CUP assente da `data_anac_status.csv` non ha CIG in ANAC e vale 0 (dal 19/12/2026; prima valeva 1, o 0 se elencato a mano in `NO_CIG`).
 Input: `data_cup_list_v2.csv` (elenco CUP), `data_correzioni_misura_A.csv` (CUP sostituiti).

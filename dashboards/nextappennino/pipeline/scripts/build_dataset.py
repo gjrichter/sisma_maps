@@ -18,7 +18,7 @@ for r in csv.DictReader(open(f'{D}/data_correzioni_misura_A.csv')):
 LAB = {0: 'nessuna gara ANAC', 1: 'affidamenti avviati', 2: 'lavori in corso (SAL)', 3: 'lavori ultimati', 4: 'collaudato'}
 def stato(c):
     if c in st: return int(st[c]['stato'])
-    return 0 if c in NO_CIG else 1
+    return 0   # no CIG linked to the CUP in ANAC's cup file (refresh_anac.mjs writes every CUP with a CIG)
 out = []
 for r in csv.DictReader(open(f'{D}/data_cup_list_v2.csv')):
     v = oc.get(r['cup'])
@@ -28,7 +28,7 @@ for r in csv.DictReader(open(f'{D}/data_cup_list_v2.csv')):
                  titolo=' '.join(x['DESCRIZIONE_SINTETICA_CUP'].split())[:200], titolare=x['SOGGETTO_TITOLARE'], costo=x['COSTO_PROGETTO'], anno=x['ANNO_DECISIONE'])
     if r['macro'] == 'A':
         s = max([stato(r['cup'])] + [stato(o) for o in corr.get(r['cup'], [])])
-        src = r['cup'] if r['cup'] in st else next((o for o in corr.get(r['cup'], []) if o in st), None)
+        src = max((c for c in [r['cup']] + corr.get(r['cup'], []) if c in st), key=stato, default=None)   # SAL from the most advanced CUP
         if src: r['ultimo_sal'] = st[src]['ultimo_sal']; r['importo_sal_k'] = st[src]['importo_sal_k']
         r['stato_cod'] = s; r['stato'] = LAB[s]
     else:
