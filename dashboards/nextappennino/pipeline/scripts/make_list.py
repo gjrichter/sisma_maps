@@ -29,7 +29,7 @@ if SET == 'cratere':
     COMUNI = {int(r['istat']): r['comune'] for r in cr}
     PROV = {int(r['istat']): acr[int(r['prov_code'])] for r in cr}
 COL = {'collaudato': '#1a9850', 'lavori ultimati': '#91cf60', 'lavori in corso (SAL)': '#fdae61', 'affidamenti avviati': '#9ecae1', 'nessuna gara ANAC': '#bdbdbd'}
-LBL = {'affidamenti avviati': 'solo affidamenti'}
+LBL = {'affidamenti avviati': 'nessun SAL in ANAC'}
 ORD = {'collaudato': 0, 'lavori ultimati': 1, 'lavori in corso (SAL)': 2, 'affidamenti avviati': 3, 'nessuna gara ANAC': 4}
 
 loc = defaultdict(set)
