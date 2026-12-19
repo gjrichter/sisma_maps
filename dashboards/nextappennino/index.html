@@ -75,6 +75,9 @@ main{max-width:1500px;margin:0 auto;padding:18px 24px 50px;display:grid;gap:16px
 .metric{display:flex;gap:6px;margin:0 0 8px}
 .metric button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 9px;cursor:pointer}
 .metric button.on{background:var(--link);border-color:var(--link);color:#fff}
+.metric select{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:5px;padding:2px 4px;background:#fff}
+#pieLeg{display:none;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:11.5px;color:var(--mut)}
+#pieLeg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:4px;vertical-align:-1px}
 .bars .row{display:grid;grid-template-columns:120px 1fr 92px;gap:8px;align-items:center;margin:5px 0;cursor:pointer}
 .bars .row:hover .lab{color:var(--link)}
 .bars .lab{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -138,7 +141,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     <ul>
       <li><b>Filtri in alto</b>: provincia, tipo (opere / incentivi), cratere sisma o fuori cratere, stato, soglia di SAL fermo, ricerca libera per titolo, impresa, CUP o comune. «azzera filtri» riparte da zero.</li>
       <li><b>Stati</b>: clic su uno stato = mostra solo quello; altri clic ne aggiungono o tolgono (se togli l'ultimo, tornano tutti).</li>
-      <li><b>Mappa</b>: scegli cosa colorare con <i>risorse</i>, <i>% completato</i> o <i>opere ferme</i> (quest'ultimo mette a confronto, in tutto il cruscotto, le opere in corso attive e quelle ferme; l'elenco progetti mostra solo le ferme). Le <b>torte</b> mostrano la composizione per stato dei comuni; passa il mouse per il dettaglio.</li>
+      <li><b>Mappa</b>: scegli cosa colorare con <i>risorse</i>, <i>% completato</i>, <i>opere ferme</i> (quest'ultimo mette a confronto, in tutto il cruscotto, le opere in corso attive e quelle ferme; l'elenco progetti mostra solo le ferme) o <i>incentivi B</i> (importo degli incentivi per comune). Le <b>torte</b> mostrano, a scelta, la composizione per stato delle opere oppure le risorse per misura (A e B) di ciascun comune; passa il mouse per il dettaglio.</li>
       <li><b>Filtra per area visibile</b>: spostando o zoomando la mappa, KPI, grafici ed elenco si aggiornano sull'area che vedi. Viceversa, quando filtri per provincia, comune o altro, la mappa si adatta all'area filtrata.</li>
       <li><b>Clic su un comune</b> (mappa o elenco): il cruscotto si concentra su quel comune e la mappa vi si avvicina.</li>
       <li><b>Grafici</b>: ogni barra o stato è cliccabile e filtra; <i>Da monitorare</i> segnala le opere ferme.</li>
@@ -180,9 +183,11 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
       <button data-m="tot" class="on">risorse (M€)</button>
       <button data-m="pct">% completato</button>
       <button data-m="late">opere ferme</button>
-      <label style="margin-left:auto;display:flex;gap:5px;align-items:center;font-size:12.5px;color:var(--mut)"><input type="checkbox" id="viewOn" checked> filtra per area visibile</label><label style="display:flex;gap:5px;align-items:center;font-size:12.5px;color:var(--mut)"><input type="checkbox" id="pieOn" checked> torte</label>
+      <button data-m="B">incentivi B (M€)</button>
+      <label style="margin-left:auto;display:flex;gap:5px;align-items:center;font-size:12.5px;color:var(--mut)"><input type="checkbox" id="viewOn" checked> filtra per area visibile</label><label style="display:flex;gap:5px;align-items:center;font-size:12.5px;color:var(--mut)"><input type="checkbox" id="pieOn" checked> torte</label><select id="pieMode" title="Contenuto delle torte"><option value="st">stato opere (A)</option><option value="mis">misure A+B</option></select>
     </div>
     <div id="map"></div>
+    <div id="pieLeg"></div>
   </section>
 
   <div class="c5" style="display:grid;gap:16px;align-content:start">
@@ -295,7 +300,7 @@ var mi=function(ym){var p=ym.split("-");return +p[0]*12+ +p[1]-1};
 var ymOf=function(i){var y=Math.floor(i/12),m=i%12+1;return y+"-"+(m<10?"0":"")+m};
 /* ITEMS: [tipo, misura, titolo, sub, importo, stato, sal, cup, ncomuni]; ROWS: [item, comune, quota] */
 var COM=DATA.comuni, IT=DATA.items, RW=DATA.rows, REF=mi(DATA.ref);
-var F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:"tot",view:true,vb:null};
+var F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:"tot",view:true,vb:null,pie:"st"};
 var sortK="imp",sortAsc=false,page=0,PAGE=60;
 $("snap").textContent="dati al "+DATA.generated+" · ultimo SAL registrato: "+DATA.ref;
 
@@ -336,9 +341,9 @@ function adaptMode(){
   $("cmCard").className=B?"card c12":"card c5";
   $("chipsSt").style.opacity=B?".35":"";$("chipsSt").style.pointerEvents=B?"none":"";
   var mb=$("metric").querySelectorAll("button");
-  mb.forEach(function(b_){var off=B&&b_.dataset.m!=="tot";b_.disabled=off;b_.style.opacity=off?".35":"";b_.style.cursor=off?"default":""});
-  var noPie=B||F.metric==="pct";$("pieOn").disabled=noPie;$("pieOn").parentNode.style.opacity=noPie?".35":"";
-  if(B&&F.metric!=="tot"){F.metric="tot";mb.forEach(function(x){x.classList.toggle("on",x.dataset.m==="tot")})}
+  mb.forEach(function(b_){var off=(B&&b_.dataset.m!=="tot"&&b_.dataset.m!=="B")||(F.tipo==="A"&&b_.dataset.m==="B");b_.disabled=off;b_.style.opacity=off?".35":"";b_.style.cursor=off?"default":""});
+  var noPie=F.pie==="st"&&(B||F.metric==="pct"||F.metric==="B");$("pieOn").disabled=noPie;$("pieOn").parentNode.style.opacity=noPie?".35":"";
+  if((B&&F.metric!=="tot"&&F.metric!=="B")||(F.tipo==="A"&&F.metric==="B")){F.metric="tot";mb.forEach(function(x){x.classList.toggle("on",x.dataset.m==="tot")})}
 }
 function drawKpisLate(){
   var P=R,L=rowsLate();
@@ -535,7 +540,7 @@ $("fTipo").onchange=function(){F.tipo=this.value;refresh()};
 $("fFuori").onchange=function(){F.fuori=this.value;refresh()};
 $("fSal").onchange=function(){F.sal=+this.value;refresh()};
 $("q").oninput=function(){F.q=this.value.trim().toLowerCase();clearTimeout(this._t);this._t=setTimeout(refresh,200)};
-$("reset").onclick=function(){F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:F.metric,view:F.view,vb:F.vb};
+$("reset").onclick=function(){F={prov:"",tipo:"",fuori:"",st:{0:1,1:1,2:1,3:1,4:1},q:"",com:null,mis:null,sal:6,metric:F.metric,view:F.view,vb:F.vb,pie:F.pie};
   $("fProv").value="";$("fTipo").value="";$("fFuori").value="";$("fSal").value="6";$("q").value="";buildChips();refresh()};
 $("metric").querySelectorAll("button").forEach(function(b){b.onclick=function(){F.metric=b.dataset.m;noZoom=true;adaptMode();$("metric").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});refresh()}});
 buildChips();
@@ -575,22 +580,24 @@ function geoFor(){
     a.tot+=r[2];if(it[0]==="A"){a.A+=r[2];a.nA++;if(it[5]<=1)a.done+=r[2];if(late(it)&&!a.ids[r[0]]){a.ids[r[0]]=1;a.late++}}else{a.B+=r[2];a.nB++}});
   var feats=[];
   DATA.geo.features.forEach(function(f){var i=comIdx[f.properties.istat],a=agg[i];if(!a)return;
-    var v=F.metric==="tot"?a.tot/1e6:F.metric==="pct"?(a.A?100*a.done/a.A:null):a.late;
+    var v=F.metric==="tot"?a.tot/1e6:F.metric==="B"?(a.B?a.B/1e6:null):F.metric==="pct"?(a.A?100*a.done/a.A:null):a.late;
     if(v==null)return;
     feats.push({type:"Feature",geometry:f.geometry,properties:{istat:f.properties.istat,comune:COM[i][0],prov:COM[i][1],val:+v.toFixed(2),tip:tipChoro(i,a)}})});
   return{type:"FeatureCollection",features:feats};
 }
 var METRIC={tot:{cs:["#fbf3df","#dbe6f1","#b3cbe2","#7fa6cb","#4e7fae","#2c5f8a"],rg:[0,0.01,0.5,1,2,5,200],u:" M€",t:"Risorse per comune (M€)"},
  pct:{cs:["#d7301f","#fc8d59","#fee08b","#d9ef8b","#91cf60","#1a9850"],rg:[0,1,25,50,75,99.5,100.1],u:" %",t:"% opere concluse (in €)"},
- late:{cs:["#fff5eb","#fdd0a2","#fd8d3c","#d94801","#8c2d04"],rg:[0,1,2,3,5,200],u:" opere",t:"Opere con SAL fermo"}};
+ late:{cs:["#fff5eb","#fdd0a2","#fd8d3c","#d94801","#8c2d04"],rg:[0,1,2,3,5,200],u:" opere",t:"Opere con SAL fermo"},
+ B:{cs:["#fdf0e6","#fbd3b4","#f6a46e","#e8743b","#c4501a","#8c2d04"],rg:[0,0.01,0.25,0.5,1,3,200],u:" M€",t:"Incentivi (macro-misura B) per comune (M€)"}};
 function layer(geo){var m=METRIC[F.metric];
   return ixmaps.layer("comuni").data({obj:geo,type:"geojson"})
     .binding({geo:"geometry",id:"istat",value:"val",title:"comune"})
     .type("CHOROPLETH")
-    .style({colorscheme:m.cs,ranges:m.rg,fillopacity:"auto",autoopacityzoom:8,autoopacityfloor:0.15,autoopacityhalf:2,linecolor:"#ffffff",linewidth:0.4,units:m.u,valuedecimals:F.metric==="tot"?1:0,showdata:"true"})
+    .style({colorscheme:m.cs,ranges:m.rg,fillopacity:"auto",autoopacityzoom:8,autoopacityfloor:0.15,autoopacityhalf:2,linecolor:"#ffffff",linewidth:0.4,units:m.u,valuedecimals:(F.metric==="tot"||F.metric==="B")?1:0,showdata:"true"})
     .meta({name:"cruscotto",tooltip:"{{tip}}",title:m.t})
     .title(m.t).define()}
 function pieRows(){
+  if(F.pie==="mis")return pieRowsMis();
   if(F.metric==="late")return pieRowsLate();
   var m={};
   R.forEach(function(r){var it=IT[r[0]];if(it[0]!=="A")return;var c=COM[r[1]];if(c[4]==null)return;
@@ -612,7 +619,30 @@ function tipPieLate(i,a){
   var t=a.ferme+a.attive,rows=tipRow("opere ferme ("+a.nf+")","<b>"+fmtM(a.ferme*1e6)+"</b> · "+pct(a.ferme,t)+" %","#d7301f")+tipRow("in corso, attive ("+a.na+")","<b>"+fmtM(a.attive*1e6)+"</b> · "+pct(a.attive,t)+" %","#fdae61");
   return tipWrap(tipHead(i,"lavori in corso · "+a.A_n+(a.A_n===1?" intervento":" interventi")+" · ferma = ultimo SAL oltre "+F.sal+" mesi fa"),rows,"Totale in corso "+fmtM(t*1e6)+" · clic: filtra il cruscotto");
 }
+// "misure A+B" pies: one slice per measure line, size = all resources of the comune passing the filters
+var MISC={"A2.1":"#08519c","A2.2":"#6baed6","A3.1":"#006d2c","A3.2":"#41ab5d","A3.3":"#a1d99b","A4.4":"#01665e","A4.5":"#35978f",
+ "B1.1":"#7f2704","B1.2":"#a63603","B1.3a":"#e6550d","B1.3b":"#fd8d3c","B1.3c":"#fdbe85","B2.1":"#a50f15","B2.2":"#de2d26","B2.3":"#fc9272","B3.2":"#7a0177","B3.3":"#dd3497"};
+var MIS=(function(){var s={};IT.forEach(function(it){s[it[1]]=it[0]});return Object.keys(s).sort()})();
+function misColor(k,j){return MISC[k]||["#888","#aaa","#555"][j%3]}
+function pieRowsMis(){
+  var m={};
+  R.forEach(function(r){var it=IT[r[0]],c=COM[r[1]];if(c[4]==null)return;var j=MIS.indexOf(it[1]);if(j<0)return;
+    var a=m[r[1]]||(m[r[1]]={istat:c[3],comune:c[0],prov:c[1],lat:c[4],lon:c[5],tot:0,v:MIS.map(function(){return 0}),n:MIS.map(function(){return {}})});
+    a.v[j]+=r[2]/1e6;a.tot+=r[2]/1e6;a.n[j][r[0]]=1});
+  return Object.keys(m).map(function(k){var a=m[k],o={istat:a.istat,comune:a.comune,prov:a.prov,lat:a.lat,lon:a.lon,tot:+a.tot.toFixed(3)};
+    var rows="";
+    MIS.forEach(function(code,j){o["m"+j]=+a.v[j].toFixed(3);var n=Object.keys(a.n[j]).length;
+      if(a.v[j]>0)rows+=tipRow(code+(code[0]==="A"?" opere":" incentivi")+" ("+n+")","<b>"+fmtM(a.v[j]*1e6)+"</b> · "+pct(a.v[j],a.tot)+" %",misColor(code,j))});
+    o.tip=tipWrap(tipHead(+k,"risorse per misura (A = opere, B = incentivi)"),rows,"Totale "+fmtM(a.tot*1e6)+" · clic: filtra il cruscotto");
+    return o});
+}
 function pieLayer(rows){
+  if(F.pie==="mis")return ixmaps.layer("torte").data({obj:rows,type:"json"})
+    .binding({geo:"lat|lon",value:MIS.map(function(_,j){return "m"+j}).join("|"),title:"comune"})
+    .type("CHART|PIE|SIZE|NOLEGEND")
+    .style({colorscheme:MIS.map(misColor),label:MIS,normalsizevalue:"10",scale:0.8,units:" M€",valuedecimals:2,fillopacity:0.9,linecolor:"#ffffff",linewidth:0.5,showdata:"true"})
+    .meta({name:"torte",tooltip:"{{tip}}"})
+    .define();
   var L=F.metric==="late";
   return ixmaps.layer("torte").data({obj:rows,type:"json"})
     .binding({geo:"lat|lon",value:L?"ferme|attive":"e4|e3|e2|e1|e0",title:"comune"})
@@ -624,13 +654,17 @@ function pieLayer(rows){
 }
 function updatePies(api){
   var rows=pieRows();
-  if(rows.length&&$("pieOn").checked&&F.metric!=="pct"){try{ixmaps.showTheme("torte")}catch(e){}api.replace("torte",pieLayer(rows),"silent")}
+  var leg=$("pieLeg"),showMis=F.pie==="mis"&&$("pieOn").checked;
+  leg.style.display=showMis?"flex":"none";
+  if(showMis)leg.innerHTML="<span>Torte per misura:</span>"+MIS.map(function(k,j){return "<span><i style='background:"+misColor(k,j)+"'></i>"+k+"</span>"}).join("");
+  if(rows.length&&$("pieOn").checked&&(F.pie==="mis"||(F.metric!=="pct"&&F.metric!=="B"))){try{ixmaps.showTheme("torte")}catch(e){}api.replace("torte",pieLayer(rows),"silent")}
   else{try{ixmaps.hideTheme("torte")}catch(e){}}
 }
 $("viewOn").onchange=function(){F.view=this.checked;refresh(true)};
 var vbT=null;
 function syncView(ml){var b=ml.getBounds();F.vb=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()];clearTimeout(vbT);vbT=setTimeout(function(){if(F.view)refresh(true)},250)}
 $("pieOn").onchange=function(){if(myMap)myMap.then(updatePies)};
+$("pieMode").onchange=function(){F.pie=this.value;adaptMode();if(myMap)myMap.then(updatePies)};
 function updateMap(){
   if(!myMap)return;var geo=geoFor();
   var zoom=!noZoom;noZoom=false;
