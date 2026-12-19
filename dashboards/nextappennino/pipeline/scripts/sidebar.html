@@ -62,7 +62,7 @@
           <option value="0">collaudato</option>
           <option value="1">lavori ultimati</option>
           <option value="2">lavori in corso (SAL)</option>
-          <option value="3">nessun SAL in ANAC</option>
+          <option value="3">nessun record in ANAC</option>
           <option value="4">nessuna gara ANAC</option>
         </select>
       </label>
@@ -75,7 +75,7 @@
 <!--JS-->
 <script>
 (function () {
-  var ST = [["collaudato", "#1a9850"], ["lavori ultimati", "#91cf60"], ["lavori in corso (SAL)", "#fdae61"], ["nessun SAL in ANAC", "#9ecae1"], ["nessuna gara ANAC", "#bdbdbd"]];
+  var ST = [["collaudato", "#1a9850"], ["lavori ultimati", "#91cf60"], ["lavori in corso (SAL)", "#fdae61"], ["nessun record in ANAC", "#9ecae1"], ["nessuna gara ANAC", "#bdbdbd"]];
   var SEL = null, LAST = [], BOUNDS = null;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };

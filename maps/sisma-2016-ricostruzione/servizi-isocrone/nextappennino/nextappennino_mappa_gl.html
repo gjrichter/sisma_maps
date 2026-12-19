@@ -76,7 +76,7 @@
           <option value="0">collaudato</option>
           <option value="1">lavori ultimati</option>
           <option value="2">lavori in corso (SAL)</option>
-          <option value="3">nessun SAL in ANAC</option>
+          <option value="3">nessun record in ANAC</option>
           <option value="4">nessuna gara ANAC</option>
         </select>
       </label>
@@ -112,7 +112,7 @@ function makePie(rows) { return ixmaps.layer("torte")
   .binding({ geo: "lat|lon", value: "e4|e3|e2|e1|e0", title: "comune" })
   .type("CHART|PIE|SIZE|NOLEGEND")
   .style({ colorscheme: ["#1a9850", "#91cf60", "#fdae61", "#9ecae1", "#bdbdbd"],
-           label: ["collaudato", "lavori ultimati", "lavori in corso (SAL)", "nessun SAL in ANAC", "nessuna gara ANAC"],
+           label: ["collaudato", "lavori ultimati", "lavori in corso (SAL)", "nessun record in ANAC", "nessuna gara ANAC"],
            normalsizevalue: "10", scale: 0.8, units: " M€", valuedecimals: 2, fillopacity: 0.9, linecolor: "#ffffff", linewidth: 0.5, showdata: "true" })
   .meta({ name: "stato-misura-a", tooltip: "<b>{{comune}}</b> ({{prov}}) – opere pubbliche (Macro-misura A)<br>{{A_n}} interventi, <b>{{A_meur}} M€</b> (importo PNC per stato)<br>{{theme.item.chart}}<span style='color:#888'>Clic per l'elenco dei progetti</span>" })
   .define(); }
@@ -281,7 +281,7 @@ myMap.then(function (api) {
 <script>
 (function () {
   var GL_MODE = true;
-  var ST = [["collaudato", "#1a9850"], ["lavori ultimati", "#91cf60"], ["lavori in corso (SAL)", "#fdae61"], ["nessun SAL in ANAC", "#9ecae1"], ["nessuna gara ANAC", "#bdbdbd"]];
+  var ST = [["collaudato", "#1a9850"], ["lavori ultimati", "#91cf60"], ["lavori in corso (SAL)", "#fdae61"], ["nessun record in ANAC", "#9ecae1"], ["nessuna gara ANAC", "#bdbdbd"]];
   var SEL = null, LAST = [], BOUNDS = null;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
