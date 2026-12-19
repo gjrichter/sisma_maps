@@ -85,7 +85,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
   <button class="infobtn" id="infoOpen"><i>i</i>Info e guida</button></div>
   <div class="heroin">
     <div class="eyebrow">Sisma 2016 · ricostruzione privata · dati GEDISI</div>
-    <h1><span class="nx">Ricostruzione privata</span><span class="dot">·</span><span class="sl">contributi concessi</span></h1>
+    <h1><span class="nx">Ricostruzione privata</span><span class="dot">·</span><span class="sl">contributi nell'elenco GEDISI</span></h1>
     <div class="sub">Elaborazione civica indipendente su dati pubblici (non un sito istituzionale) · elenco contributi del Commissario straordinario · <span id="snap"></span></div>
   </div>
 </div>
@@ -102,7 +102,8 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     <ul>
       <li>Sono contributi <b>pubblicati</b>, non somme pagate: nei dati non ci sono liquidazioni né stato dei lavori.</li>
       <li>Il tipo di intervento e il livello operativo sono ricavati dal testo dell'oggetto del lotto.</li>
-      <li>L'anno è quello di pubblicazione nell'elenco.</li>
+      <li>L'anno è quello di pubblicazione nell'elenco; il 2026 è parziale (fino alla data di raccolta).</li>
+      <li>L'elenco <b>non è completo</b>: somma circa l'83% dei contributi concessi indicati dal Commissario (12,59 mld € al 31/05/2026). Un lotto non corrisponde a una pratica o a un cantiere.</li>
       <li>Non c'è il beneficiario: il dato non è nell'elenco pubblico.</li>
     </ul>
   </div>
@@ -145,7 +146,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     <section class="card"><h2>Per livello operativo</h2><div class="note">L0 danni lievi … L4 danni gravi (demolizione e ricostruzione). Clic per filtrare.</div>
       <div class="bars" id="byLiv"></div></section>
   </div>
-  <section class="card c7"><h2>Contributi per anno di pubblicazione</h2><div class="note">Importo per tipo di intervento. Clic su un anno per filtrare.</div><div id="years" class="yr"></div></section>
+  <section class="card c7"><h2>Contributi per anno di pubblicazione</h2><div class="note">Importo per tipo di intervento. Il 2026 è parziale (dati al 04/12/2026). Clic su un anno per filtrare.</div><div id="years" class="yr"></div></section>
   <section class="card c5"><h2>Primi 12 comuni</h2><div class="note">Importo per tipo. Clic per filtrare sul comune.</div><div class="bars" id="byCom"></div></section>
   <section class="card c12"><h2>Concentrazione</h2><div class="note" id="concNote"></div><div id="conc"></div></section>
   <section class="card c12"><h2>Elenco lotti <span id="cnt" style="color:var(--mut);font-weight:400"></span></h2>
@@ -157,9 +158,11 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
       <li><b>Fonte</b>: «Elenco Contributi» della piattaforma GEDISI del Commissario straordinario, pagina pubblica <a href="https://gedisi.sisma2016.gov.it/s/elenco-contributi" target="_blank" rel="noopener">gedisi.sisma2016.gov.it</a>. Raccolta a mano su tutti i comuni il 04/12/2026 (13.913 lotti, 376 comuni); l'elenco ufficiale cambia nel tempo, quindi questa è una fotografia.</li>
       <li><b>Campi</b>: comune, oggetto, importo del lotto, regione/amministrazione, anno di pubblicazione, CUP, CIG. Tipo di intervento e livello operativo (L0-L4) sono ricavati dal testo dell'oggetto; il codice ISTAT dal nome del comune.</li>
       <li><b>Geometrie</b>: confini comunali ISTAT (500 m), repository <a href="https://github.com/gjrichter/geo" target="_blank" rel="noopener">gjrichter/geo</a>.</li>
-      <li><b>I lotti «Commissario»</b> (146 lotti, 0,12 mld €, pubblicati dal 2018 al 2019) sono contributi della struttura commissariale; due campionati sono edifici di culto. Non hanno livello operativo.</li>
+      <li><b>I lotti «Commissario»</b> (146 lotti, 0,12 mld €, pubblicati dal 2018 al 2023, in gran parte nel 2021) sono contributi della struttura commissariale; due campionati sono edifici di culto. Quasi tutti (144 su 146) non hanno livello operativo.</li>
       <li><b>Limiti</b>: contributi pubblicati e non pagati; nessun dato su beneficiari, stato dei lavori o liquidazioni; l'elenco non comprende le opere pubbliche (che GEDISI tratta a parte, nei bandi di gara).</li>
-      <li><b>Verifica</b>: i totali non sono stati confrontati con una fonte ufficiale aggregata; per decisioni vale il dato sulla piattaforma GEDISI.</li>
+      <li><b>Comuni</b>: 376, molti più dei 138 del cratere: GEDISI comprende anche edifici danneggiati fuori cratere (per esempio 101 comuni in Abruzzo e 42 nel Lazio).</li>
+      <li><b>Confronto con i dati ufficiali</b>: il <a href="https://sisma2016.gov.it/2026/06/23/rapporto-sisma-2016-accelera-la-ricostruzione-riparte-leconomia/" target="_blank" rel="noopener">Rapporto 2026 del Commissario</a> (dati al 31/05/2026) indica 12,59 mld € di contributi concessi, oltre 8 mld liquidati e 23.361 cantieri autorizzati. Questo elenco, pur più recente, somma 10,42 mld € (circa l'83%); per aree singole la copertura è più alta (provincia di Rieti circa 94%, Amatrice 95%, Accumoli 97%, dal <a href="https://sisma2016.gov.it/wp-content/uploads/2026/06/Rapporto-ricostruzione-Lazio.pdf" target="_blank" rel="noopener">Rapporto Lazio</a>). Per decisioni vale il dato ufficiale.</li>
+      <li><b>Record da verificare su GEDISI</b> (lasciati come raccolti): Accumoli, 3 lotti con regione Umbria o Abruzzo, uno con importo 0 €; Isola del Gran Sasso d'Italia, 40 lotti del 2022 tutti da 1.914 €; Spoleto, un lotto con anno 2023 e CUP del 2024.</li>
     </ul>
   </section>
 </main>
@@ -205,7 +208,7 @@ function drawKpis(){
   var tot=sum(R,function(l){return l[5]}),n=R.length,nc=new Set(R.map(function(l){return l[0]})).size;
   var l4=sum(R.filter(function(l){return l[2]===4}),function(l){return l[5]}),dem=sum(R.filter(function(l){return l[1]===3}),function(l){return l[5]});
   var bc={};R.forEach(function(l){bc[l[0]]=(bc[l[0]]||0)+l[5]});var top=Object.keys(bc).sort(function(a,b){return bc[b]-bc[a]})[0];
-  var k=[["Contributi concessi",fmtM(tot),nf(n)+" lotti"],["Comuni",nf(nc),"con almeno un lotto"],["Lotto mediano",fmtM(median(R.map(function(l){return l[5]}))),"medio "+fmtM(n?tot/n:0)],
+  var k=[["Contributi nell'elenco",fmtM(tot),nf(n)+" lotti"],["Comuni",nf(nc),"con almeno un lotto"],["Lotto mediano",fmtM(median(R.map(function(l){return l[5]}))),"medio "+fmtM(n?tot/n:0)],
    ["Livello L4",pct(l4,tot)+"%","dell'importo (danni gravi)"],["Demolizione e ricostruzione",pct(dem,tot)+"%","dell'importo"],
    ["Primo comune",top!=null?COM[top][0]:"–",top!=null?fmtM(bc[top])+" · "+pct(bc[top],tot)+"% del totale":""]];
   $("kpis").innerHTML=k.map(function(x){return "<div class='kpi'><div class='l'>"+x[0]+"</div><div class='v'>"+x[1]+"</div><div class='d'>"+x[2]+"</div></div>"}).join("");
