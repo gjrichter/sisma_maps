@@ -101,3 +101,13 @@ Nessuna etichetta PNC: l'elenco dei CUP resta quello dei decreti. Potrebbe integ
 Prova non ancora fatta: il 17/12/2026 tutto il catalogo era in "manutenzione straordinaria" (anche l'API OData).
 Da fare quando torna: copertura degli 804 CUP della Misura A, campi di fase e pagamenti, confronto con lo stato ANAC.
 
+## Fonte da valutare – RNA, Registro nazionale aiuti (19/12/2026)
+
+Gli incentivi della Macro-misura B sono aiuti di Stato registrati in RNA. Il MIMIT pubblica ogni mese, in XML con
+licenza CC BY 4.0, i file «Misure» (con il codice CAR) e «Aiuti» (concessioni con COR, beneficiario, data, importo,
+forse il CUP): http://www.incentivitalia.gov.it/open-data/{misura,aiuti}/OpenData_{Misura,Aiuti}_AAAA_MM.xml.
+Serve a verificare la lista B dei decreti (concessioni, importi, date), non l'avanzamento: RNA non registra i pagamenti.
+Prova non ancora fatta: il 19/12/2026 incentivitalia.gov.it (e rna.gov.it) era in "manutenzione straordinaria".
+Il task pianificato nextappennino-bdap-mop-check ricontrolla ogni giorno BDAP-MOP e RNA e scrive
+BDAP_MOP_prova.md / RNA_prova.md quando ciascuna fonte torna online.
+
