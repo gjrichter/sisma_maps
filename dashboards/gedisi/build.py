@@ -23,6 +23,22 @@ REGS = ['Marche', 'Umbria', 'Abruzzo', 'Lazio', 'Struttura commissariale']
 rows = list(csv.DictReader(open(CSV, encoding='utf-8')))
 istats = sorted({int(r['Comune']) for r in rows})
 
+# Data checks: they only warn, records are kept as scraped (verify them on GEDISI).
+PROV = {'Marche': {41, 42, 43, 44, 109}, 'Umbria': {54, 55}, 'Abruzzo': {66, 67, 68, 69}, 'Lazio': {56, 57, 58, 59, 60}}
+def warn(what, rs):
+    if rs: print('ATTENZIONE %s: %d lotti, es. %s' % (what, len(rs), ', '.join('%s %s' % (r['nome'], r['cup']) for r in rs[:5])), file=sys.stderr)
+warn('regione diversa da quella del comune',
+     [r for r in rows if r['regione'] in PROV and int(r['Comune']) // 1000 not in PROV[r['regione']]])
+warn('importo zero o mancante', [r for r in rows if not float(r['importo_lotto'] or 0)])
+warn('anno precedente all\'anno del CUP',
+     [r for r in rows if r['cup'][4:6].isdigit() and int(r['anno']) < 2000 + int(r['cup'][4:6])])
+same = {}
+for r in rows: same.setdefault((r['Comune'], r['importo_lotto']), []).append(r)
+warn('stesso importo ripetuto 10+ volte nello stesso comune', [r for v in same.values() if len(v) >= 10 for r in v])
+tot = {}
+for r in rows: tot.setdefault(r['regione'], [0, 0.0]); tot[r['regione']][0] += 1; tot[r['regione']][1] += float(r['importo_lotto'] or 0)
+for g, (n, s) in sorted(tot.items()): print('  %-24s %6d lotti %8.1f M€' % (g, n, s / 1e6))
+
 topo = json.load(open(TOPO)); k = list(topo['objects'])[0]
 tr = topo['transform']; sc, tl = tr['scale'], tr['translate']
 cache = {}
