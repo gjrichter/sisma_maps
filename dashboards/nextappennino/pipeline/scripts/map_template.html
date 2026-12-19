@@ -66,7 +66,7 @@ myMap.layer("comuni")
   .binding({ lookup: "istat", value: "s4|s3|s2|s1|s0", title: "comune" })
   .type("CHART|PIE|SIZE|VALUES|NOLEGEND")
   .style({ colorscheme: ["#1a9850", "#91cf60", "#fdae61", "#9ecae1", "#bdbdbd"],
-           label: ["collaudato", "lavori ultimati", "lavori in corso (SAL)", "solo affidamenti", "nessuna gara ANAC"],
+           label: ["collaudato", "lavori ultimati", "lavori in corso (SAL)", "nessun SAL in ANAC", "nessuna gara ANAC"],
            normalsizevalue: "20", scale: 0.8, fillopacity: 0.9, linecolor: "#ffffff", linewidth: 0.5, showdata: "true" })
   .meta({ name: "stato-misura-a",
           tooltip: "<b>{{comune}}</b> ({{prov}}) – opere pubbliche (Macro-misura A)<br>{{theme.item.chart}}{{lista}}" })

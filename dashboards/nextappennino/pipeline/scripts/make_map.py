@@ -45,7 +45,7 @@ for c in com:
         lista=("<ul style='margin:4px 0 0 14px;padding:0'>" + ''.join(L[:8]) + more + "</ul>") if L else "<br><i>nessun intervento Macro-misura A</i>"))
 
 SW = [('collaudato', '#1a9850'), ('lavori ultimati', '#91cf60'), ('lavori in corso (SAL)', '#fdae61'), ('affidamenti avviati', '#9ecae1'), ('nessuna gara ANAC', '#bdbdbd')]
-LBL = {'affidamenti avviati': 'solo affidamenti (gara/CIG, nessun SAL)'}
+LBL = {'affidamenti avviati': 'nessun SAL in ANAC (stato per esclusione)'}
 def swatches(cnt):
     return ''.join(f"<div style='margin-top:3px'><span style='display:inline-block;width:12px;height:12px;border-radius:6px;background:{c};vertical-align:-2px;margin-right:6px'></span>{LBL.get(s, s)} <span style='color:#888'>({cnt[s]})</span></div>" for s, c in SW)
 eur = lambda L: sum(float(r['importo_pnc'] or 0) for r in L)/1e6
