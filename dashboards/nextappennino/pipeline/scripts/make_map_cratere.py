@@ -80,7 +80,7 @@ fuori = [r for r in rows if r['sisma'] == 'fuori cratere']
 sel = [r for r in itv if loc(r)]
 cnt = Counter(r['stato'] for r in sel if r['macro'] == 'A')
 SW = [('collaudato', '#1a9850'), ('lavori ultimati', '#91cf60'), ('lavori in corso (SAL)', '#fdae61'), ('affidamenti avviati', '#9ecae1'), ('nessuna gara ANAC', '#bdbdbd')]
-LBL = {'affidamenti avviati': 'nessun SAL in ANAC (stato per esclusione)'}
+LBL = {'affidamenti avviati': 'gara in ANAC, nessun SAL'}
 leg = "<div style='margin:0.3em 0 0.6em'><b>Stato opere pubbliche (Macro-misura A)</b>" + ''.join(
     f"<div style='margin-top:3px'><span style='display:inline-block;width:12px;height:12px;border-radius:6px;background:{c};vertical-align:-2px;margin-right:6px'></span>{LBL.get(s, s)} <span style='color:#888'>({cnt[s]})</span></div>" for s, c in SW) + "</div>"
 leg += ("<div style='margin:0 0 0.6em'><span style='display:inline-block;width:22px;border-top:3px solid #d7301f;vertical-align:middle;margin-right:6px'></span>confine del cratere 2009-2016 (183 comuni)</div>")

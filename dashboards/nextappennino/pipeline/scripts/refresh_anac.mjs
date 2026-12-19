@@ -10,7 +10,7 @@
 // ANAC's firewall rejects plain HTTP clients (curl, GitHub runners), so the files are streamed inside a real Chromium
 // (Playwright) on the dataset's own origin: unzip + filter by CUP/CIG in the page, only the filtered rows leave it.
 // Rule (README): collaudato(4) > lavori ultimati(3, fine contratto on a CIG with SAL) > lavori in corso(2, SAL) > solo affidamenti(1).
-// Only status >= 2 is written; CUPs absent from the file count as 1 (or 0 if listed in build_dataset.py NO_CIG).
+// Every CUP with at least one CIG is written (status 1-4); a CUP absent from the file has no CIG in ANAC (status 0).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -143,7 +143,7 @@ const result = await page.evaluate(async ({ cups, months }) => {
   for (const [cup, b] of Object.entries(B)) {
     const wf = [...b.fine].some(c => b.sal.has(c)), wc = [...b.coll].some(c => b.sal.has(c));
     const s = wc ? 4 : wf ? 3 : b.sal.size ? 2 : 1;
-    if (s >= 2) out.push([cup, s, b.last.slice(0, 7), Math.round(b.imp / 1000)]);
+    out.push([cup, s, b.last.slice(0, 7), s >= 2 ? Math.round(b.imp / 1000) : '']);   // also status 1: the CUP has a CIG, no progress yet
   }
   return { out, log, bad };
 }, { cups: [...cups], months });
@@ -168,8 +168,8 @@ const nw = Object.fromEntries(result.out.map(r => [r[0], r]));
 const up = [], down = [], added = [], gone = [];
 for (const [c, r] of Object.entries(nw)) { const o = cur[c]; if (!o) added.push(c); else if (+r[1] > +o.stato) up.push(`${c} ${o.stato}->${r[1]}`); else if (+r[1] < +o.stato) down.push(`${c} ${o.stato}->${r[1]}`); }
 for (const c of Object.keys(cur)) if (!nw[c]) gone.push(c);
-const dist = o => [2, 3, 4].map(s => Object.values(o).filter(r => +(r.stato ?? r[1]) === s).length).join('/');
-console.log(`\ncurrent  (2/3/4): ${dist(cur)}   refreshed: ${dist(nw)}`);
+const dist = o => [1, 2, 3, 4].map(s => Object.values(o).filter(r => +(r.stato ?? r[1]) === s).length).join('/');
+console.log(`\ncurrent  (1/2/3/4): ${dist(cur)}   refreshed: ${dist(nw)}`);
 console.log(`new CUPs with progress: ${added.length}  advanced: ${up.length}  REGRESSED: ${down.length}  disappeared: ${gone.length}`);
 if (added.length) console.log('  new:', added.slice(0, 15).join(' '));
 if (up.length) console.log('  advanced:', up.slice(0, 15).join(' '));

@@ -129,7 +129,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     </ul>
     <h3>Il cruscotto</h3>
     <p>Mette insieme le liste dei progetti finanziati, OpenCUP e i dati ANAC su stato di avanzamento (SAL) e collaudi (vedi «Da dove vengono i dati»), per rispondere a domande semplici: <i>quanto è finanziato, dove, a che punto sono i lavori, quali opere sembrano ferme.</i></p>
-    <p>Per le opere pubbliche ogni progetto ha uno stato: <span class="dot" style="background:var(--s0)"></span>collaudato, <span class="dot" style="background:var(--s1)"></span>lavori ultimati, <span class="dot" style="background:var(--s2)"></span>lavori in corso (con SAL), <span class="dot" style="background:var(--s3)"></span>nessun SAL in ANAC (stato non rilevato), <span class="dot" style="background:var(--s4)"></span>nessuna gara ANAC trovata. Un'opera è <b>ferma</b> se è in corso ma l'ultimo SAL è più vecchio della soglia scelta (3, 6 o 12 mesi) rispetto all'ultimo SAL presente nei dati.</p>
+    <p>Per le opere pubbliche ogni progetto ha uno stato: <span class="dot" style="background:var(--s0)"></span>collaudato, <span class="dot" style="background:var(--s1)"></span>lavori ultimati, <span class="dot" style="background:var(--s2)"></span>lavori in corso (con SAL), <span class="dot" style="background:var(--s3)"></span>gara in ANAC, nessun SAL, <span class="dot" style="background:var(--s4)"></span>nessuna gara ANAC trovata. Un'opera è <b>ferma</b> se è in corso ma l'ultimo SAL è più vecchio della soglia scelta (3, 6 o 12 mesi) rispetto all'ultimo SAL presente nei dati.</p>
     <h3>Da dove vengono i dati</h3>
     <p>Elenchi CUP del PNC, OpenCUP e ANAC, incrociati con script. <a href="#dati" id="toDati">Vai a «Dati e metodo» in fondo alla pagina ↓</a></p>
   </div>
@@ -148,7 +148,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     <ul>
       <li>Un progetto su più comuni conta una sola volta nei totali; l'importo è ripartito in parti uguali tra i comuni.</li>
       <li>I dati sono una fotografia: la data di riferimento è nel sottotitolo in alto.</li>
-      <li>È un <b>indicatore di avanzamento ricostruito, non il dato ufficiale</b> (BDAP-MOP): lavori piccoli senza schede SAL risultano «nessun SAL in ANAC», e «nessun SAL in ANAC» o «nessuna gara» possono dipendere da dati ANAC mancanti o non collegabili, non per forza da un ritardo.</li>
+      <li>È un <b>indicatore di avanzamento ricostruito, non il dato ufficiale</b> (BDAP-MOP): lavori piccoli senza schede SAL risultano «gara in ANAC, nessun SAL», e «gara in ANAC, nessun SAL» o «nessuna gara» possono dipendere da dati ANAC mancanti o non collegabili, non per forza da un ritardo.</li>
       <li>Per le opere vale l'importo originario del finanziamento PNC: le modifiche successive solo di importo o titolo e i decreti sulle economie 2025-26 non sono recepiti.</li>
       <li>Non sono incluse le linee A1 (servizi centrali) e B4 (università/SNA); strade statali ANAS, ferrovie e progetti su oltre 3 comuni, e i CUP non trovati in OpenCUP, non sono localizzabili e quindi non compaiono qui.</li>
       <li>Per gli incentivi (Misura B) c'è solo la concessione: l'avanzamento dei pagamenti non è nei dati per singola impresa.</li>
@@ -247,11 +247,11 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
         <tr><td>collaudato</td><td>c'è un collaudo ANAC</td><td style="text-align:right" data-st="0"></td></tr>
         <tr><td>lavori ultimati</td><td>fine contratto su una gara con SAL</td><td style="text-align:right" data-st="1"></td></tr>
         <tr><td>lavori in corso</td><td>almeno un SAL</td><td style="text-align:right" data-st="2"></td></tr>
-        <tr><td>nessun SAL in ANAC</td><td>nessun SAL né collaudo trovato in ANAC per il CUP (stato assegnato per esclusione)*</td><td style="text-align:right" data-st="3"></td></tr>
+        <tr><td>gara in ANAC, nessun SAL</td><td>almeno un CIG collegato al CUP in ANAC, ma nessun SAL, fine lavori o collaudo*</td><td style="text-align:right" data-st="3"></td></tr>
         <tr><td>nessuna gara</td><td>nessun CIG collegato al CUP</td><td style="text-align:right" data-st="4"></td></tr>
       </tbody>
     </table>
-    <p class="note">* «Nessun SAL in ANAC» non vuol dire che l'opera sia ferma alla gara: vuol dire che nella banca dati ANAC non risultano SAL, fine lavori o collaudi collegati al CUP. Lo stato è assegnato per esclusione. La mancanza di qualunque gara è stata verificata a mano una sola volta, per 21 CUP («nessuna gara»), e non viene ricalcolata a ogni aggiornamento. Molte di queste opere possono essere in cantiere o concluse senza che l'ente abbia comunicato i SAL ad ANAC.</p>
+    <p class="note">* «Gara in ANAC, nessun SAL»: nella banca dati ANAC il CUP ha almeno una gara o un affidamento (CIG), ma nessun SAL, fine lavori o collaudo. Il CIG può riguardare anche servizi come la progettazione. Verifica del 19/12/2026 su tutti i CUP della Misura A, con il file CUP→CIG di ANAC del 03/12/2026: 516 opere su 519 senza avanzamento hanno almeno un CIG, 3 nessuno («nessuna gara»). Molte di queste opere possono essere in cantiere o concluse senza che l'ente abbia comunicato i SAL ad ANAC.</p>
     <p>Le «opere ferme» non sono uno stato nei dati: il cruscotto le calcola dalla data dell'ultimo SAL, con la soglia scelta nei filtri (3, 6 o 12 mesi).</p>
 
     <p><b>Come si aggiorna</b>: ogni mese, il 3, un computer locale rilegge i file ANAC (ANAC non risponde ai server di GitHub). Se lo stato è cambiato apre una proposta di modifica sul repository GitHub; una GitHub Action ricostruisce dati, mappe e cruscotto e controlla i risultati; la pubblicazione resta una scelta manuale. La data dei dati e il mese dell'ultimo SAL registrato sono indicati in cima alla pagina. Gli elenchi dei progetti e i dati OpenCUP cambiano solo con nuovi atti del Commissario e si aggiornano con gli script della pipeline.</p>
@@ -259,7 +259,7 @@ footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--mut);font-
     <p><b>Limiti</b></p>
     <ul>
       <li><b>Verificabile, non ufficiale</b>: ogni dato rimanda a una fonte pubblica, ma lo stato dei lavori è ricostruito da ANAC e non è quello del monitoraggio ufficiale. Per il Fondo complementare (PNC) il sistema ufficiale è BDAP-MOP della Ragioneria generale dello Stato (art. 1, comma 7, DL 59/2021; ReGiS vale solo per gli interventi cofinanziati dal PNRR). I dati BDAP-MOP per CUP non sono ancora incrociati con questa base dati.</li>
-      <li><b>Comunicazioni ad ANAC incomplete</b>: non tutti gli enti inviano i SAL, soprattutto per i lavori piccoli. Parte delle opere «nessun SAL in ANAC» potrebbe essere già in cantiere o conclusa, e un SAL vecchio può voler dire che l'ente ha smesso di comunicarli.</li>
+      <li><b>Comunicazioni ad ANAC incomplete</b>: non tutti gli enti inviano i SAL, soprattutto per i lavori piccoli. Parte delle opere «gara in ANAC, nessun SAL» potrebbe essere già in cantiere o conclusa, e un SAL vecchio può voler dire che l'ente ha smesso di comunicarli.</li>
       <li><b>Incentivi senza avanzamento per progetto</b>: per le imprese (Misura B) c'è solo la concessione; l'avanzamento esiste solo come totale nei rapporti del Commissario.</li>
       <li><b>Linee escluse</b>: A1, A2.2–A2.4, A4.3–A4.4 e B4 non hanno un elenco di CUP per comune.</li>
       <li><b>Economie</b>: gli importi sono quelli originari; i decreti di utilizzo delle economie 2025-26 non sono applicati.</li>
@@ -285,7 +285,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)})
 <script>
 (function(){
 "use strict";
-var ST=[["collaudato","#1a9850",1],["lavori ultimati","#91cf60",1],["lavori in corso (SAL)","#fdae61",0],["nessun SAL in ANAC","#9ecae1",0],["nessuna gara ANAC","#bdbdbd",0]];
+var ST=[["collaudato","#1a9850",1],["lavori ultimati","#91cf60",1],["lavori in corso (SAL)","#fdae61",0],["gara in ANAC, nessun SAL","#9ecae1",0],["nessuna gara ANAC","#bdbdbd",0]];
 var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var fmt=function(v){return v>=1e6?(v/1e6).toFixed(1).replace(".",",")+" M€":v>=1e3?Math.round(v/1e3).toLocaleString("it-IT")+" k€":Math.round(v)+" €"};

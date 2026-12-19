@@ -114,7 +114,7 @@ if SHOW_PROV_LINES: LINES['province'] = FC([{'type': 'Feature', 'geometry': {'ty
 sel = [r for r in itv if loc(r)]
 cnt = Counter(r['stato'] for r in sel if r['macro'] == 'A')
 SW = [('collaudato', '#1a9850'), ('lavori ultimati', '#91cf60'), ('lavori in corso (SAL)', '#fdae61'), ('affidamenti avviati', '#9ecae1'), ('nessuna gara ANAC', '#bdbdbd')]
-LBL = {'affidamenti avviati': 'nessun SAL in ANAC (stato per esclusione)'}
+LBL = {'affidamenti avviati': 'gara in ANAC, nessun SAL'}
 eur = lambda L: sum(float(r['importo_pnc'] or 0) for r in L)/1e6
 fuoriP = [r for r in itv if loc(r) and int(r['istat']) not in cr]
 fuoriC = {int(r['istat']) for r in fuoriP}
@@ -176,7 +176,7 @@ function makePie(rows) {{ return ixmaps.layer("torte")
   .binding({{ geo: "lat|lon", value: "e4|e3|e2|e1|e0", title: "comune" }})
   .type("CHART|PIE|SIZE|NOLEGEND")
   .style({{ colorscheme: ["#1a9850", "#91cf60", "#fdae61", "#9ecae1", "#bdbdbd"],
-           label: ["collaudato", "lavori ultimati", "lavori in corso (SAL)", "nessun SAL in ANAC", "nessuna gara ANAC"],
+           label: ["collaudato", "lavori ultimati", "lavori in corso (SAL)", "gara in ANAC, nessun SAL", "nessuna gara ANAC"],
            normalsizevalue: "10", scale: 0.8, units: " M€", valuedecimals: 2, fillopacity: 0.9, linecolor: "#ffffff", linewidth: 0.5, showdata: "true" }})
   .meta({{ name: "stato-misura-a", tooltip: "<b>{{{{comune}}}}</b> ({{{{prov}}}}) – opere pubbliche (Macro-misura A)<br>{{{{A_n}}}} interventi, <b>{{{{A_meur}}}} M€</b> (importo PNC per stato)<br>{{{{theme.item.chart}}}}<span style='color:#888'>Clic per l\'elenco dei progetti</span>" }})
   .define(); }}
