@@ -201,7 +201,7 @@ $Log:index_only_map_embed.html,v $
                                 <option value="absolute" selected>Variazione della popolazione (n° residenti)</option>
                                 <option value="relative">Variazione % della popolazione</option>
                             </select>
-                            <p class="field-hint">Frecce verso l'alto: residenti guadagnati, verso il basso: residenti persi. La grandezza segue il numero di persone.</p>
+                            <p class="field-hint">Frecce verso l'alto: residenti guadagnati, verso il basso: residenti persi. La grandezza segue il numero di persone. Da vicino, per sezione di censimento, le frecce mostrano la variazione % 2011-2021 (ultimi censimenti disponibili per sezione).</p>
                         </div>
                         <div class="controls">
                             <label for="myRange1" class="control-label">Grandezza grafici</label>
@@ -258,6 +258,11 @@ $Log:index_only_map_embed.html,v $
     <script type="text/javascript" src="./data/popolazione_comuni_2002_2026.js"></script>
     <script type="text/javascript" src="./js/comune_selector.js"></script>
 
+    <!-- census sections (2011-2021): viewport loader and theme definitions, shared with the census comparison page -->
+    <script type="text/javascript">ixmaps.regione = "03"; ixmaps.procom = "*";</script>
+    <script type="text/javascript" src="../../../dev-gl/stage/censimenti_sisma_2016/js/dataprovider_flatgeobuffer_sezioni.js"></script>
+    <script type="text/javascript" src="../../../dev-gl/stage/censimenti_sisma_2016/js/layer_compare.js"></script>
+
     <!--========================================================================= -->
 
     <script type="text/javascript" charset="utf-8">
@@ -266,6 +271,7 @@ $Log:index_only_map_embed.html,v $
 
         var setChartSize = function (nValue) {
             ixmaps.map().changeThemeStyle('chart_pop_2002_2026', 'scale:' + nValue, 'set');
+            ixmaps.map().changeThemeStyle('chart', 'scale:' + nValue, 'set');
         };
         var slider = document.getElementById("myRange1");
         slider.oninput = function () {
@@ -331,6 +337,7 @@ $Log:index_only_map_embed.html,v $
                 .binding({ geo: "lat|lon", value: "P2002|P2026", title: "COMUNE" })
                 .type("CHART|USER|3D|DIFFERENCE|RELATIVE|AGGREGATE|RECT|RELOCATE|SUM|VALUES|SIMPLELEGEND")
                 .style({
+                    chartlower: "1:150000",
                     userdraw: "arrowChart",
                     colorscheme: ["red", "#9A384E"],
                     label: ["decrescità", "crescità"],
@@ -362,6 +369,7 @@ $Log:index_only_map_embed.html,v $
                 .binding({ geo: "lat|lon", value: "P2002|P2026", title: "COMUNE" })
                 .type("CHART|USER|SIZE|3D|DIFFERENCE|AGGREGATE|RELOCATE|SUM|VALUES|SIMPLELEGEND")
                 .style({
+                    chartlower: "1:150000",
                     userdraw: "arrowChart",
                     colorscheme: ["red", "#9A384E"],
                     label: ["decrescità", "crescità"],
@@ -545,7 +553,7 @@ $Log:index_only_map_embed.html,v $
         });
 
         ixmaps.htmlgui_onNewTheme = function (szId) {
-            if (szId == "chart_pop_2002_2026") {
+            if (szId == "chart_pop_2002_2026" || szId == "chart") {
                 setChartSize(ixmaps.value || 1);
             }
         };
@@ -606,6 +614,9 @@ $Log:index_only_map_embed.html,v $
 
             .layer(__pop_2026_circle())
             .layer(__pop_2002_2026_arrow_absolute())
+            .layer(__georef_sez2011_fgb())
+            .layer(__georef_sez2021_fgb())
+            .layer(__sez_2011_2021_pop_arrow_user_relative())
 
     </script>
 
